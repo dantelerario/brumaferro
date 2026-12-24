@@ -1,8 +1,9 @@
 // Avvio e salvataggio nel cloud (se disponibile).
-import { Game } from './game.js';
-const G = window.G = new Game(document.getElementById('gl'));
+const guasto = e => { console.error(e); document.getElementById('ltx').textContent = /WebGL|context/i.test(String(e)) ? 'Il browser non riesce ad aprire la grafica 3D. Attiva l’accelerazione hardware e ricarica.' : 'Qualcosa si è rotto durante il caricamento. Ricarica la pagina.'; window.ready = 1; };
+let G; // import dinamico: anche un file mancante o un browser senza WebGL devono dare un messaggio
+try { const { Game } = await import('./game.js'); G = window.G = new Game(document.getElementById('gl')); } catch (e) { guasto(e); throw e; }
 (async () => { // copia privata dei personaggi, per ritrovarli da un altro computer
   try { const c = window.claude; if (!c?.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; const doc = db.doc(`data/users/${id}/chars`), s = await doc.get(); if (s.metadata?.fromCache) return; const rem = s.exists ? JSON.parse(s.data().json || '{}') : {}, loc = G.store(), ch = { ...(loc.chars || {}) }; let ch2 = false; for (const k in rem.chars || {}) if (!(loc.gone || []).includes(k) && (!ch[k] || (rem.chars[k].ts || 0) > (ch[k].ts || 0))) { ch[k] = rem.chars[k]; ch2 = true; } if (ch2 && G.state !== 'play') { loc.chars = ch; loc.opt ||= rem.opt; try { localStorage.setItem('brumaferro:v1', JSON.stringify(loc)); } catch { } G.mem = loc; if (G.state === 'title' && document.querySelector('.title')) G.ui.title(); } let busy = false, next = null, lastT = 0; const push = async o => { if (busy || Date.now() - lastT < 25000) { next = o; return; } busy = true; next = null; lastT = Date.now(); try { await doc.set({ json: JSON.stringify(o), ts: Date.now() }); } catch { } busy = false; }; setInterval(() => next && push(next), 5000); G.cloud = push; } catch { }
 })();
-G.boot().then(() => { window.ready = 1; }).catch(e => { console.error(e); const p = document.getElementById('ltx'); p.textContent = /WebGL|context/i.test(String(e)) ? 'Il browser non riesce ad aprire la grafica 3D. Attiva l’accelerazione hardware e ricarica.' : 'Qualcosa si è rotto durante il caricamento. Ricarica la pagina.'; window.ready = 1; });
+G.boot().then(() => { window.ready = 1; }).catch(guasto);
 addEventListener('visibilitychange', () => document.hidden && G.save());
