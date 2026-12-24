@@ -95,7 +95,7 @@ const lair = (c1, glow, bone, pile) => (g, x, z, r) => { const n = 17, R = 27; f
   for (const [dx, dz] of [[-9, -14], [12, -13], [0, 11]]) { g.smoke.push([x + dx, Y(g, x + dx, z + dz) + .2, z + dz]); } g.push(x, Y(g, x, z), z); g.light(0, 2, 0, glow, .8, 20); g.pop(); };
 SITES.dun.push(['covo', -322, -326, 30, 27, 'Il Nido di Torba', 'La torba qui è calda anche d’inverno. Il cerchio di pietre lo hanno alzato i clan, per tenerla dentro. Ha funzionato finché lei ha voluto.', lair(0x4e5240, 0xb8ff48, 'bone', 'gold')]);
 SITES.wea.push(['covo', -324, 326, 30, 27, 'La Conca del Vecchio Fuoco', 'Sotto la cenere c’era un villaggio. Nessuno ricorda il nome, ma le monete nel mucchio hanno ancora le facce dei loro re.', lair(0x3e3634, 0xff7a28, 'bone', 'gold')]);
-SITES.ska.push(['covo', -324, 326, 30, 27, 'Il Fiato Bianco', 'Chi dorme qui si sveglia con la brina negli occhi. Chi non si sveglia resta seduto dov’era, con la spada sulle ginocchia.', lair(0x7c8894, 0x90f4ff, 'bone', 'gold')]);
+SITES.ska.push(['covo', 324, -326, 30, 27, 'Il Fiato Bianco', 'Chi dorme qui si sveglia con la brina negli occhi. Chi non si sveglia resta seduto dov’era, con la spada sulle ginocchia.', lair(0x7c8894, 0x90f4ff, 'bone', 'gold')]);
 
 // scrive la mappa: monumenti prima, poi i segni lungo le strade
 export function buildSites(W) { const L = SITES[W.id] || []; W.sites = []; for (const [id, x, z, R, , n, t, fn] of L) { const g = W.geo(), S = { id, x, z, r: R, n, t }; W.sites.push(S); fn(g, x, z, rng(Math.floor(x * 3 + z * 7)), W); W.addGeo(g); W.shade(S.x, S.z, Math.min(R, 12));
