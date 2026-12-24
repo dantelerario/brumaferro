@@ -10,7 +10,9 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Mondo.** Tre regni con la loro mappa (Dúnmorra, Wealdmere, Skarnheim), un sotterraneo per regno, due terre di guerra (Gola dei Corvi con un castello, Terre Livide con sette) e Nerofondo, il sotterraneo conteso che si apre al regno con più castelli.
 
-**Personaggio.** 9 razze, 18 classi, 14 abilità per classe, livello massimo 50. Otto attributi con punti da distribuire, tre rami di specializzazione per classe, gradi e abilità di regno pagate con la gloria.
+**Un mondo che si muove.** Giorno e notte in 48 minuti, con pioggia, temporali, nebbia, neve e bufere diverse per terra. 34 luoghi da scoprire, ognuno con la sua storia. Greggi, cervi, lepri, volpi, cani, corvi, gabbiani, lucciole. Gli abitanti lavorano, si ritrovano al fuoco la sera e la notte vanno a dormire; raccontano, danno notizie della guerra vera, chiedono favori.
+
+**Personaggio.** 9 razze, 18 classi, 14 abilità per classe, livello massimo 50. L'equipaggiamento indossato si vede addosso e la stoffa si può tingere. Otto attributi con punti da distribuire, tre rami di specializzazione per classe, gradi e abilità di regno pagate con la gloria.
 
 **Combattimento.** Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro tipi di armatura; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
 
@@ -20,7 +22,7 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Bot.** Fino a sette compagni con formazioni, ruoli e memoria comune del combattimento. Le compagnie nemiche scelgono da sole se razziare, assediare, difendere o rubare una reliquia.
 
-**Musica.** Quindici brani originali: celtici per Dúnmorra, anglosassoni per Wealdmere, nordici per Skarnheim, più frontiera, assedio, sotterranei, vittoria e caduta. La musica segue luogo e battaglia.
+**Musica.** Quindici brani originali: celtici per Dúnmorra, anglosassoni per Wealdmere, nordici per Skarnheim, più frontiera, assedio, sotterranei, vittoria e caduta. La musica segue luogo e battaglia. Grilli, pioggia, acqua, vocio, campane e chi suona accanto al fuoco cambiano con il posto e con l'ora.
 
 ## Comandi
 
@@ -57,6 +59,7 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole
 - `js/char.js`, `js/beast.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
 - `js/world.js`, `js/build.js`, `js/terrain.js`, `js/flora.js`: mondo, case e castelli
+- `js/day.js`, `js/env.js`: ore, meteo, luce. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
 - `js/game.js`, `js/feats.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`: interfaccia
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora

@@ -16,6 +16,7 @@ export const RACES = {
   niht: { s: 1.05, sh: .94, bu: .84, ch: .92, wa: .84, hi: .92, hd: 1.04, skins: [0xb8b6bd, 0xa7a4b0, 0xc9c4c6], hairs: [0x14121a, 0xd8d4d8, 0x2a2430], eye: 0xff5a4a, glow: .8 },
   nord: { s: 1.04, sh: 1.07, bu: 1.08, ch: 1.06, wa: 1.04, hi: 1, hd: 1.06, skins: [0xecc4a8, 0xdfb090, 0xcf9874, 0xf3d4c0], hairs: [0xd8bc92, 0xb8864a, 0x6a4422, 0xa04a20], eye: 0x7ab4d8 },
   jotun: { s: 1.2, sh: 1.2, bu: 1.26, ch: 1.18, wa: 1.12, hi: 1.08, hd: .96, skins: [0x8fa6b8, 0x7c93a8, 0xa3b2ba, 0x6d8296], hairs: [0xe4e8ea, 0xb8c6d0, 0x3a4854], eye: 0xa8ecff, glow: .7 },
+  bimbo: { s: .63, sh: .86, bu: .9, ch: .92, wa: 1, hi: .94, hd: 1.42, skins: [0xe6b896, 0xd39a78, 0xecc4a8, 0xf0cbb0], hairs: [0x8a3a16, 0xc89a4e, 0x5a2c16, 0xd8bc92, 0x3c2818], eye: 0x5f8fbe },
   ulfhed: { s: 1.08, sh: 1.12, bu: 1.1, ch: 1.12, wa: .98, hi: 1, hd: 1.08, skins: [0x6b5d50, 0x4c4742, 0x8b8378, 0x3a3634], hairs: [0x4a4038, 0x2c2a28, 0xa09a90], eye: 0xffb030, glow: .6 },
 };
 // sesso: 0 maschile, 1 femminile
@@ -60,8 +61,11 @@ export const LOOK = {
 };
 const REALMCOL = { dun: 0x7d4a9c, wea: 0xc8902c, ska: 0x4d9fb6 };
 
+// l'equipaggiamento si vede: gt 0 stracci e ferro opaco, 1 prime armature, 2 completa, 3 epica. hd e bk: testa e mantello indossati o no
+const mx = (a, b, t) => { let o = 0; for (const s of [16, 8, 0]) o |= Math.round(lerp(a >> s & 255, b >> s & 255, t)) << s; return o; };
+function geared(L, d) { if (d.gt == null && d.hd == null && d.bk == null) return L; const g = d.gt ?? 2, p = [...L.pal], o = { ...L, pal: p }; if (d.hd === 0) o.hel = 'none'; if (d.bk === 0) o.ck = 'none'; if (g < 2) { const k = g ? .45 : 1; p[0] = mx(p[0], 0x5e5444, .42 * k); p[1] = mx(p[1], 0x403a30, .5 * k); p[2] = mx(p[2], 0x5a4836, .4 * k); p[3] = mx(p[3], 0x4e4238, .62 * k); p[4] = mx(p[4], 0x5a5146, .75 * k); if (!g) { o.sho = 'none'; if (o.a === 'plate') o.a = 'mail'; } if (/cloak/.test(o.ck)) o.ck = 'short'; } if (g > 2) { p[3] = mx(p[3], 0xd4dae0, .4); p[4] = mx(p[4], 0xffc860, .55); } return o; }
 export function sculptChar(d) {
-  const P = RACES[d.race], L = LOOK[d.cls] || LOOK.folk, r = rng((d.seed || 1) + d.race + d.cls), fem = d.sex ? 1 : 0, J = joints(d.race, d.sex), dead = L.a === 'dead';
+  const P = RACES[d.race], L = geared(LOOK[d.cls] || LOOK.folk, d), r = rng((d.seed || 1) + d.race + d.cls), fem = d.sex ? 1 : 0, J = joints(d.race, d.sex), dead = L.a === 'dead';
   const pal = [...L.pal]; if (d.tint != null) pal[0] = d.tint; if (d.realm && L === LOOK.guard) pal[0] = REALMCOL[d.realm] ?? 0x4a4048;
   const skin = dead ? 0x6c7663 : d.skin ?? P.skins[(d.sk ?? r.i(0, 9)) % P.skins.length], hair = dead ? 0x55584c : d.hair ?? P.hairs[(d.hc ?? r.i(0, 9)) % P.hairs.length];
   const wolf = d.race === 'ulfhed' && !dead, bu = P.bu * (fem ? .86 : 1) * (dead ? .78 : 1), armored = L.a === 'plate' || L.a === 'mail', robe = L.a === 'robe' || L.a === 'coat';
@@ -169,6 +173,8 @@ export function sculptChar(d) {
     else if (sho === 'mantle') { S.ell(V.add(A, [-.02 * s, .012, 0]), [.12 * bu, .08, .118 * bu], { mat: 'cl2', bone: bn, rot: [0, 0, -s * .45], k: .03, cuts: [[A[0], A[1] - .04, 0, s * .4, -.9, 0]] }); S.tor(V.add(A, [.008 * s, -.03, 0]), .122 * bu, .12 * bu, .01, { rot: [0, 0, -s * .42], mat: 'trimc', bone: bn }); }
     else if (sho === 'feather') for (let i = 0; i < 9; i++) { const t = i / 8 - .5; S.cone(V.add(A, [-.02 * s, .04, t * .12]), V.add(A, [(.1 + .03 * Math.cos(t * 4)) * s, .012 - Math.abs(t) * .05 + (i % 2) * .03, t * .3]), .028, .006, { mat: 'feather', bone: bn, k: .008, fl: [[0, 1, 0], .5] }); }
     else if (sho === 'ice') { S.ell(V.add(A, [0, .015, 0]), [.1 * bu, .07, .1 * bu], { mat: 'met2', bone: bn, rot: [0, 0, -s * .38] }); for (let i = 0; i < 4; i++) S.cone(V.add(A, [.01 * s, .04, -.05 + i * .034]), V.add(A, [(.05 + (i % 2) * .05) * s, .14 + (i % 3) * .035, -.08 + i * .05]), .022, .004, { mat: 'ice', bone: bn, k: .003 }); } });
+  // finiture epiche: collare, borchie accese, gemma sul petto
+  if (d.gt > 2 && !dead) { const Z = (fem ? .136 : .152) * P.ch + (armored ? .012 : .004); S.tor([0, 1.52, -.02], .118 * bu, .108 * bu, .013, { h: .052, mat: 'trim', bone: B.chest, rot: [.16, 0, 0], k: .004 }); S.ell([0, 1.385, Z + .002], [.036, .04, .014], { mat: 'trim', bone: B.chest, k: .003 }); S.ell([0, 1.385, Z + .013], [.02, .024, .012], { mat: 'glow', bone: B.chest, k: .002 }); two(s => { const A = X(J.arm, s), bn = b('arm', s), q = .098 * bu; if (sho !== 'none' && sho !== 'feather') { S.tor(V.add(A, [.03 * s, -.012, 0]), q * 1.2, q * 1.24, .01, { rot: [0, 0, -s * .5], h: .016, mat: 'trim', bone: bn, k: .003 }); for (const z of [-.055, 0, .055]) S.ell(V.add(A, [(.045 - Math.abs(z) * .2) * s, .088 * bu - Math.abs(z) * .25, z * bu]), [.014, .014, .014], { mat: z ? 'trim' : 'glow', bone: bn, k: .002 }); } const E = X(J.fore, s), H = X(J.hand, s); if (!robe) S.ell(V.add(V.mix(E, H, .5), [0, 0, .05 * bu]), [.018, .03, .012], { mat: 'glow', bone: b('fore', s), k: .003 }); }); S.ell([0, 1.05, .146 * Math.max(P.wa, bu * .95) + .016], [.017, .017, .01], { mat: 'glow', bone: B.hips, k: .002 }); }
   if (sho === 'mantle') S.tor([0, 1.52, -.015], .1 * bu, .092 * bu, .034, { mat: 'cl2', bone: B.chest, k: .03 });
   // mantello
   const ck = L.ck; if (ck !== 'none' && !d.nocloak) { const len = ck === 'short' ? .72 : .2, w = ck === 'short' ? .24 : .33, m = ck === 'feather' ? 'feather' : 'cl';
@@ -178,7 +184,7 @@ export function sculptChar(d) {
   // ===== testa =====
   head(S, d, L, P, r, two, wolf, dead, fem);
   // ===== armi =====
-  if (L.w.length && !d.unarmed) for (let i = 0; i < 2; i++) { const w = L.w[i]; if (!w) continue; const s = i ? 1 : -1, H = X(J.hand, s), a = X(J.ad, s), g = weaponMesh(w, M, d.tier || 0, d.realm); // impugnatura lungo +z
+  const WP = d.tool ? d.tool.split(',') : L.w; if (WP.length && !d.unarmed) for (let i = 0; i < 2; i++) { const w = WP[i]; if (!w) continue; const s = i ? 1 : -1, H = X(J.hand, s), a = X(J.ad, s), g = weaponMesh(w, M, d.tier || 0, d.realm); // impugnatura lungo +z
     const y = [0, 0, 1], up = V.cross(y, a), o = V.add(H, V.add(V.mul(a, .072), V.mul(V.norm(V.cross([0, 0, s], a)), -.018)));
     g.xf(o, V.mul(a, 1), y, V.cross(a, y)); S.mesh(g, b('hand', s)); }
   const hip = J.hips[1], kn = J.shin[1];

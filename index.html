@@ -5,8 +5,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@400;600;700&display=swap">
 <script>
 // versione dei file: cambiarla a ogni pubblicazione evita che il browser mescoli moduli vecchi e nuovi
-window.V = '2.1';
-{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai arms audio beast build char data dungeon env feats flora fx game gfx icons main models nav panels rig rules sdf siege sim terrain ui util war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
+window.V = '3.0';
+{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai arms audio beast build char data day dungeon env feats flora fx game gfx icons life main models nav panels places rig rules sdf siege sim terrain ui util voices war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
 </script></head>
 <body>
 <canvas id="gl"></canvas>
@@ -17,7 +17,7 @@ window.V = '2.1';
   <div id="plates"></div><div id="floats"></div>
   <div id="tl"><div id="me" class="uf"></div><div id="pet" hidden></div><div id="grp"></div></div>
   <div id="tc"><div id="tgt" class="uf" hidden></div><div id="tot" hidden></div></div>
-  <div id="tr"><div id="mmw"><canvas id="mm" width="220" height="220"></canvas><i id="mmr"></i><div id="mz"><button class="b" data-z="1" aria-label="Avvicina la mappa">+</button><button class="b" data-z="-1" aria-label="Allontana la mappa">−</button></div><span id="mmn"></span></div><div id="wbar" hidden></div><div id="track"></div></div>
+  <div id="tr"><div id="mmw"><canvas id="mm" width="220" height="220"></canvas><i id="mmr"></i><div id="mz"><button class="b" data-z="1" aria-label="Avvicina la mappa">+</button><button class="b" data-z="-1" aria-label="Allontana la mappa">−</button></div><span id="mmn"></span></div><div id="clk" hidden></div><div id="wbar" hidden></div><div id="track"></div></div>
   <div id="warfeed"></div><div id="banner"></div><div id="toast"></div>
   <div id="chat"><div id="ctab"></div><div id="log" aria-live="off"></div><input id="cin" maxlength="120" placeholder="Parla, oppure /aiuto" aria-label="Messaggio" autocomplete="off" hidden></div>
   <div id="bottom"><div id="sty" hidden></div><div id="castb" hidden><i></i><span></span></div><div id="bars"><div id="cmd"></div><div id="hot"></div><div id="menu"></div></div><div id="xpb"></div></div>
