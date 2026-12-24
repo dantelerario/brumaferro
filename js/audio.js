@@ -1,5 +1,5 @@
 // Suono: foglio di effetti campionati, ambiente dei luoghi e regia della colonna sonora.
-// Brani ed effetti sono originali, composti e sintetizzati per il gioco (sorgenti in strumenti/musica).
+// Brani ed effetti sono originali, composti e sintetizzati per il gioco (sorgenti in tools/musica).
 import { clamp, hyp } from './util.js';
 import { PLACES } from './zones.js';
 // durata musicale di ogni brano: la coda che resta suona sopra la ripresa
