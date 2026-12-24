@@ -85,6 +85,18 @@ export const SITES = {
   ],
 };
 
+// ---------- i nidi dei draghi ----------
+const lair = (c1, glow, bone, pile) => (g, x, z, r) => { const n = 17, R = 27; for (let i = 0; i < n; i++) { const a = i / n * TAU; const toC = Math.atan2(-x, -z), da = Math.abs(((a - toC) % TAU + TAU * 1.5) % TAU - Math.PI); if (da < .5) continue; const d = R + r.r(-1.5, 2.5), s = r.r(2.6, 4.6), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d, y = Y(g, X, Z); g.add(rk(i % 4, c1), X, y + s * .25, Z, r() * 6, s, [1, r.r(1.2, 2.1), 1]); g.push(X, y, Z); g.ccyl(0, 0, s * .82, -1, s * 2); g.pop(); if (i % 2) { g.add(rk((i + 1) % 4, c1), X + r.r(-3, 3), Y(g, X, Z) + .3, Z + r.r(-3, 3), r() * 6, s * .4); } }
+  ribs(g, [[x - 15, z + 8, .7, 1.1], [x - 12.6, z + 10.4, .75, 1, 1], [x - 10.4, z + 12.6, .8, .85], [x - 8.4, z + 14.6, .85, .7, 1]], 2.6, 3.4, bone); const S = skullG('covo', 0xb8ae94, 1); for (const [dx, dz, ry, s] of [[14, 9, -2, 1.25], [17, -4, -1.2, .8], [-17, -8, 1.4, .95], [4, 19, 3, .7]]) g.add(S, x + dx, Y(g, x + dx, z + dz) + .15, z + dz, ry, s);
+  for (let i = 0; i < 34; i++) { const a = r() * TAU, d = r.r(6, 24), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; g.push(X, Y(g, X, Z) + .06, Z, r() * 6); g.beam([-.3, 0, 0], [.32, .05, .05], .05, bone, .035); g.pop(); }
+  // il tesoro, contro la parete in fondo
+  const a0 = Math.atan2(x, z), px = x + Math.sin(a0) * 19, pz = z + Math.cos(a0) * 19; g.push(px, Y(g, px, pz), pz, a0 + Math.PI); g.lathe(0, 0, [[-.4, 4.6], [.25, 4.1], [.9, 2.9], [1.5, 1.6], [1.85, .2]], 18, pile, { wob: .16 }); for (let i = 0; i < 26; i++) { const a = r() * TAU, d = r.r(1.4, 4.9), h = Math.max(.05, 1.75 - d * .4); g.box(Math.sin(a) * d, h, Math.cos(a) * d, r.r(.12, .3), r.r(.05, .14), r.r(.12, .3), i % 5 ? 'gold' : 'iron', { b: .03, r: [r() * 2, r() * 6, r() * 2] }); } g.box(1.6, .95, 1.4, .6, .36, .4, 'timber', { b: .04, r: [.1, .4, .12] }); g.box(1.6, 1.32, 1.4, .62, .07, .42, 'gold', { b: .02, r: [.1, .4, .12] }); g.beam([-1.2, 1.1, .6], [-1.9, 2.9, .9], .06, 'iron', .02); g.ccyl(0, 0, 3.2, -1, 2); g.light(0, 2.4, 1.5, glow, 1.2, 13); g.pop();
+  for (let i = 0; i < 9; i++) { const a = r() * TAU, d = r.r(5, 21), l = r.r(2, 5); const P = []; let X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d, b = r() * TAU; for (let k = 0; k < 5; k++) { P.push([X, Z, k === 0 || k === 4 ? .03 : r.r(.1, .2)]); b += r.r(-.7, .7); X += Math.sin(b) * l / 4; Z += Math.cos(b) * l / 4; } strip(g, P, .1, EM(glow, .55), .07); }
+  for (const [dx, dz] of [[-9, -14], [12, -13], [0, 11]]) { g.smoke.push([x + dx, Y(g, x + dx, z + dz) + .2, z + dz]); } g.push(x, Y(g, x, z), z); g.light(0, 2, 0, glow, .8, 20); g.pop(); };
+SITES.dun.push(['covo', -322, -326, 30, 27, 'Il Nido di Torba', 'La torba qui è calda anche d’inverno. Il cerchio di pietre lo hanno alzato i clan, per tenerla dentro. Ha funzionato finché lei ha voluto.', lair(0x4e5240, 0xb8ff48, 'bone', 'gold')]);
+SITES.wea.push(['covo', -324, 326, 30, 27, 'La Conca del Vecchio Fuoco', 'Sotto la cenere c’era un villaggio. Nessuno ricorda il nome, ma le monete nel mucchio hanno ancora le facce dei loro re.', lair(0x3e3634, 0xff7a28, 'bone', 'gold')]);
+SITES.ska.push(['covo', -324, 326, 30, 27, 'Il Fiato Bianco', 'Chi dorme qui si sveglia con la brina negli occhi. Chi non si sveglia resta seduto dov’era, con la spada sulle ginocchia.', lair(0x7c8894, 0x90f4ff, 'bone', 'gold')]);
+
 // scrive la mappa: monumenti prima, poi i segni lungo le strade
 export function buildSites(W) { const L = SITES[W.id] || []; W.sites = []; for (const [id, x, z, R, , n, t, fn] of L) { const g = W.geo(), S = { id, x, z, r: R, n, t }; W.sites.push(S); fn(g, x, z, rng(Math.floor(x * 3 + z * 7)), W); W.addGeo(g); W.shade(S.x, S.z, Math.min(R, 12));
     // la pietra che racconta

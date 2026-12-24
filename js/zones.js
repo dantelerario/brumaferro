@@ -6,6 +6,7 @@ export const REALMS = {
 };
 export const RK = ['dun', 'wea', 'ska'];
 
+import { terre } from './terre.js';
 export const ZONES = {
   dun: {
     n: 'Dúnmorra', sub: 'Brughiera dei Clan', portals: [[-206, -128, .9, 'd_dun', 'Radici di Arhen']], realm: 'dun', size: 900, water: 0, lv: [1, 25], music: 0, st: 'dun',
@@ -80,3 +81,4 @@ export const PLACES = {
   wea: [['Cyneburg', 60, 130, 64, 'cap'], ['Thornwick', 260, 240, 38, 'vil'], ['Aldermere', -240, 40, 36, 'vil'], ['Abbazia Cinerea', -110, 270, 34, 'sit'], ['Foresta Arsa', 250, -60, 60, 'sit'], ['Cava Cieca', 30, -205, 46, 'sit'], ['Tumulo del Re Cieco', -250, -180, 42, 'sit'], ['Varco di Frontiera', 230, -300, 24, 'gat']],
   ska: [['Skarnvik', -150, 90, 64, 'cap'], ['Ulfgard', 40, 290, 38, 'vil'], ['Hvitfoss', 190, 60, 36, 'vil'], ['Cimitero delle Navi', -185, -170, 46, 'sit'], ['Campo dei Draugr', 60, -60, 40, 'sit'], ['Fauci del Gelo', 260, -200, 36, 'sit'], ['Varco di Frontiera', 20, -312, 24, 'gat']],
 };
+terre(ZONES, PLACES);

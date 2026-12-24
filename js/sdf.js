@@ -150,7 +150,7 @@ export function bake(S, rigW, lod = 1) {
   for (const p of S.parts) if (p.prims.length && !(p.maxLod && lod > p.maxLod)) { buildPart(p, S, out, rigW, lod * (p.lodk && lod > 1 ? p.lodk : 1)); p._end = out.pos.length / 3; }
   for (const { g, bone } of S.extra) { const b = out.pos.length / 3; const n = g.pos.length / 3;
     for (const x of g.pos) out.pos.push(x); for (const x of g.nor) out.nor.push(x); for (const x of g.col) out.col.push(x); for (const x of g.mat) out.mat.push(x);
-    if (rigW) for (let i = 0; i < n; i++) { out.si.push(bone, 0, 0, 0); out.sw.push(255, 0, 0, 0); }
+    if (rigW) for (let i = 0; i < n; i++) { const w = g.bw?.[i]; if (w) { const k = Math.round(clamp(w[2]) * 255); out.si.push(w[0], w[1], 0, 0); out.sw.push(255 - k, k, 0, 0); } else { out.si.push(bone, 0, 0, 0); out.sw.push(255, 0, 0, 0); } }
     for (const x of g.idx) out.idx.push(x + b); }
   { const n = out.pos.length / 3, hid = new Uint8Array(n), Ps = S.parts.filter(p => p._r), lim = -.008 - .004 * lod; Ps.forEach((p, i) => { const e = i + 1 < Ps.length ? Ps[i + 1]._r.a : p._end; for (let v = p._r.a; v < e; v++) { const x = out.pos[v * 3], y = out.pos[v * 3 + 1], z = out.pos[v * 3 + 2]; for (const q of Ps) { if (q === p) continue; const { lo, hi, smp } = q._r; if (x > lo[0] && x < hi[0] && y > lo[1] && y < hi[1] && z > lo[2] && z < hi[2] && smp(x, y, z) < lim) { hid[v] = 1; break; } } } });
     const map = new Int32Array(n).fill(-1), idx = []; let c = 0; for (let i = 0; i < out.idx.length; i += 3) { const a = out.idx[i], b = out.idx[i + 1], d = out.idx[i + 2]; if (hid[a] && hid[b] && hid[d]) continue; for (const v of [a, b, d]) { if (map[v] < 0) map[v] = c++; idx.push(map[v]); } }

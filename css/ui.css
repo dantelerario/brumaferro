@@ -49,3 +49,12 @@ button,input,select{font:inherit;color:inherit}h1,h2,h3{font-family:var(--g);fon
 #clk{width:206px;margin-top:8px;text-align:center;font-size:14px;line-height:18px;color:#d8c8a4}.tops{display:grid;gap:10px;border-top:1px solid #7d613a55;padding-top:12px;margin-top:4px}.lore{font:400 21px/1.5 var(--g);color:#f0e0bc;margin:6px 4px 10px}.lore::first-letter{font-size:52px;line-height:.8;float:left;padding:6px 8px 0 0;color:#ffc970}.cod small{font-size:15px;line-height:1.4;color:#cdbd9c}
 .pb>.tops:first-child{border:0;padding:0;margin:0}
 .dy i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;box-shadow:0 0 0 1px #000,inset 0 1px 1px #fff4}
+/* 4.0 */
+#hot{position:relative}
+.pgs{position:absolute;right:-30px;bottom:0;display:grid;gap:4px;pointer-events:auto}
+.pgs button{width:22px;height:22px;border:1px solid #0a0706;border-radius:3px;background:#1a140f;color:#c9b88e;font:700 13px/1 var(--f);cursor:pointer;box-shadow:0 0 0 1px #4a3a24}
+.pgs button.on{background:#5a4426;color:#fff;box-shadow:0 0 0 1px var(--br2)}
+.pmd{display:flex;gap:4px;margin-top:3px}
+.pmd button{flex:1;border:0;border-radius:2px;background:#2c221a;color:#c9b88e;font:600 12.5px/18px var(--f);cursor:pointer;pointer-events:auto}
+.pmd button.on{background:#5a4426;color:#fff}
+.vie{margin-bottom:8px}

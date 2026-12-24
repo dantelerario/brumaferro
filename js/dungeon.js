@@ -1,6 +1,7 @@
 // Sotterranei: stanze e corridoi su griglia, con muri, volte, luci e popolazione.
 import { V, clamp, rng, hex, TAU } from './util.js';
 import * as BB from './build.js';
+import { layBassi } from './terre.js';
 const { MAT } = BB, T = 5;
 // terreno piatto con la stessa interfaccia di Terrain
 export class FlatTerrain { constructor(Z) { this.Z = Z; this.size = Z.size; this.cell = 1; this.feet = null; } height() { return 0; } slope() { return 0; } splat() { return 0; } stamp() { } sampleRoad() { return []; } lod() { } }
@@ -13,6 +14,7 @@ export const LAY = {
   d_ska: { w: 30, h: 34, r: STD, l: [[0, 1], [1, 3], [1, 2], [3, 6], [2, 5], [6, 4], [5, 4], [4, 7]], in: [0], th: { wall: ['brickD', 0x4e5864], trim: 'timberD', floor: ['cobble', 0x525c66], ceil: ['rock', 0x2c343e], glow: 0x60d0ff, kind: 'ice' }, c: [['s_rem', 20, 22, 1, 5], ['s_cat', 22, 24, 3, 5], ['s_rem', 22, 25, 2, 6], ['s_cat', 24, 27, 5, 6], ['s_cad', 24, 27, 6, 5], ['s_ber', 26, 30, 4, 6], ['s_cad', 28, 30, 4, 3], ['s_ber', 30, 33, 7, 5], ['s_cad', 30, 33, 7, 3], ['s_b2', 34, 34, 7, 1]] },
   nero: { w: 46, h: 46, r: [[3, 38, 6, 5, 6], [4, 28, 7, 6, 6.5], [14, 32, 7, 6, 6.5], [37, 38, 6, 5, 6], [35, 28, 7, 6, 6.5], [25, 32, 7, 6, 6.5], [20, 1, 6, 5, 6], [9, 5, 7, 6, 6.5], [30, 5, 7, 6, 6.5], [17, 15, 12, 12, 13], [2, 14, 8, 8, 8], [36, 14, 8, 8, 8]], l: [[0, 1], [1, 2], [1, 10], [2, 9], [2, 5], [3, 4], [4, 5], [4, 11], [5, 9], [6, 7], [6, 8], [7, 10], [7, 9], [8, 11], [8, 9], [10, 9], [11, 9]], in: [0, 3, 6], th: { wall: ['brickD', 0x34323c], trim: 'iron', floor: ['cobble', 0x3a3842], ceil: ['rock', 0x1c1a22], glow: 0xc060ff, kind: 'void' }, c: [['n_spe', 34, 37, 1, 6], ['n_spe', 34, 37, 4, 6], ['n_spe', 34, 37, 7, 6], ['n_mas', 36, 40, 2, 6], ['n_mas', 36, 40, 5, 6], ['n_rag', 36, 40, 8, 6], ['n_mut', 39, 43, 10, 4], ['n_cav', 40, 44, 10, 4], ['n_b1', 45, 45, 10, 1], ['n_rag', 39, 43, 11, 4], ['n_cav', 40, 44, 11, 4], ['n_b2', 46, 46, 11, 1], ['n_cav', 45, 49, 9, 6], ['n_mut', 45, 49, 9, 4], ['n_b3', 51, 51, 9, 1]] },
 };
+layBassi(LAY);
 export class Plan { // griglia di piastrelle: 0 vuoto, altrimenti altezza della volta
   constructor(id) { const L = this.L = LAY[id]; this.w = L.w; this.h = L.h; this.g = new Float32Array(L.w * L.h); this.rm = new Int8Array(L.w * L.h).fill(-1); L.r.forEach((r, n) => { for (let j = 0; j < r[3]; j++) for (let i = 0; i < r[2]; i++) { this.g[(r[1] + j) * L.w + r[0] + i] = r[4]; this.rm[(r[1] + j) * L.w + r[0] + i] = n; } }); const cut = (i, j) => { const q = j * L.w + i; if (!this.g[q]) this.g[q] = 4.4; }; for (const [a, b] of L.l) { const [ax, az] = this.mid(a), [bx, bz] = this.mid(b); let i = ax, j = az; const hf = Math.abs(bx - ax) > Math.abs(bz - az); const go = h => { while (h ? i !== bx : j !== bz) { cut(i, j); if (h) i += Math.sign(bx - i); else j += Math.sign(bz - j); } }; go(hf); go(!hf); cut(i, j); } }
   mid(n) { const r = this.L.r[n]; return [r[0] + (r[2] >> 1), r[1] + (r[3] >> 1)]; }

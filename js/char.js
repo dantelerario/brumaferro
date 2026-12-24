@@ -2,6 +2,7 @@
 import { Sculpt, Hard, mat } from './sdf.js';
 import { V, clamp, sstep, rng, lerp } from './util.js';
 import { weaponMesh } from './arms.js';
+import { LOOK2 } from './classi.js';
 
 export const B = { hips: 0, spine: 1, chest: 2, neck: 3, head: 4, clavL: 5, armL: 6, foreL: 7, handL: 8, clavR: 9, armR: 10, foreR: 11, handR: 12, thighL: 13, shinL: 14, footL: 15, thighR: 16, shinR: 17, footR: 18, ck1: 19, ck2: 20, ck3: 21 };
 export const PARENT = [-1, 0, 1, 2, 3, 2, 5, 6, 7, 2, 9, 10, 11, 0, 13, 14, 0, 16, 17, 2, 19, 20];
@@ -64,6 +65,7 @@ const REALMCOL = { dun: 0x7d4a9c, wea: 0xc8902c, ska: 0x4d9fb6 };
 // l'equipaggiamento si vede: gt 0 stracci e ferro opaco, 1 prime armature, 2 completa, 3 epica. hd e bk: testa e mantello indossati o no
 const mx = (a, b, t) => { let o = 0; for (const s of [16, 8, 0]) o |= Math.round(lerp(a >> s & 255, b >> s & 255, t)) << s; return o; };
 function geared(L, d) { if (d.gt == null && d.hd == null && d.bk == null) return L; const g = d.gt ?? 2, p = [...L.pal], o = { ...L, pal: p }; if (d.hd === 0) o.hel = 'none'; if (d.bk === 0) o.ck = 'none'; if (g < 2) { const k = g ? .45 : 1; p[0] = mx(p[0], 0x5e5444, .42 * k); p[1] = mx(p[1], 0x403a30, .5 * k); p[2] = mx(p[2], 0x5a4836, .4 * k); p[3] = mx(p[3], 0x4e4238, .62 * k); p[4] = mx(p[4], 0x5a5146, .75 * k); if (!g) { o.sho = 'none'; if (o.a === 'plate') o.a = 'mail'; } if (/cloak/.test(o.ck)) o.ck = 'short'; } if (g > 2) { p[3] = mx(p[3], 0xd4dae0, .4); p[4] = mx(p[4], 0xffc860, .55); } return o; }
+Object.assign(LOOK, LOOK2);
 export function sculptChar(d) {
   const P = RACES[d.race], L = geared(LOOK[d.cls] || LOOK.folk, d), r = rng((d.seed || 1) + d.race + d.cls), fem = d.sex ? 1 : 0, J = joints(d.race, d.sex), dead = L.a === 'dead';
   const pal = [...L.pal]; if (d.tint != null) pal[0] = d.tint; if (d.realm && L === LOOK.guard) pal[0] = REALMCOL[d.realm] ?? 0x4a4048;

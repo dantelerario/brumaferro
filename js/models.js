@@ -1,6 +1,6 @@
 // Magazzino dei modelli: scultura in worker, dettagli progressivi, istanze animate.
 import { THREE, uber, toGeo } from './gfx.js';
-import { HumanRig, QuadRig, SpiderRig } from './rig.js';
+import { HumanRig, QuadRig, SpiderRig, DragonRig } from './rig.js';
 import { quadInfo, spiderInfo, sculptQuad, sculptSpider } from './beast.js';
 import { sculptChar, RACES } from './char.js';
 import { bake } from './sdf.js';
@@ -17,7 +17,7 @@ export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); 
 export async function preload(list, prog) { let n = 0; await Promise.all(list.map(d => getModel(d).need(1, 1).then(() => prog && prog(++n / list.length)))); }
 
 export class Actor { // corpo visibile di un'unità
-  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad ? new QuadRig(quadInfo(d.quad), seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.min = o.hq ? 0 : 0; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
+  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad === 'dragon' ? new DragonRig(quadInfo('dragon'), seed) : d.quad ? new QuadRig(quadInfo(d.quad), seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.min = o.hq ? 0 : 0; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
   setLod(l) { let g = this.m.geo[l]; if (!g) { this.m.need(l, l === 0 ? 3 : 2); g = this.m.geo[1] || this.m.geo[2] || this.m.geo[0]; } if (!g) return false; if (!this.mesh) { this.mesh = new THREE.SkinnedMesh(g, this.gh ? ghostMat() : charMat()); this.mesh.bindMode = 'detached'; this.mesh.bind(this.rig.skel, new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.scale.setScalar(this.sc); this.g.add(this.mesh); } else if (this.mesh.geometry !== g) this.mesh.geometry = g; return true; }
   ghost(v) { if (this.gh === v) return; this.gh = v; if (this.mesh) { this.mesh.material = v ? ghostMat() : charMat(); this.mesh.castShadow = !v; } }
   ride(on, tint) { if (on && !this.horse) { this.horse = new Actor({ quad: 'horse', tint }); this.g.add(this.horse.g); } if (this.horse) this.horse.g.visible = !!on; this.rig.ride = on ? 1 : 0; this.mnt = on; }

@@ -1,8 +1,10 @@
 // Creature: quadrupedi a proporzioni variabili e aracnidi.
 import { Sculpt, Hard, mat } from './sdf.js';
 import { V, rng, lerp, clamp, sstep } from './util.js';
+import { DRAGO, dragonInfo, sculptDragon } from './drago.js';
 // h: garrese, len: lunghezza corpo, rad: spessore, neck/ang, head/muso, leg grossezza
 export const BEASTS = {
+  dragon: DRAGO,
   wolf: { h: .82, len: .95, rad: .2, neck: .3, na: .75, hd: .13, mz: .19, lt: .055, tail: .55, tr: .06, col: 0x4e4a48, col2: 0x8a8278, eye: 0xffb030, em: .8, fur: 1, freq: 2.2 },
   hound: { h: .98, len: 1.05, rad: .19, neck: .38, na: .8, hd: .13, mz: .22, lt: .05, tail: .6, tr: .025, col: 0x20232a, col2: 0x3a3040, eye: 0xc060ff, em: 1, fur: 0, rib: 1, freq: 2.2 },
   boar: { h: .8, len: 1.02, rad: .29, neck: .2, na: .1, hd: .19, mz: .24, lt: .06, tail: .22, tr: .02, col: 0x3a2c22, col2: 0x5a4636, eye: 0xff6030, em: .7, fur: 1, tusk: 1, ridge: 1, freq: 2.3 },
@@ -21,10 +23,10 @@ export const BEASTS = {
   rat: { h: .5, len: .85, rad: .2, neck: .12, na: .1, hd: .14, mz: .16, lt: .04, tail: .9, tr: .028, col: 0x2e2826, col2: 0x5a4c48, eye: 0xff5030, em: .5, fur: 1, freq: 4 },
   horse: { h: 1.5, len: 1.42, rad: .33, neck: .78, na: .95, hd: .15, mz: .36, lt: .062, tail: .8, tr: .05, col: 0x2e2622, col2: 0x4a3a2e, eye: 0x101010, em: 0, fur: 0, mane: 1, freq: 1.75, hoof: 1, tack: 1 },
 };
-export function quadInfo(k) { const D = BEASTS[k], h = D.h, l = D.len / 2, y = h * .86, sx = D.rad * .55, L = y - .02; const leg = (z, s, fr) => fr ? [[s * sx, y - D.rad * .35, z], [s * sx * 1.04, y * .47, z - .035 * h], [s * sx * 1.04, .06 * h, z + .015 * h]] : [[s * sx, y - D.rad * .3, z], [s * sx * 1.05, y * .5, z + .075 * h], [s * sx * 1.05, .06 * h, z - .06 * h]];
+export function quadInfo(k) { if (k === 'dragon') return dragonInfo(); const D = BEASTS[k], h = D.h, l = D.len / 2, y = h * .86, sx = D.rad * .55, L = y - .02; const leg = (z, s, fr) => fr ? [[s * sx, y - D.rad * .35, z], [s * sx * 1.04, y * .47, z - .035 * h], [s * sx * 1.04, .06 * h, z + .015 * h]] : [[s * sx, y - D.rad * .3, z], [s * sx * 1.05, y * .5, z + .075 * h], [s * sx * 1.05, .06 * h, z - .06 * h]];
   const chest = [0, y, l * .55], nk = [0, y + D.rad * .35, l * .95], hd = V.add(nk, [0, Math.sin(D.na) * D.neck, Math.cos(D.na) * D.neck]); const tl = [0, y + D.rad * .35, -l * 1.02], t2 = V.add(tl, [0, -D.tail * .22, -D.tail * .3]), t3 = V.add(t2, [0, -D.tail * .3, -D.tail * .2]);
   return { bones: [[0, y, -l * .6], [0, y + .02, 0], chest, nk, hd, V.add(hd, [0, -D.hd * .35, D.hd * .3]), ...leg(l * .72, 1, 1), ...leg(l * .72, -1, 1), ...leg(-l * .78, 1, 0), ...leg(-l * .78, -1, 0), tl, t2, t3], leg: L, rad: D.rad, freq: D.freq }; }
-export function sculptQuad(k, d = {}) {
+export function sculptQuad(k, d = {}) { if (k === 'dragon') return sculptDragon(d);
   const D = { ...BEASTS[k], ...d }, Q = quadInfo(k), b = Q.bones, l = D.len / 2, y = b[0][1], R = D.rad, f = D.fur; const tack = d.tint ?? 0x5a4a30;
   const M = { a: mat(D.col, f ? 5 : 0, .92, 0, { nz: .3, edge: .4 }), b: mat(D.col2, f ? 5 : 0, .92, 0, { nz: .3, edge: .4 }), d: mat(0x141010, 0, .6, 0, { flat: 1 }), bone: mat(0xc9bfa2, 18, .7), mane: mat(V.mul(mat(D.col).c, .55), 5, .9, 0, { nz: .4, edge: .6 }), eye: mat(D.eye, 0, .3, 0, { em: D.em, flat: 1 }), moss: mat(0x4e6a34, 5, .95, 0, { edge: .5 }), glow: mat(D.eye, 0, .5, 0, { em: 1, flat: 1 }), lea: mat(0x3a281c, 2, .7), cl: mat(tack, 1, .9), trim: mat(0xb08a48, 4, .4, .8), met: mat(0x7a7a78, 4, .4, .8) };
   const S = new Sculpt(M); S.part(.021 * Math.max(1, D.h), .09).kb = .07; S.cur.kb = .07; const fd = f ? { disp: 2, da: .02, df: 17 } : {};
