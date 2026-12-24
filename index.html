@@ -12,11 +12,12 @@
 <div id="screen"></div>
 <div id="hud" hidden>
   <div id="plates"></div><div id="floats"></div>
-  <div id="me" class="uf"></div><div id="grp"></div><div id="tgt" class="uf" hidden></div>
-  <div id="tr"><div id="mmw"><canvas id="mm" width="200" height="200"></canvas><span id="mmn"></span></div><div id="track"></div></div>
+  <div id="tl"><div id="me" class="uf"></div><div id="pet" hidden></div><div id="grp"></div></div>
+  <div id="tc"><div id="tgt" class="uf" hidden></div><div id="tot" hidden></div></div>
+  <div id="tr"><div id="mmw"><canvas id="mm" width="220" height="220"></canvas><i id="mmr"></i><div id="mz"><button class="b" data-z="1" aria-label="Avvicina la mappa">+</button><button class="b" data-z="-1" aria-label="Allontana la mappa">−</button></div><span id="mmn"></span></div><div id="wbar" hidden></div><div id="track"></div></div>
   <div id="warfeed"></div><div id="banner"></div><div id="toast"></div>
-  <div id="log" aria-live="off"></div>
-  <div id="bottom"><div id="castb" hidden><i></i><span></span></div><div id="bars"><div id="cmd"></div><div id="hot"></div><div id="menu"></div></div><div id="xpb"><i></i></div></div>
+  <div id="chat"><div id="ctab"></div><div id="log" aria-live="off"></div><input id="cin" maxlength="120" placeholder="Parla, oppure /aiuto" aria-label="Messaggio" autocomplete="off" hidden></div>
+  <div id="bottom"><div id="sty" hidden></div><div id="castb" hidden><i></i><span></span></div><div id="bars"><div id="cmd"></div><div id="hot"></div><div id="menu"></div></div><div id="xpb"></div></div>
   <div id="hint" hidden></div>
   <div id="dead" hidden></div>
 </div>
