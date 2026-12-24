@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Brumaferro</title>
+<meta name="claude:search" content="Brumaferro: gioco di ruolo 3D dark fantasy per un solo giocatore, in stile MMORPG regno contro regno (RvR). Scegli fra tre regni ispirati a celti, anglosassoni e vichinghi, nove razze e diciotto classi, sali di livello con missioni e mostri, recluta compagni bot e assedia castelli contro gruppi di bot nemici.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@400;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<link rel="stylesheet" href="css/ui.css"></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="fade"></div>
+<div id="load"><h1>Brumaferro</h1><p id="ltx">Si affilano le lame</p><div class="lbar"><i id="lb"></i></div><p id="ltip"></p></div>
+<div id="screen"></div>
+<div id="hud" hidden>
+  <div id="plates"></div><div id="floats"></div>
+  <div id="me" class="uf"></div><div id="grp"></div><div id="tgt" class="uf" hidden></div>
+  <div id="tr"><div id="mmw"><canvas id="mm" width="200" height="200"></canvas><span id="mmn"></span></div><div id="track"></div></div>
+  <div id="warfeed"></div><div id="banner"></div><div id="toast"></div>
+  <div id="log" aria-live="off"></div>
+  <div id="bottom"><div id="castb" hidden><i></i><span></span></div><div id="bars"><div id="cmd"></div><div id="hot"></div><div id="menu"></div></div><div id="xpb"><i></i></div></div>
+  <div id="hint" hidden></div>
+  <div id="dead" hidden></div>
+</div>
+<div id="panels"></div><div id="tip" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
