@@ -1,4 +1,5 @@
 // Dati di gioco: classi, abilità, oggetti, creature, missioni.
+import { gestoDi } from './gesti.js';
 import { MAB3 } from './bestie2.js';
 import { QUESTS3, NOMI3 } from './storie.js';
 import { rng, clamp } from './util.js';
@@ -76,7 +77,7 @@ export const CLASS = {
 for (const k in CLASS2) CLASS[k] = C(...CLASS2[k]);
 for (const r in APRI) for (const k of APRI[r]) CLASS[k].races = [...CLASS[k].races, r];
 export const CK = Object.keys(CLASS);
-for (const k of CK) { const c = CLASS[k]; c.id = k; c.ln = SPEC[k].map(q => q[0]); const ln = []; SPEC[k].forEach((q, i) => q.slice(1).forEach(j => ln[j] = i)); c.ab = c.ab.map((a, i) => ({ id: k + i, n: a[0], ic: a[1], lv: a[2], cd: a[3], co: a[4], ca: a[5], r: a[6], t: a[7], fx: a[8], an: a[9], ...(a[10] || {}), i, ln: ln[i] })); c.ex = EXTRA[k].map((a, i) => ({ id: k + 'x' + i, n: a[0], ic: a[1], ln: a[2], rk: a[3], cd: a[4], co: a[5], ca: a[6], r: a[7], t: a[8], fx: a[9], an: a[10], ...(a[11] || {}), i: 8 + i })); for (const a of c.ex) if (a.ch != null) a.ch = c.ex[a.ch].id; { const used = new Set(c.ab.map(a => a.ic)); for (const a of c.ex) { const b = a.ic; if (a.sty) a.ic += a.pos ? ':op' : a.ch != null ? ':ch' : a.af ? ':re' : ''; else if (used.has(b)) a.ic += ':gr'; used.add(b); } } c.all = [...c.ab, ...c.ex]; }
+for (const k of CK) { const c = CLASS[k]; c.id = k; c.ln = SPEC[k].map(q => q[0]); const ln = []; SPEC[k].forEach((q, i) => q.slice(1).forEach(j => ln[j] = i)); c.ab = c.ab.map((a, i) => ({ id: k + i, n: a[0], ic: a[1], lv: a[2], cd: a[3], co: a[4], ca: a[5], r: a[6], t: a[7], fx: a[8], an: a[9], ...(a[10] || {}), i, ln: ln[i] })); c.ex = EXTRA[k].map((a, i) => ({ id: k + 'x' + i, n: a[0], ic: a[1], ln: a[2], rk: a[3], cd: a[4], co: a[5], ca: a[6], r: a[7], t: a[8], fx: a[9], an: a[10], ...(a[11] || {}), i: 8 + i })); for (const a of c.ex) if (a.ch != null) a.ch = c.ex[a.ch].id; { const used = new Set(c.ab.map(a => a.ic)); for (const a of c.ex) { const b = a.ic; if (a.sty) a.ic += a.pos ? ':op' : a.ch != null ? ':ch' : a.af ? ':re' : ''; else if (used.has(b)) a.ic += ':gr'; used.add(b); } } c.all = [...c.ab, ...c.ex]; for (const a of c.all) if (/^(cast|raise|release)$/.test(a.an)) a.an = gestoDi(a); }
 // abilità possedute: quelle di classe per livello, stili e magie dei rami per grado
 export const known = (cls, lv, sp) => CLASS[cls].all.filter(a => a.rk ? (sp?.[a.ln] || 0) >= a.rk : a.lv <= lv);
 export const SCH = { fis: ['fisico', 0xd8d0c0], fuo: ['fuoco', 0xff8030], gel: ['gelo', 0x80dcff], omb: ['ombra', 0xb060ff], nat: ['natura', 0x90e050], luc: ['luce', 0xffe080], spi: ['spirito', 0xe0a0ff] };

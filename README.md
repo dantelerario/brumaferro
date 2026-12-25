@@ -67,6 +67,8 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/mondi.js`, `js/siti2.js`, `js/storie.js`: terre, frontiere, sotterranei, luoghi e missioni aggiunti con la 5.0. `js/classi3.js`, `js/bestie2.js`: classi, razze e creature della 5.0. `js/arsenale.js`: armi, armature, materiali e corredi. `js/corpi.js`, `js/mostri.js`: corpi e modelli dei mostri. `js/signori.js`: i signori dei sotterranei
 - `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole. `js/classi.js`, `js/bestie.js`, `js/merci.js`, `js/via.js`: classi, creature, merci e missioni di classe aggiunte con la 4.0
 - `js/char.js`, `js/beast.js`, `js/drago.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
+- `js/volto.js`, `js/capelli.js`, `js/forme.js`: volti disegnati riga per riga e dipinti nei vertici, capelli e barbe a grandi ciocche, mani, piedi, armature e vesti. `js/algebra.js`: matrici e cinematica inversa
+- `js/marcia.js`, `js/gesti.js`: cammino, trotto e corsa catturati dal vero; gesti di magia, posture di riposo e piccoli gesti d’attesa
 - `js/world.js`, `js/build.js`, `js/terrain.js`, `js/flora.js`: mondo, case e castelli
 - `js/day.js`, `js/env.js`, `js/luce.js`: ore, meteo, luce, luce dei sotterranei. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
@@ -74,6 +76,11 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
 - `tools/`: script Python che generano le texture in `tex/`
+- `tools/movimenti/`: dai file BVH ai cicli di marcia di `js/marcia.js`
 - `tools/musica/`: spartiti e sintetizzatore della colonna sonora (Python e C)
 
 I personaggi sono salvati nel browser (`localStorage`). I salvataggi delle versioni precedenti vengono convertiti da soli.
+
+## Ringraziamenti
+
+Cammino, trotto e corsa vengono dalla banca di movimenti della Carnegie Mellon University: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

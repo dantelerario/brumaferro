@@ -73,6 +73,10 @@ ${o.uv ? `vec2 u=vUvx*sc; t=texture(uTexC,vec3(u,float(vLay))).rgb; vec3 n=textu
  t=texture(uTexC,vec3(p.zy,L)).rgb*w.x+texture(uTexC,vec3(p.xz,L)).rgb*w.y+texture(uTexC,vec3(p.xy,L)).rgb*w.z;
  vec3 a=texture(uTexN,vec3(p.zy,L)).rgb,b=texture(uTexN,vec3(p.xz,L)).rgb,c=texture(uTexN,vec3(p.xy,L)).rgb; dR=a.z*w.x+b.z*w.y+c.z*w.z; a.xy=a.xy*2.-1.;b.xy=b.xy*2.-1.;c.xy=c.xy*2.-1.;
  dN=normalize(on+(vec3(0,a.y,a.x)*w.x+vec3(b.x,0,b.y)*w.y+vec3(c.x,c.y,0)*w.z)*BP[vLay]);`}
+ 
+#ifdef USE_SKINNING
+ if(vLay==0){ t=mix(vec3(.5),t,.3); dN=normalize(mix(on,dN,.22)); } // pelle e capelli: il chiaroscuro è già dipinto
+#endif
  t=t*2.; float em=vCol.a; diffuseColor.rgb=vCol.rgb*mix(t*t*.55+t*.45,vec3(1.),em*.8);
  ${o.uv ? 'if(uSnow>.01){ float sn=smoothstep(.3,.72,dN.y+(t.r-1.)*.35)*uSnow*(1.-em); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.6,.74),sn); }' : ''} vec3 X=normalize(vAx),Y=normalize(vAy),Z=cross(X,Y); gN=normalize(X*dN.x+Y*dN.y+Z*dN.z); } ${o.frag || ''}`)
       .replace('#include <roughnessmap_fragment>', 'float _wet=uWet*(.35+.65*smoothstep(-.1,.8,inverseTransformDirection(normalize(gN),viewMatrix).y))*(1.-vCol.a); diffuseColor.rgb*=1.-.34*_wet; float roughnessFactor=clamp(mix(vMat.y,dR,.45)*(1.-.58*_wet),.12,1.);').replace('#include <metalnessmap_fragment>', `float metalnessFactor=vMat.x${o.metal ? '*' + o.metal.toFixed(2) : ''};`)

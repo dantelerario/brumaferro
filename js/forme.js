@@ -9,7 +9,7 @@ const chiudi = (g, c, u, w, a, b, seg, m, n, sh = 1) => { const r = Array.from({
 
 // ---------- mani ----------
 export function mani(S, { J, bu, fem, Q, mano, polso, B, aperta }) {
-  two(s => { const g = new Hard(S.mats), H = X(J.hand, s), a = X(J.ad, s), up = V.norm(V.cross([0, 0, s], a)), hs = lerp(1, bu, .6) * (fem ? .88 : 1.02), at = (u, v, w) => V.add(H, V.add(V.mul(a, u), V.add(V.mul(up, v), [0, 0, w]))), op = aperta(s), bn = s > 0 ? B.handL : B.handR, fo = s > 0 ? B.foreL : B.foreR, Z = [0, 0, 1], n6 = Q > 1 ? 6 : 4;
+  two(s => { const g = new Hard(S.mats), H = X(J.hand, s), a = X(J.ad, s), up = V.norm(V.cross([0, 0, s], a)), hs = lerp(1, bu, .6) * (fem ? .95 : 1.22), hu = fem ? 1.06 : 1.16, at = (u, v, w) => V.add(H, V.add(V.mul(a, u * (u > 0 ? hu : 1)), V.add(V.mul(up, v), [0, 0, w]))), op = aperta(s), bn = s > 0 ? B.handL : B.handR, fo = s > 0 ? B.foreL : B.foreR, Z = [0, 0, 1], n6 = Q > 1 ? 6 : 4;
     const pw = (p, j) => [[bn, 1]]; g.bw = [];
     // polso e palmo, più largo alle nocche
     tubo(g, [[at(-.055, 0, 0), up, Z, .03 * hs, .03 * hs], [at(-.01, 0, 0), up, Z, .0245 * hs, .029 * hs], [at(.02, .001, 0), up, Z, .02 * hs, .036 * hs, .8], [at(.055, .003, .001), up, Z, .0185 * hs, .043 * hs, .75], [at(.082, .003, .001), up, Z, .0145 * hs, .042 * hs, .75], [at(.092, -.002, .001), up, Z, .006 * hs, .036 * hs]], Q > 1 ? 12 : 6, mano, { flip: s > 0, sh: j => [.8, .86, .95, 1.04, 1.06, .8][j], w: (p, j) => [[fo, [1, .5, 0, 0, 0, 0][j]], [bn, [0, .5, 1, 1, 1, 1][j]]] });
@@ -24,7 +24,7 @@ export function mani(S, { J, bu, fem, Q, mano, polso, B, aperta }) {
 
 // ---------- piedi: tomaia che si piega sull'avampiede, suola, punta ferrata ----------
 export function piedi(S, { J, bu, fem, Q, m, suola, ferro, B }) {
-  const k = lerp(1, bu, .45) * (fem ? .9 : 1), sg = [6, 8, 14, 16][Q];
+  const k = lerp(1, bu, .45) * (fem ? .94 : 1.12), sg = [6, 8, 14, 16][Q];
   two(s => { const g = new Hard(S.mats), F = X(J.foot, s), fb = s > 0 ? B.footL : B.footR, tb = s > 0 ? B.toeL : B.toeR, pes = p => { const t = sstep(.062, .1, p[2]); return [[fb, 1 - t], [tb, t]]; }, cx = z => F[0] + s * (.004 + .16 * max(0, z) * (1 - max(0, z) * 2.2)), Xa = [s, 0, 0], Ya = [0, 1, 0];
     // z, mezza larghezza, altezza del dorso, squadratura
     const P = [[-.082, .012, .05, 1], [-.076, .03, .085, .9], [-.05, .0375, .118, .85], [-.012, .038, .118, .85], [.03, .039, .094, .82], [.07, .0425, .068, .78], [.1, .043, .056, .78], [.128, .036, .047, .82], [.146, .022, .036, .9], [.152, .006, .026, 1]], y0 = suola ? .016 : .003, L = Q ? P : P.filter((_, i) => i % 2 === 0 || i === 9);
@@ -70,7 +70,7 @@ export function manica(g, E, H, ad, s, r0, r1, m, mo, Q, w) { const u = V.norm(V
 // ---------- piastre ----------
 // spallaccio a lame: la prima segue la clavicola, le altre il braccio
 export function spallaccio(g, A, s, r, Q, { m = ['met', 'met2', 'met', 'met2'], bordo = 'trim', lame = 3, cresta = 0, punte = 0 }, bC, bA) {
-  const nu = n4(Q, [5, 8, 14, 20]), nv = n4(Q, [2, 3, 5, 7]), P = (u, v, e) => { const a = lerp(-1.42, 1.42, u), f = v, R = r + e, d = [sin(f) * cos(a) * 1.02, cos(f), sin(f) * sin(a) * 1.12]; return d.map((q, i) => q * R).map((q, i) => i === 0 ? q * s : q); }, O = V.add(A, [-.012 * s, -.012, 0]);
+  const nu = n4(Q, [5, 8, 14, 20]), nv = n4(Q, [2, 3, 5, 7]), P = (u, v, e) => { const a = lerp(-1.22, 1.22, u), f = v, R = r + e, d = [sin(f) * cos(a) * 1.02, cos(f) * cos(a) ** .8, sin(a) * 1.12]; return d.map((q, i) => q * R).map((q, i) => i === 0 ? q * s : q); }, O = V.add(A, [-.012 * s, -.012, 0]);
   for (let k = lame - 1; k >= 0; k--) { const f0 = [-.5, .72, 1.18, 1.58][k], f1 = [.98, 1.42, 1.86, 2.2][k], e = .017 - k * .005, dy = -k * .012, dx = k * .006 * s, w = [[bC, k ? 0 : .45], [bA, k ? 1 : .55]], pt = (u, v, q) => V.add(O, V.add(P(u, v, e + q), [dx, dy, 0])), us = Array.from({ length: nu + 1 }, (_, i) => i / nu);
     g.sheet(Array.from({ length: nv + 1 }, (_, j) => us.map(u => pt(u, lerp(f0, f1, j / nv), .004 * sin(j / nv * PI)))), { m: m[k], flip: s < 0, back: .004, sh: j => lerp(1.08, .86, j / nv), w: () => w });
     const orlo = [[0, .001], [.012, .007], [.05, .008], [.075, .001]].map(([df, q]) => us.map(u => pt(u, f1 - .03 + df, q))); if (Q) g.sheet(orlo, { m: k ? m[k] === 'met' ? 'met2' : 'met' : bordo, flip: s < 0, sh: j => [.8, 1.25, 1.1, .7][j], w: () => w });

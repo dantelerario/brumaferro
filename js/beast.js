@@ -25,7 +25,7 @@ export const BEASTS = {
 };
 export function quadInfo(k) { if (k === 'dragon') return dragonInfo(); const D = BEASTS[k], h = D.h, l = D.len / 2, y = h * .86, sx = D.rad * .55, L = y - .02; const leg = (z, s, fr) => fr ? [[s * sx, y - D.rad * .35, z], [s * sx * 1.04, y * .47, z - .035 * h], [s * sx * 1.04, .06 * h, z + .015 * h]] : [[s * sx, y - D.rad * .3, z], [s * sx * 1.05, y * .5, z + .075 * h], [s * sx * 1.05, .06 * h, z - .06 * h]];
   const chest = [0, y, l * .55], nk = [0, y + D.rad * .35, l * .95], hd = V.add(nk, [0, Math.sin(D.na) * D.neck, Math.cos(D.na) * D.neck]); const tl = [0, y + D.rad * .35, -l * 1.02], t2 = V.add(tl, [0, -D.tail * .22, -D.tail * .3]), t3 = V.add(t2, [0, -D.tail * .3, -D.tail * .2]);
-  return { bones: [[0, y, -l * .6], [0, y + .02, 0], chest, nk, hd, V.add(hd, [0, -D.hd * .35, D.hd * .3]), ...leg(l * .72, 1, 1), ...leg(l * .72, -1, 1), ...leg(-l * .78, 1, 0), ...leg(-l * .78, -1, 0), tl, t2, t3], leg: L, rad: D.rad, freq: D.freq }; }
+  return { bones: [[0, y, -l * .6], [0, y + .02, 0], chest, nk, hd, V.add(hd, [0, -D.hd * .35, D.hd * .3]), ...leg(l * .72, 1, 1), ...leg(l * .72, -1, 1), ...leg(-l * .78, 1, 0), ...leg(-l * .78, -1, 0), tl, t2, t3], leg: L, rad: D.rad, freq: D.freq, mosse: D.corna || D.tusk || D.antler || D.hoof ? [2] : k === 'bear' ? [1, 1, 0] : k === 'wolf' || k === 'lince' || k === 'hound' ? [0, 0, 1] : k === 'tasso_' ? [1, 0] : [0] }; }
 const cos1 = Math.cos;
 export function sculptQuad(k, d = {}) { if (k === 'dragon') return sculptDragon(d);
   const D = { ...BEASTS[k], ...d }, Q = quadInfo(k), b = Q.bones, l = D.len / 2, y = b[0][1], R = D.rad, f = D.fur; const tack = d.tint ?? 0x5a4a30;
