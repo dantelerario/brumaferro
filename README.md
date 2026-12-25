@@ -8,17 +8,23 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 ## Contenuto
 
-**Mondo.** Tre regni con la loro mappa (Dúnmorra, Wealdmere, Skarnheim), un sotterraneo per regno, due terre di guerra (Gola dei Corvi con un castello, Terre Livide con sette) e Nerofondo, il sotterraneo conteso che si apre al regno con più castelli.
+**Mondo.** Tre regni (Dúnmorra, Wealdmere, Skarnheim), ciascuno con tre terre collegate da portali (livelli 1-20, 12-30 e 30-50), una contrada con le case e cinque sotterranei (7-18, 14-24, 20-34, 34-44, 46-50). Tre campi di battaglia per fascia di livello, tre frontiere di regno con tre castelli l'una, le Terre Livide con sette castelli e Nerofondo, il sotterraneo conteso che si apre al regno con più castelli.
 
-**Un mondo che si muove.** Giorno e notte in 48 minuti, con pioggia, temporali, nebbia, neve e bufere diverse per terra. 34 luoghi da scoprire, ognuno con la sua storia. Greggi, cervi, lepri, volpi, cani, corvi, gabbiani, lucciole. Gli abitanti lavorano, si ritrovano al fuoco la sera e la notte vanno a dormire; raccontano, danno notizie della guerra vera, chiedono favori.
+**Un mondo che si muove.** Giorno e notte in 48 minuti, con pioggia, temporali, nebbia, neve e bufere diverse per terra. 74 luoghi da scoprire, ognuno con la sua storia. Greggi, cervi, lepri, volpi, cani, corvi, gabbiani, lucciole. Gli abitanti lavorano, si ritrovano al fuoco la sera e la notte vanno a dormire; raccontano, danno notizie della guerra vera, chiedono favori.
 
-**Personaggio.** 9 razze, 18 classi, 14 abilità per classe, livello massimo 50. L'equipaggiamento indossato si vede addosso e la stoffa si può tingere. Otto attributi con punti da distribuire, tre rami di specializzazione per classe, gradi e abilità di regno pagate con la gloria.
+**Personaggio.** 15 razze, 40 classi (difensori, assaltatori, ibridi, guaritori, incantatori, evocatori, controllori, arcieri, assassini), 14 abilità per classe, livello massimo 50. Si sceglie la classe subito, oppure si parte da una via di base e si sceglie al livello 5. Ogni classe ha una Via in cinque prove, con armatura e arma proprie. Diciassette posti per l'equipaggiamento, dodici corredi con bonus a tre, cinque e sette pezzi. L'equipaggiamento indossato si vede addosso e la stoffa si può tingere. Otto attributi con punti da distribuire, tre rami di specializzazione per classe, gradi e abilità di regno pagate con la gloria.
 
-**Combattimento.** Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro tipi di armatura; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
+**Creature.** Duecento, dai lupi ai troll: goblin, giganti, scheletri, uomini albero, golem, elementali, arpie, serpenti, ragni, scorpioni, vespe, funghi, spettri e draghi.
+
+**Combattimento.** Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro sei tipi di armatura; armi a una mano, a due mani, in asta, doppie e da tiro, da cambiare in combattimento; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
 
 **Guerra.** Portoni, ariete, balista e catapulta, olio bollente, arcieri sulle mura, signori dei castelli, sei reliquie da rubare e difendere, castelli da rivendicare e potenziare con la gilda.
 
-**Il resto.** Artigianato, pozioni, incisioni, riparazioni, incarichi del banditore, 18 missioni per regno, cavalli a noleggio, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
+**Grandi imprese.** Un drago per regno, da affrontare con un battaglione fino a tre compagnie; i signori dei sotterranei, che si adattano a quanti siete, chiamano rinforzi e lasciano cerchi a terra; 30 capi rari con bottino unico; spettri che escono solo di notte; sette fazioni che ricordano chi combatti; sigilli di Nerofondo da scambiare.
+
+**Case e mercato.** Lotti da comprare, tre grandezze di casa, giardino, trofei alle pareti, conto vendita che lavora anche a gioco chiuso, classifiche dei tre regni.
+
+**Il resto.** Artigianato, commesse, pozioni, veleni, frecce, incanti, incisioni, riparazioni, incarichi del banditore, 35 missioni per regno più quelle di classe, cavalli a noleggio, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
 
 **Bot.** Fino a sette compagni con formazioni, ruoli e memoria comune del combattimento. Le compagnie nemiche scelgono da sole se razziare, assediare, difendere o rubare una reliquia.
 
@@ -33,13 +39,14 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 | Mouse trascinato, rotella | Visuale, distanza |
 | Tab, clic | Prossimo nemico, seleziona |
 | 1 … 0 | Prima barra |
+| Virgola, punto | Cambia pagina alle barre |
 | Maiusc + 1 … 0 | Seconda barra |
 | R, Y, U | Attacco automatico, segui, girati verso il bersaglio |
 | F | Parla, usa, prega, sali a una macchina, scala un muro |
 | Z, X | Cavallo, siediti |
 | V, B, N, J, T | Gruppo: attaccate, seguitemi, fermi, ripiegate; assisti |
 | I, O, K, L, M, G | Borsa, personaggio, abilità, missioni, mappa, gruppo |
-| Invio | Parla; `/aiuto` elenca i comandi scritti |
+| Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti |
 | H, Esc | Tutti i comandi, opzioni |
 
 ## Avvio in locale
@@ -56,14 +63,17 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 
 - `index.html`: contiene `V`, la versione dei file. Va cambiata a ogni pubblicazione, così il browser non mescola moduli vecchi e nuovi
 - `js/zones.js`, `js/dungeon.js`: mappe e sotterranei
-- `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole
-- `js/char.js`, `js/beast.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
+- `js/terre.js`: campi di battaglia, sotterranei bassi, contrade. `js/home.js`: case, interni, mercato
+- `js/mondi.js`, `js/siti2.js`, `js/storie.js`: terre, frontiere, sotterranei, luoghi e missioni aggiunti con la 5.0. `js/classi3.js`, `js/bestie2.js`: classi, razze e creature della 5.0. `js/arsenale.js`: armi, armature, materiali e corredi. `js/corpi.js`, `js/mostri.js`: corpi e modelli dei mostri. `js/signori.js`: i signori dei sotterranei
+- `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole. `js/classi.js`, `js/bestie.js`, `js/merci.js`, `js/via.js`: classi, creature, merci e missioni di classe aggiunte con la 4.0
+- `js/char.js`, `js/beast.js`, `js/drago.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
 - `js/world.js`, `js/build.js`, `js/terrain.js`, `js/flora.js`: mondo, case e castelli
-- `js/day.js`, `js/env.js`: ore, meteo, luce. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
+- `js/day.js`, `js/env.js`, `js/luce.js`: ore, meteo, luce, luce dei sotterranei. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
-- `js/game.js`, `js/feats.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`: interfaccia
+- `js/game.js`, `js/feats.js`, `js/classic.js`, `js/raid.js`, `js/cronaca.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`, `js/panels2.js`: interfaccia
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
+- `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
 - `tools/`: script Python che generano le texture in `tex/`
 - `tools/musica/`: spartiti e sintetizzatore della colonna sonora (Python e C)
 
-I personaggi sono salvati nel browser (`localStorage`). I salvataggi della prima versione vengono convertiti da soli.
+I personaggi sono salvati nel browser (`localStorage`). I salvataggi delle versioni precedenti vengono convertiti da soli.

@@ -1,23 +1,28 @@
 // Magazzino dei modelli: scultura in worker, dettagli progressivi, istanze animate.
 import { THREE, uber, toGeo } from './gfx.js';
 import { HumanRig, QuadRig, SpiderRig, DragonRig } from './rig.js';
-import { quadInfo, spiderInfo, sculptQuad, sculptSpider } from './beast.js';
-import { sculptChar, RACES } from './char.js';
+import { quadInfo, spiderInfo } from './beast.js';
+import { RACES } from './char.js';
+import { PIANI, CorpoRig } from './corpi.js';
+import { sculptAny } from './mostri.js';
+export { sculptAny };
 import { bake } from './sdf.js';
 
 const LODS = [1.32, 2.5, 4.4]; let W = [], jobs = new Map(), jid = 1, q = [];
 export function initPool() { const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)); try { for (let i = 0; i < n; i++) { const w = new Worker(new URL('./worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' }); w.busy = null; w.onmessage = e => { const { id, g, err } = e.data, j = jobs.get(id); jobs.delete(id); w.busy = null; w.ok = 1; if (j) err ? j.no(err) : j.ok(g); pump(); }; w.onerror = () => { const b = w.busy; W = W.filter(x => x !== w); if (b) { q.unshift(b); w.busy = null; } pump(); }; W.push(w); } } catch { W = []; } }
-function pump() { q.sort((a, b) => a.pr - b.pr); if (!W.length) { const j = q.shift(); if (j) setTimeout(() => { const d = j.d, s = d.quad ? sculptQuad(d.quad, d) : d.spider ? sculptSpider(d) : sculptChar(d); j.ok(bake(s.S, s.rigW, j.lod)); pump(); }, 0); return; } for (const w of W) { if (w.busy || !q.length) continue; const j = q.shift(), id = jid++; jobs.set(id, j); w.busy = j; w.postMessage({ id, d: j.d, lod: j.lod }); } }
+function pump() { q.sort((a, b) => a.pr - b.pr); if (!W.length) { const j = q.shift(); if (j) setTimeout(() => { const d = j.d, s = sculptAny(d); j.ok(bake(s.S, s.rigW, j.lod)); pump(); }, 0); return; } for (const w of W) { if (w.busy || !q.length) continue; const j = q.shift(), id = jid++; jobs.set(id, j); w.busy = j; w.postMessage({ id, d: j.d, lod: j.lod }); } }
 const job = (d, lod, pr) => new Promise((ok, no) => { q.push({ d, lod, pr, ok, no }); pump(); });
 
 const cache = new Map(); export const charMat = () => charMat.m ||= uber({ rim: .75 });
 let ghost = null; export const ghostMat = () => ghost ||= (() => { const m = uber({ rim: 1.6, transparent: true, ghost: 1 }); m.opacity = .34; m.depthWrite = false; return m; })();
 export const keyOf = d => JSON.stringify(d, Object.keys(d).sort());
-export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); if (!m) { m = { d, geo: [null, null, null], use: 0, wait: [], req: [0, 0, 0] }; cache.set(k, m); } m.need = (l, p = pr) => { if (m.geo[l] || m.req[l]) return m.req[l] || Promise.resolve(); return m.req[l] = job(d, LODS[l] * (l === 0 && d.hq ? .8 : 1), p).then(g => { m.geo[l] = toGeo(g); m.geo[l].boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2); }); }; return m; }
+let epoca = 0; // a ogni viaggio si liberano i modelli non usati nelle ultime due terre
+export function sfoltisci() { epoca++; for (const [k, m] of cache) if (m.ep < epoca - 1 && !m.req.some((r, l) => r && !m.geo[l])) { for (const g of m.geo) g?.dispose(); cache.delete(k); } return cache.size; }
+export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); if (!m) { m = { d, geo: [null, null, null], use: 0, wait: [], req: [0, 0, 0] }; cache.set(k, m); } m.ep = epoca; m.need = (l, p = pr) => { if (m.geo[l] || m.req[l]) return m.req[l] || Promise.resolve(); return m.req[l] = job(d, LODS[l] * (l === 0 && d.hq ? .8 : 1), p).then(g => { m.geo[l] = toGeo(g); m.geo[l].boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2); }); }; return m; }
 export async function preload(list, prog) { let n = 0; await Promise.all(list.map(d => getModel(d).need(1, 1).then(() => prog && prog(++n / list.length)))); }
 
 export class Actor { // corpo visibile di un'unità
-  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad === 'dragon' ? new DragonRig(quadInfo('dragon'), seed) : d.quad ? new QuadRig(quadInfo(d.quad), seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.min = o.hq ? 0 : 0; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
+  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad === 'dragon' ? new DragonRig(quadInfo('dragon'), seed) : d.quad ? new QuadRig(quadInfo(d.quad), seed) : typeof d.spider === 'string' ? new CorpoRig(d, seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.min = o.hq ? 0 : 0; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? PIANI[d.spider]?.h || 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
   setLod(l) { let g = this.m.geo[l]; if (!g) { this.m.need(l, l === 0 ? 3 : 2); g = this.m.geo[1] || this.m.geo[2] || this.m.geo[0]; } if (!g) return false; if (!this.mesh) { this.mesh = new THREE.SkinnedMesh(g, this.gh ? ghostMat() : charMat()); this.mesh.bindMode = 'detached'; this.mesh.bind(this.rig.skel, new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.scale.setScalar(this.sc); this.g.add(this.mesh); } else if (this.mesh.geometry !== g) this.mesh.geometry = g; return true; }
   ghost(v) { if (this.gh === v) return; this.gh = v; if (this.mesh) { this.mesh.material = v ? ghostMat() : charMat(); this.mesh.castShadow = !v; } }
   ride(on, tint) { if (on && !this.horse) { this.horse = new Actor({ quad: 'horse', tint }); this.g.add(this.horse.g); } if (this.horse) this.horse.g.visible = !!on; this.rig.ride = on ? 1 : 0; this.mnt = on; }

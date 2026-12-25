@@ -7,6 +7,7 @@ export const REALMS = {
 export const RK = ['dun', 'wea', 'ska'];
 
 import { terre } from './terre.js';
+import { mondi } from './mondi.js';
 export const ZONES = {
   dun: {
     n: 'Dúnmorra', sub: 'Brughiera dei Clan', portals: [[-206, -128, .9, 'd_dun', 'Radici di Arhen']], realm: 'dun', size: 900, water: 0, lv: [1, 25], music: 0, st: 'dun',
@@ -82,3 +83,6 @@ export const PLACES = {
   ska: [['Skarnvik', -150, 90, 64, 'cap'], ['Ulfgard', 40, 290, 38, 'vil'], ['Hvitfoss', 190, 60, 36, 'vil'], ['Cimitero delle Navi', -185, -170, 46, 'sit'], ['Campo dei Draugr', 60, -60, 40, 'sit'], ['Fauci del Gelo', 260, -200, 36, 'sit'], ['Varco di Frontiera', 20, -312, 24, 'gat']],
 };
 terre(ZONES, PLACES);
+mondi(ZONES, PLACES);
+// da quale terra si entra in un luogo
+export const parentOf = (id, rk) => Object.keys(ZONES).find(z => z !== id && (ZONES[z].portals || []).some(p => p[3] === id) && (!ZONES[z].realm || ZONES[z].realm === rk || !rk)) || rk;

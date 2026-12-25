@@ -1,5 +1,6 @@
 // Regole di crescita: attributi, specializzazioni, stili di combattimento, abilità di regno, artigianato, ranghi.
 import { clamp } from './util.js';
+import { RB3, RRES3 } from './classi3.js';
 import { CAT2, WTY2, ATY2, SPEC2, EXTRA2 } from './classi.js';
 
 // ---------- attributi ----------
@@ -8,7 +9,9 @@ export const AK = ATTR.map(a => a[0]);
 const RB = { gaelt: [60, 55, 70, 70, 55, 55, 60, 55], fomor: [88, 80, 47, 40, 55, 55, 60, 55], selkar: [45, 55, 65, 65, 75, 60, 60, 55], saxe: [65, 65, 60, 60, 55, 65, 55, 55], wode: [80, 75, 50, 45, 50, 60, 65, 55], niht: [50, 50, 75, 75, 75, 50, 50, 55], nord: [75, 70, 55, 55, 45, 60, 55, 65], jotun: [88, 80, 46, 42, 60, 58, 46, 60], ulfhed: [62, 60, 70, 75, 45, 50, 58, 60] };
 // attributi della classe: primo (+1 a livello), secondo (+1 ogni 2), terzo (+1 ogni 3), dal livello 5
 export const CAT = { quercia: 'str con dex', falce: 'str con qui', vate: 'emp dex con', corvi: 'int dex qui', palude: 'dex qui str', arpa: 'car emp dex', tumulo: 'str con dex', boia: 'str con dex', reliq: 'dev con dex', rogo: 'int dex qui', bracco: 'dex qui str', wyrd: 'int dex car', hersir: 'str con dex', ossa: 'str qui dex', volva: 'dev emp dex', gelo: 'int dex con', brina: 'dex qui str', tamburo: 'car str dex' };
-Object.assign(CAT, CAT2); for (const k in CAT) CAT[k] = CAT[k].split(' ');
+Object.assign(RB, RB3);
+// ogni razza regge meglio certi danni
+export const RRES = { gaelt: { nat: .05, spi: .03, gel: .02 }, fomor: { fis: .05, nat: .03, omb: .02 }, selkar: { gel: .05, spi: .03, luc: .02 }, saxe: { fis: .03, fuo: .05, luc: .02 }, wode: { nat: .05, fis: .03, gel: .02 }, niht: { omb: .05, spi: .03, gel: .02 }, nord: { gel: .05, fis: .03, omb: .02 }, jotun: { gel: .03, fis: .05, fuo: .02 }, ulfhed: { nat: .05, gel: .03, spi: .02 }, ...RRES3 }; Object.assign(CAT, CAT2); for (const k in CAT) CAT[k] = CAT[k].split(' ');
 export function attrs(o, add) { const b = RB[o.race] || [60, 60, 60, 60, 60, 60, 60, 60], c = CAT[o.cls], A = {}; AK.forEach((k, i) => A[k] = b[i] + (o.at0?.[k] || 0)); if (c) { const g = Math.max(0, o.lv - 5); A[c[0]] += g; A[c[1]] += Math.floor(g / 2); A[c[2]] += Math.floor(g / 3); } if (add) for (const k of AK) A[k] += add[k] || 0; return A; }
 export const refAt = (l, i) => 66 + Math.max(0, l - 5) / (i + 1);
 export const BONUS = 30, bonusCost = v => v <= 10 ? v : v <= 15 ? 10 + (v - 10) * 2 : 20 + (v - 15) * 3;
@@ -17,10 +20,10 @@ export function suggest(cls) { const c = CAT[cls]; return { [c[0]]: 10, [c[1]]: 
 // ---------- armi e armature ----------
 export const WT = { tag: 'taglio', bot: 'botta', pun: 'punta' };
 export const WTY = { quercia: 'bot', falce: 'tag', palude: 'pun', arpa: 'tag', tumulo: 'tag', boia: 'tag', reliq: 'bot', bracco: 'pun', hersir: 'tag', ossa: 'tag', brina: 'pun', tamburo: 'bot' };
-export const AT = { sto: 'stoffa', cuo: 'cuoio', mag: 'maglia', pia: 'piastre' };
-export const ATY = { quercia: 'pia', falce: 'cuo', vate: 'sto', corvi: 'sto', palude: 'cuo', arpa: 'cuo', tumulo: 'pia', boia: 'mag', reliq: 'mag', rogo: 'sto', bracco: 'cuo', wyrd: 'sto', hersir: 'pia', ossa: 'mag', volva: 'mag', gelo: 'sto', brina: 'cuo', tamburo: 'cuo' };
+export const AT = { sto: 'stoffa', cuo: 'cuoio', bor: 'cuoio borchiato', mag: 'maglia', sca: 'scaglie', pia: 'piastre' };
+export const ATY = { quercia: 'pia', falce: 'bor', vate: 'sto', corvi: 'sto', palude: 'cuo', arpa: 'cuo', tumulo: 'pia', boia: 'mag', reliq: 'mag', rogo: 'sto', bracco: 'cuo', wyrd: 'sto', hersir: 'pia', ossa: 'bor', volva: 'mag', gelo: 'sto', brina: 'cuo', tamburo: 'cuo' };
 Object.assign(WTY, WTY2); Object.assign(ATY, ATY2);
-const VS = { sto: {}, cuo: { tag: -.04, pun: .08, bot: -.08 }, mag: { tag: .1, pun: -.08, bot: 0 }, pia: { tag: 0, pun: .06, bot: -.1 } }; // riduzione (+) o debolezza (−)
+const VS = { sto: {}, cuo: { tag: -.04, pun: .08, bot: -.08 }, bor: { tag: .03, pun: .02, bot: -.06 }, mag: { tag: .1, pun: -.08, bot: 0 }, sca: { tag: .06, pun: -.02, bot: -.05 }, pia: { tag: 0, pun: .06, bot: -.1 } }; // riduzione (+) o debolezza (−)
 export const vsArmor = (w, a) => 1 - (VS[a]?.[w] || 0);
 
 // ---------- specializzazioni: tre rami per classe, abilità di base assegnate ai rami ----------
@@ -90,8 +93,8 @@ export const coinH = n => { n = Math.max(0, Math.round(n)); const o = Math.floor
 
 // ---------- artigianato ----------
 export const MATS = { met: ['Lingotti', 'ice'], cuo: ['Cuoio', 'boot'], sto: ['Stoffa', 'web'], leg: ['Legno', 'tree'], gem: ['Schegge runiche', 'rune'] };
-export const SMAT = { weapon: ['met', 'leg'], off: ['leg', 'met'], head: ['met', 'cuo'], chest: ['met', 'cuo'], legs: ['cuo', 'met'], hands: ['cuo', 'sto'], feet: ['cuo', 'sto'], back: ['sto', 'cuo'], neck: ['gem', 'met'], ring: ['gem', 'met'] };
-export const TRADES = { armi: ['Armaiolo', ['weapon', 'off']], corazze: ['Corazzaio', ['head', 'chest', 'legs']], sarto: ['Conciatore', ['hands', 'feet', 'back']], gioie: ['Runaio', ['neck', 'ring']] };
+export const SMAT = { weapon: ['met', 'leg'], off: ['leg', 'met'], tiro: ['leg', 'cuo'], arms: ['cuo', 'met'], gem: ['gem', 'met'], belt: ['cuo', 'met'], wrist: ['met', 'gem'], head: ['met', 'cuo'], chest: ['met', 'cuo'], legs: ['cuo', 'met'], hands: ['cuo', 'sto'], feet: ['cuo', 'sto'], back: ['sto', 'cuo'], neck: ['gem', 'met'], ring: ['gem', 'met'] };
+export const TRADES = { armi: ['Armaiolo', ['weapon', 'off', 'tiro']], corazze: ['Corazzaio', ['head', 'chest', 'arms', 'legs']], sarto: ['Conciatore', ['hands', 'feet', 'back', 'belt']], gioie: ['Runaio', ['neck', 'gem', 'wrist', 'ring']] };
 export const craftNeed = l => clamp(Math.round(l * 9.5 - 12), 0, 480); // abilità richiesta per oggetti di quel livello
 export const BREWS = [['hp', 'Pozione rossa', { sto: 1, gem: 1 }, 0], ['res', 'Pozione azzurra', { cuo: 1, gem: 1 }, 0], ['end', 'Pozione d’ambra', { leg: 1, gem: 1 }, 40]];
 export const ENG = { ram: { n: 'Ariete', d: 'Sfonda i portoni. Più compagni lo spingono, più batte in fretta.', cost: 1200, bp: 30, hp: 26, mat: { leg: 14, met: 8 }, sk: 120 }, bal: { n: 'Balista', d: 'Dardi pesanti contro un solo bersaglio, fino a 60 m.', cost: 1500, bp: 40, hp: 12, mat: { leg: 12, met: 10 }, sk: 180 }, cat: { n: 'Catapulta', d: 'Colpisce un’area anche oltre le mura, fino a 85 m.', cost: 2200, bp: 60, hp: 14, mat: { leg: 20, met: 12 }, sk: 260 } };

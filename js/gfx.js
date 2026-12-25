@@ -6,7 +6,7 @@ export const U = { // uniformi condivise da tutti i materiali
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(.4, .5, .3).normalize() }, uSunCol: { value: new THREE.Color(1, .8, .6) },
   uFogA: { value: new THREE.Color(.2, .22, .28) }, uFogB: { value: new THREE.Color(.7, .5, .35) }, uFogP: { value: new THREE.Vector4(.004, .06, 0, .02) },
   uInvV: { value: new THREE.Matrix3() }, uWind: { value: new THREE.Vector2(.8, .5) }, uCam: { value: new THREE.Vector3() }, uRim: { value: new THREE.Color(.4, .5, .7) }, uWet: { value: 0 },
-  uTexC: { value: null }, uTexN: { value: null }, uSnow: { value: 0 }, uNite: { value: 0 }, uRain: { value: 0 }, uSkyT: { value: new THREE.Color(.3, .35, .4) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uShd: { value: 0 }, uPud: { value: 0 }, uHaze: { value: 0 },
+  uTexC: { value: null }, uTexN: { value: null }, uSnow: { value: 0 }, uNite: { value: 0 }, uRain: { value: 0 }, uSkyT: { value: new THREE.Color(.3, .35, .4) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uShd: { value: 0 }, uPud: { value: 0 }, uHaze: { value: 0 }, uLM: { value: null }, uLMp: { value: new THREE.Vector4() },
 };
 export const NOISE_GLSL = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -27,6 +27,13 @@ THREE.ShaderChunk.fog_fragment = `gl_FragColor.rgb = applyFog(gl_FragColor.rgb, 
 THREE.ShaderChunk.fog_pars_fragment += `
 uniform float uShd; float csh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float csv(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(csh(i),csh(i+vec2(1,0)),f.x),mix(csh(i+vec2(0,1)),csh(i+vec2(1,1)),f.x),f.y);} uniform float uTimeC;
 float cloudSh(){ vec3 q=cameraPosition+uInvV*vFogV; vec2 p=(q.xz+uSun.xz/max(uSun.y,.25)*(140.-q.y))*.0105+uTimeC*vec2(.021,.012); float n=csv(p)*.62+csv(p*2.3+7.)*.38; return 1.-uShd*smoothstep(.42,.68,n); }`;
+// sotterranei: la luce di torce, bracieri e bagliori viene da una mappa vista dall'alto (luce.js)
+THREE.ShaderChunk.fog_pars_fragment += `uniform sampler2D uLM; uniform vec4 uLMp;
+vec3 lmLight(vec3 nv){ vec3 p=cameraPosition+uInvV*vFogV, n=normalize(uInvV*nv); vec2 uv=(p.xz+n.xz*.9)*uLMp.x+.5; float e=uLMp.y; vec3 c=texture2D(uLM,uv).rgb; c*=c; const vec3 w=vec3(.4,.4,.2);
+ vec2 g=vec2(dot(texture2D(uLM,uv+vec2(e,0.)).rgb-texture2D(uLM,uv-vec2(e,0.)).rgb,w),dot(texture2D(uLM,uv+vec2(0.,e)).rgb-texture2D(uLM,uv-vec2(0.,e)).rgb,w));
+ vec3 l=normalize(vec3(g.x*7.,clamp((2.6-p.y)*.35,-1.,1.)+.02,g.y*7.)); float h=(p.y-2.)/5.4; return c*uLMp.z*(.4+.8*max(dot(n,l),0.))*exp(-h*h); }`;
+THREE.ShaderChunk.lights_fragment_end += `
+{ if(uLMp.z>0.) reflectedLight.directDiffuse+=lmLight(normal)*material.diffuseColor*RECIPROCAL_PI*14.; }`;
 THREE.ShaderChunk.lights_fragment_end += `
 { float _cs=cloudSh(); reflectedLight.directDiffuse*=_cs; reflectedLight.directSpecular*=_cs; }`;
 U.uTimeC = U.uTime;

@@ -32,7 +32,7 @@ export class Life {
   ok(x, z) { return !this.water(x, z) && this.G.nav.free(x, z); }
   placeFauna() {
     const W = this.W, Z = W.Z, r = this.r, H = Z.size / 2 * .86, far = (x, z) => !(Z.flats || []).some(f => f[5] !== 0 && hyp(f[0], f[1], x, z) < f[2] * 1.15 + 10) && !(Z.keeps || []).some(k => hyp(k.x, k.z, x, z) < k.r * 2 + 20) && W.T.splat(x, z, 0) < .2;
-    const F = FAUNA[this.id] || {}, m = Z.size > 1000 ? 2.2 : 1; for (const k in F) for (let i = 0; i < F[k] * m; i++) for (let t = 0; t < 40; t++) { const x = r.r(-H, H), z = r.r(-H, H); if (!far(x, z) || !this.ok(x, z) || W.T.slope(x, z) > .5) continue; this.herds.push({ k, x, z, n: r.i(...KIND[k].n) }); break; }
+    const F = FAUNA[this.id] || FAUNA[this.lk] || {}, m = Z.size > 1000 ? 2.2 : 1; for (const k in F) for (let i = 0; i < F[k] * m; i++) for (let t = 0; t < 40; t++) { const x = r.r(-H, H), z = r.r(-H, H); if (!far(x, z) || !this.ok(x, z) || W.T.slope(x, z) > .5) continue; this.herds.push({ k, x, z, n: r.i(...KIND[k].n) }); break; }
     const ov = W.sites.find(s => s.id === 'ovile'); if (ov) this.herds.push({ k: 'sheep', x: ov.x + 9, z: ov.z + 6, n: 7 });
     for (const T of W.towns) { this.herds.push({ k: 'dog', x: T.fire[0] + 4, z: T.fire[1] + 3, n: 1, T }); if (Z.realm !== 'ska') this.herds.push({ k: 'sheep', ...this.edge(T, 1.16), n: 4 }); }
     // galline: due mantelli, un solo modello
@@ -166,7 +166,7 @@ export class Life {
 
   // ---------- luoghi ----------
   sites() { const G = this.G, S = this.S, p = G.me.pos; for (const s of this.W.sites) if (!(S.disc[s.id] >= 2) && hyp(s.x, s.z, p.x, p.z) < s.r + 5) { S.disc[s.id] = 2; const lv = Math.min(S.lv, 40), xp = Math.round(D.xpNeed(lv) * .035) + 20, all = this.W.sites.every(q => S.disc[q.id] >= 2); G.ui.banner(s.n, 'Luogo scoperto'); G.snd.play('scoperta'); G.xp(xp, `, hai scoperto ${s.n}`); if (all) { const c = 200 + S.lv * 30; S.gold += c; G.after(() => { G.ui.banner('Nessun segreto', `Hai scoperto ogni luogo di ${this.W.Z.n}`); G.ui.log(`Ricompensa per l’esplorazione: ${D.coins(c)}`, 'loot'); }, 4200); } G.after(() => this.banter('site'), 2600); G.save(); G.ui.map1 = null; } }
-  read(s) { const G = this.G, S = this.S, first = S.disc[s.id] !== 3; if (first) { S.disc[s.id] = 3; G.xp(Math.round(D.xpNeed(Math.min(S.lv, 40)) * .02) + 10, ', un racconto in più'); G.save(); } G.ui.lore(s); G.snd.play('ok'); }
+  read(s) { const G = this.G, S = this.S, first = S.disc[s.id] !== 3; if (first) { S.disc[s.id] = 3; G.xp(Math.round(D.xpNeed(Math.min(S.lv, 40)) * .02) + 10, ', un racconto in più'); G.save(); } G.quest('see', s.id); G.ui.lore(s); G.snd.play('ok'); }
   counts() { const S = this.S, o = {}; for (const z in SITES) o[z] = [SITES[z].filter(q => S.disc[q[0]] >= 2).length, SITES[z].length]; return o; }
 
   // ---------- dialoghi ----------

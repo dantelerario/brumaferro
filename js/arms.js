@@ -2,6 +2,7 @@
 import { Hard } from './sdf.js';
 import { mat } from './sdf.js';
 import { V } from './util.js';
+import { FERRI } from './arsenale.js';
 const Xa = [1, 0, 0], Ya = [0, 1, 0], Za = [0, 0, 1];
 
 // lama: elenco [y, mezza larghezza fronte, mezza larghezza retro, spessore]
@@ -14,10 +15,13 @@ function blade(g, pr, m, me) {
 const wrap = (g, y0, y1, r, n, m) => { for (let i = 0; i < n; i++) { const y = y0 + (y1 - y0) * (i + .5) / n; g.loft([[[0, y - .008, 0], Xa, Za, r, r], [[0, y, 0], Xa, Za, r * 1.14, r * 1.14], [[0, y + .008, 0], Xa, Za, r, r]], 8, m, false); } };
 const ring = (g, y, R, r, m, seg = 8, rz) => g.loft([[[0, y - r, 0], Xa, Za, R * .8, (rz || R) * .8], [[0, y - r * .5, 0], Xa, Za, R, rz || R], [[0, y + r * .5, 0], Xa, Za, R, rz || R], [[0, y + r, 0], Xa, Za, R * .8, (rz || R) * .8]], seg, m);
 
+export { blade, wrap, ring };
 export function weaponMesh(k, M, tier = 0, realm) {
+  if (k.includes('.')) { const [a, b, s] = k.split('.'); k = a; tier = +b; if (s) M._sk = s; }
   if (!M.edge) { const c = M.met.c; M.edge = mat(V.mul(c, 1.35).map(v => Math.min(1, v)), 4, .25, .9); M.steel = mat(V.mul(c, .95), 4, .38, .88); M.grip = mat(0x2c1f18, 2, .8); M.oak = mat(0x5a3f28, 19, .82); M.gold = mat(M.trim.c, 4, .32, .85); M.face = mat(M.cl.c, 6, .8); M.face2 = mat(V.mul(M.cl2.c, 1.2), 6, .85); }
   const g = new Hard(M);
   if (tier > 2) M.steel.em = .06;
+  if (FERRI[k]) { FERRI[k](g, tier, { dun: 0, wea: 1, ska: 2 }[realm] ?? 1, M); return g; }
   if (k === 'sword' || k === 'sax' || k === 'dagger') {
     const L = k === 'sword' ? .84 : k === 'sax' ? .46 : .36, w = k === 'sword' ? .031 : .027;
     g.rod([0, -.085, 0], [0, .06, 0], .0155, .0165, 'grip', 8); wrap(g, -.07, .05, .0165, 5, 'grip');
@@ -57,7 +61,7 @@ export function weaponMesh(k, M, tier = 0, realm) {
     // scudo rivolto verso -Z, centrato sull'avambraccio
     const ov = k === 'oval', R = .42, ry = ov ? .56 : R, rx = ov ? .34 : R, n = 28, c = -.1, off = -.07, P = (r, a, z) => [c + Math.cos(a) * r * rx, Math.sin(a) * r * ry, off + z];
     const zc = r => -.075 * (1 - r * r); for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283; const rr = [.0, .3, .62, .94]; const sect = ov ? (Math.floor((i + .5) / n * 4) & 1) : (Math.floor((i + 1.75) / n * 8) & 1);
-      for (let j = 0; j < 3; j++) { const m = sect ? 'face' : 'face2'; g.quad(P(rr[j], b, zc(rr[j])), P(rr[j], a, zc(rr[j])), P(rr[j + 1], a, zc(rr[j + 1])), P(rr[j + 1], b, zc(rr[j + 1])), m, p => .75 + .35 * Math.min(1, Math.hypot(p[0] - c, p[1]) * 1.6)); g.quad(P(rr[j], a, zc(rr[j]) + .02), P(rr[j], b, zc(rr[j]) + .02), P(rr[j + 1], b, zc(rr[j + 1]) + .02), P(rr[j + 1], a, zc(rr[j + 1]) + .02), 'oak', .6); }
+      for (let j = 0; j < 3; j++) { const m = sect ? 'face' : 'face2'; g.quad(P(rr[j], a, zc(rr[j])), P(rr[j], b, zc(rr[j])), P(rr[j + 1], b, zc(rr[j + 1])), P(rr[j + 1], a, zc(rr[j + 1])), m, p => .75 + .35 * Math.min(1, Math.hypot(p[0] - c, p[1]) * 1.6)); g.quad(P(rr[j], b, zc(rr[j]) + .02), P(rr[j], a, zc(rr[j]) + .02), P(rr[j + 1], a, zc(rr[j + 1]) + .02), P(rr[j + 1], b, zc(rr[j + 1]) + .02), 'oak', .6); }
       const o = [[.93, -.022], [.99, -.026], [1.02, -.004], [.99, .022], [.93, .018]]; for (let j = 0; j < 4; j++) g.quad(P(o[j][0], b, o[j][1]), P(o[j][0], a, o[j][1]), P(o[j + 1][0], a, o[j + 1][1]), P(o[j + 1][0], b, o[j + 1][1]), 'met', 1); if (i % 4 === 0) g.ball(P(.97, a, -.026), .011, 'gold', 6); }
     g.ball([c, 0, off - .072], .088, 'met', 12, [1, 1, .72]); g.ball([c, 0, off - .135], .02, 'gold', 7); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.ball([c + Math.cos(a) * .1, Math.sin(a) * .1, off - .072], .009, 'gold', 5); }
     const nS = ov ? 3 : 4; for (let i = 0; i < nS; i++) for (let j = 0; j < 9; j++) { const f = t => { const a = i / nS * 6.283 + t * 2.1, r = .3 + t * .52; return P(r, a, zc(r) - .008); }; g.rod(f(j / 9), f((j + 1) / 9), .013 * (1 - j / 14), .013 * (1 - (j + 1) / 14), 'gold', 5); }

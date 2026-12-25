@@ -1,6 +1,8 @@
 // La Via di ogni classe: cinque prove dal maestro d'armi, dal livello 15 al 48, con armatura e arma proprie.
 // classe: [titolo della via, nome del corredo, arma, incanto dell'arma, primo incarico, congedo]
+import { VIA3 } from './classi3.js';
 const V = {
+  ...VIA3,
   quercia: ['La Quercia e il Fulmine', 'della Quercia Colpita', 'Ramo che non Brucia', 'scu', 'Una quercia colpita dal fulmine o muore o diventa la più vecchia del bosco. Vediamo tu.', 'Il fulmine è passato. Sei ancora in piedi. Era tutta lì, la lezione.'],
   falce: ['Il Raccolto Rosso', 'del Raccolto Rosso', 'Ultima Falciata', 'omb', 'La falce non odia il grano. Impara a non odiare neanche tu, e avrai la mano più ferma.', 'Il campo è vuoto. Siediti, adesso. Chi miete deve anche saper smettere.'],
   vate: ['La Voce del Muschio', 'del Muschio Alto', 'Verga di Linfa', 'lin', 'Chi cura ascolta. Vai dove il bosco sta male e resta zitto finché non ti dice perché.', 'Adesso è il bosco che chiede di te. Non farlo aspettare.'],
@@ -34,7 +36,7 @@ const L = { // prove centrali, per regno
   wea: [['w_min', 10, 'Nella Cava Cieca scavano ancora, al buio, per un padrone morto. Dieci di loro meritano riposo.'], ['w_boss', 1, 'Il Re Cieco sente i passi. Vai piano, oppure fatti sentire. Conta solo chi resta.'], ['w_b2', 1, 'Nella Cripta Cinerea l’Abate predica senza bocca. Interrompi la funzione.'], ['w_drk', 9, 'I figli del Vecchio Fuoco si scaldano a sud-ovest. Nove, e porta dell’acqua.']],
   ska: [['s_bea', 8, 'Gli orsi bianchi hanno assaggiato la gente di Skarnvik. Otto, e non girare la schiena al nono.'], ['s_boss', 1, 'Hadr è re da quando è morto. Prima era pescatore. Ridagli il suo mestiere.'], ['s_b2', 1, 'Yrsa la Bianca tiene corte nel Ventre di Hel. Vai a dirle che è finita la festa.'], ['s_drk', 9, 'A nord-est il Fiato Bianco ha covato. Nove draghetti, prima del disgelo che non viene.']],
 };
-const LV = [15, 22, 34, 42, 48], RW = [['hands', 'feet'], ['legs', 'head'], ['chest', 'back'], ['off', 'neck'], ['weapon', 'ring']];
+const LV = [15, 22, 34, 42, 48], RW = [['hands', 'feet'], ['legs', 'head'], ['chest', 'arms'], ['off', 'back'], ['weapon', 'ring']];
 export const viaOf = cls => V[cls];
 const memo = {};
 export function via(cls, realm, cap) { const k = cls; if (memo[k]) return memo[k]; const v = V[cls]; if (!v) return []; const M = L[realm]; return memo[k] = LV.map((lv, i) => ({ id: 'v' + (i + 1) + cls, lv, n: `${v[0]}, ${['prima', 'seconda', 'terza', 'quarta', 'quinta'][i]} prova`, giver: 'trainer@' + cap, pre: i ? 'v' + i + cls : null, via: i, t: i === 0 ? v[4] + ' ' + M[0][2] : i === 4 ? 'Manca una cosa sola, e non te la insegno io. Alla frontiera, quindici nemici. Poi torna.' : M[i][2], end: i === 4 ? v[5] : ['Sei tornato. Metà della prova era quella.', 'Tieni. Ti sta largo? Ci crescerai dentro.', 'Hai l’aria di chi ha visto il fondo. Il fondo ha visto te?', 'Ne resta una. La più semplice, e per questo la peggiore.'][i], goal: i === 4 ? { rvr: 'kill', n: 15 } : { kill: M[i][0], n: M[i][1] }, rw: RW[i], set: v[1], arma: v[2], pr: v[3] })); }

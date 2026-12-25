@@ -1,4 +1,5 @@
 // Creature della 4.0: draghi e loro corte, capi rari con bottino unico, spettri che escono solo di notte, fazioni.
+import { MOBS3, CAMPS3, RARI3, FAZ3, NEU3 } from './bestie2.js';
 const drk = (n, col, col2, eye) => ({ n, b: { quad: 'dragon', col, col2, eye, sc: .92 }, hp: 1.35, pow: 1.1, spd: 6.2, ab: 'gore' });
 const ado = (n, race, tint, ab) => ({ n, b: { race, cls: 'cultist', st: 'staff', tint }, hp: .9, pow: 1.12, spd: 5, ab, rng: 22, heals: 1 });
 const drago = (n, col, col2, eye, s, dn) => ({ n, b: { quad: 'dragon', col, col2, eye, sc: 3.1 }, hp: 260, pow: 11, spd: 5.2, ab: 'bite', boss: 1, raid: 1, el: s, dn });
@@ -29,7 +30,8 @@ export const RARI = [
 ];
 // fazioni: chi le combatte se le inimica, e fa contenti i loro rivali
 export const FAZ = { pre: { n: 'Predoni e fuorilegge', r: 'cul', d: 'Rubano a tutti, ma non a chi rispettano.' }, cul: { n: 'Culti e adepti', r: 'mor', d: 'Cercano fedeli. Anche distratti.' }, mor: { n: 'Morti inquieti', r: 'pre', d: 'Lasciano passare chi li vendica.' }, ser: { n: 'Corte del drago', r: 'cul', d: 'Servono chi non li mangia.' } };
-export const FAM = k => /_(raz|cap|out|exi|dis|sac|con|foc)$/.test(k) ? 'pre' : /_(cul|pri|inq|cad|mut|ste)$/.test(k) && !/^[fg]_cad/.test(k) ? 'cul' : /_(ado|drk)$/.test(k) ? 'ser' : /_(bog|war|mon|dro|dra|rad|fra|rem|cad|spe|spt|cac|min|cro|ber|vuo|cav)$/.test(k) && k !== 'w_min' ? 'mor' : null;
+export const FAM = k => MOBS3[k] ? MOBS3[k].fz || null : /_(raz|cap|out|exi|dis|sac|con|foc)$/.test(k) ? 'pre' : /_(cul|pri|inq|cad|mut|ste)$/.test(k) && !/^[fg]_cad/.test(k) ? 'cul' : /_(ado|drk)$/.test(k) ? 'ser' : /_(bog|war|mon|dro|dra|rad|fra|rem|cad|spe|spt|cac|min|cro|ber|vuo|cav)$/.test(k) && k !== 'w_min' ? 'mor' : null;
 // bestie che si fanno gli affari loro finché non le tocchi
 export const NEU = new Set(['d_boar', 'd_sta', 'w_boar', 's_bear', 'f_cer', 'f_ors', 'l_rat']);
 export const TESORI = { nat: ['la Torba', 'sec'], fuo: ['il Vecchio Fuoco', 'bra'], gel: ['il Fiato Bianco', 'gel'] };
+Object.assign(MOBS2, MOBS3); Object.assign(CAMPS2, CAMPS3); RARI.push(...RARI3); Object.assign(FAZ, FAZ3); for (const k of NEU3) NEU.add(k);
