@@ -18,7 +18,7 @@ const ring = (g, y, R, r, m, seg = 8, rz) => g.loft([[[0, y - r, 0], Xa, Za, R *
 export { blade, wrap, ring };
 export function weaponMesh(k, M, tier = 0, realm) {
   if (k.includes('.')) { const [a, b, s] = k.split('.'); k = a; tier = +b; if (s) M._sk = s; }
-  if (!M.edge) { const c = M.met.c; M.edge = mat(V.mul(c, 1.35).map(v => Math.min(1, v)), 4, .25, .9); M.steel = mat(V.mul(c, .95), 4, .38, .88); M.grip = mat(0x2c1f18, 2, .8); M.oak = mat(0x5a3f28, 19, .82); M.gold = mat(M.trim.c, 4, .32, .85); M.face = mat(M.cl.c, 6, .8); M.face2 = mat(V.mul(M.cl2.c, 1.2), 6, .85); }
+  if (!M.edge) { const c = M.met.c; M.edge = mat(V.mul(c, 1.35).map(v => Math.min(1, v)), 4, .25, .9); M.steel = mat(V.mul(c, .95), 4, .38, .88); M.grip = mat(0x2c1f18, 2, .8); M.oak = mat(0x5a3f28, 19, .82); M.gold = mat(M.trim.c, 4, .32, .85); M.face ||= mat(M.cl.c, 6, .8); M.face2 ||= mat(V.mul(M.cl2.c, 1.2), 6, .85); }
   const g = new Hard(M);
   if (tier > 2) M.steel.em = .06;
   if (FERRI[k]) { FERRI[k](g, tier, { dun: 0, wea: 1, ska: 2 }[realm] ?? 1, M); return g; }

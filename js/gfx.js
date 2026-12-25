@@ -7,6 +7,7 @@ export const U = { // uniformi condivise da tutti i materiali
   uFogA: { value: new THREE.Color(.2, .22, .28) }, uFogB: { value: new THREE.Color(.7, .5, .35) }, uFogP: { value: new THREE.Vector4(.004, .06, 0, .02) },
   uInvV: { value: new THREE.Matrix3() }, uWind: { value: new THREE.Vector2(.8, .5) }, uCam: { value: new THREE.Vector3() }, uRim: { value: new THREE.Color(.4, .5, .7) }, uWet: { value: 0 },
   uTexC: { value: null }, uTexN: { value: null }, uSnow: { value: 0 }, uNite: { value: 0 }, uRain: { value: 0 }, uSkyT: { value: new THREE.Color(.3, .35, .4) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uShd: { value: 0 }, uPud: { value: 0 }, uHaze: { value: 0 }, uLM: { value: null }, uLMp: { value: new THREE.Vector4() },
+  uFill: { value: new THREE.Color(.2, .2, .2) }, uRimK: { value: 1 }, // solo personaggi: luce di riempimento e forza del contorno, legate all'ora (env.js)
 };
 export const NOISE_GLSL = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -41,7 +42,7 @@ export function patch(m, fn, key) { m.fog = true; m.onBeforeCompile = s => { for
 
 // densità della trama per strato (ripetizioni al metro)
 const SCALE = [3, 2.2, 2.4, 3.4, 1.7, 2.2, .42, .4, .5, .55, .3, .6, .35, .4, .2, .16, .38, .5, .9, 1.1, .3, .3, 1, 1];
-export function uber(o = {}) { // o.uv: coordinate esplicite; o.wind: ondeggia; o.rim
+export function uber(o = {}) { // o.uv: coordinate esplicite; o.wind: ondeggia; o.rim: contorno; o.frag, o.lights, o.out: aggiunte dopo il colore, dopo le luci e in uscita; o.metal: quanto metallo resta
   const m = new THREE.MeshStandardMaterial({ side: o.side || THREE.FrontSide, transparent: !!o.transparent });
   const rim = o.rim ?? .5;
   patch(m, s => {
@@ -60,7 +61,7 @@ vAx=normalize(normalMatrix*_ax); vAy=normalize(normalMatrix*_ay);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 ${o.cloth ? 'float _w=clamp(aUv.y,0.,1.); vec3 _wp=(modelMatrix*vec4(position,1.)).xyz; float _p=dot(_wp,vec3(.9,.4,.7)); transformed+=normal*(sin(uTime*2.6+_p*2.2)*.16+sin(uTime*4.7+_p*4.1)*.07)*_w;' : ''}${o.vert || ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-precision highp sampler2DArray; uniform sampler2DArray uTexC,uTexN; uniform vec3 uRim,uSunCol; uniform float uTime,uSnow,uNite,uWet;
+precision highp sampler2DArray; uniform sampler2DArray uTexC,uTexN; uniform vec3 uRim,uSunCol,uFill; uniform float uRimK; uniform float uTime,uSnow,uNite,uWet;
 varying vec4 vCol; varying vec3 vMat; varying vec3 vOP; varying vec3 vON; varying vec3 vAx; varying vec3 vAy; flat varying int vLay; ${o.uv ? 'varying vec2 vUvx;' : ''}
 const float SC[24]=float[24](${SCALE.map(x => x.toFixed(3)).join(',')});
 const float BP[24]=float[24](.22,.7,.8,1.,.7,.75,1.,1.,1.,1.,.8,1.,1.,1.,1.,1.,1.,1.,.8,.9,1.,1.,1.,1.);
@@ -74,7 +75,8 @@ ${o.uv ? `vec2 u=vUvx*sc; t=texture(uTexC,vec3(u,float(vLay))).rgb; vec3 n=textu
  dN=normalize(on+(vec3(0,a.y,a.x)*w.x+vec3(b.x,0,b.y)*w.y+vec3(c.x,c.y,0)*w.z)*BP[vLay]);`}
  t=t*2.; float em=vCol.a; diffuseColor.rgb=vCol.rgb*mix(t*t*.55+t*.45,vec3(1.),em*.8);
  ${o.uv ? 'if(uSnow>.01){ float sn=smoothstep(.3,.72,dN.y+(t.r-1.)*.35)*uSnow*(1.-em); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.6,.74),sn); }' : ''} vec3 X=normalize(vAx),Y=normalize(vAy),Z=cross(X,Y); gN=normalize(X*dN.x+Y*dN.y+Z*dN.z); } ${o.frag || ''}`)
-      .replace('#include <roughnessmap_fragment>', 'float _wet=uWet*(.35+.65*smoothstep(-.1,.8,inverseTransformDirection(normalize(gN),viewMatrix).y))*(1.-vCol.a); diffuseColor.rgb*=1.-.34*_wet; float roughnessFactor=clamp(mix(vMat.y,dR,.45)*(1.-.58*_wet),.12,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMat.x;')
+      .replace('#include <roughnessmap_fragment>', 'float _wet=uWet*(.35+.65*smoothstep(-.1,.8,inverseTransformDirection(normalize(gN),viewMatrix).y))*(1.-vCol.a); diffuseColor.rgb*=1.-.34*_wet; float roughnessFactor=clamp(mix(vMat.y,dR,.45)*(1.-.58*_wet),.12,1.);').replace('#include <metalnessmap_fragment>', `float metalnessFactor=vMat.x${o.metal ? '*' + o.metal.toFixed(2) : ''};`)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (o.lights || ''))
       .replace('#include <normal_fragment_maps>', 'normal=normalize(gN);\n#ifdef DOUBLE_SIDED\n normal*=faceDirection;\n#endif')
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=vCol.rgb*vCol.a*${(o.glow ?? 3.2).toFixed(2)}${o.uv ? '*mix(.4,1.25,uNite)' : ''};`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vMat.z; reflectedLight.indirectSpecular*=vMat.z*vMat.z;')

@@ -64,6 +64,8 @@ export const LOOK = {
   deadlord: { a: 'dead', pal: [0x2c3a40, 0x20262a, 0x322a24, 0x5a6064, 0x8a7a50, 0x70e8ff], hel: 'crownhelm', sho: 'plates', ck: 'ragged', w: ['greatsword'] },
 };
 const REALMCOL = { dun: 0x7d4a9c, wea: 0xc8902c, ska: 0x4d9fb6 };
+// tinte di guerra, più accese: mantello, scudo e fregi dicono il regno anche da lontano
+const REALMVIV = { dun: [0x7c3aae, 0x3a2248], wea: [0xd2941e, 0x5a2c1c], ska: [0x2c8cb0, 0x1c3446] };
 
 // l'equipaggiamento si vede: gt 0 stracci e ferro opaco, 1 prime armature, 2 completa, 3 epica. hd e bk: testa e mantello indossati o no
 const mx = (a, b, t) => { let o = 0; for (const s of [16, 8, 0]) o |= Math.round(lerp(a >> s & 255, b >> s & 255, t)) << s; return o; };
@@ -84,6 +86,7 @@ export function sculptChar(d) {
     glow: mat(pal[5], LAY.smooth, .5, 0, { em: 1, flat: 1, nz: 0 }), fur: mat(d.realm === 'ska' ? 0x8e8a86 : d.realm === 'dun' ? 0x4d4138 : 0x6e5a42, LAY.fur, .95, 0, { nz: .35, edge: .6 }), bone: mat(0xc9bfa2, LAY.bone, .7), feather: mat(0x1b1822, LAY.fur, .55, .15, { edge: .9 }), leaf: mat(0x55703a, LAY.leather, .8, 0, { edge: .7 }), wood: mat(0x5b4028, LAY.wood, .85), ice: mat(0x9adcf0, LAY.smooth, .2, .1, { em: .35, edge: .9 }), dark: mat(0x0c0a0c, LAY.smooth, .95, 0, { flat: 1, nz: 0 }),
     lash: mat(0x2a1a16, LAY.skin, .6, 0, { flat: 1 }), white: mat(dead ? 0x101010 : 0xcfc6bb, 0, .3, 0, { flat: 1 }), iris: mat(dead ? pal[5] : P.eye, 0, .25, 0, { em: dead ? 1 : P.glow || .12 }), pupil: mat(dead ? pal[5] : P.glow > .5 ? P.eye : 0x0a0808, 0, .2, 0, { em: dead ? 1 : P.glow > .5 ? P.glow : 0 }),
   };
+  { const v = REALMVIV[d.realm], q = v && !dead ? 1 : 0, z = d.tint != null ? .4 : .72; M.ckm = mat(q ? V.mix(M.cl.c, mat(v[0]).c, z) : M.cl.c, LAY.cloth, .9); if (q) { M.trimc = mat(V.mix(M.trimc.c, mat(v[0]).c, .6), LAY.cloth, .8); M.face = mat(V.mix(M.cl.c, mat(v[0]).c, .8), 6, .8); M.face2 = mat(V.mix(M.cl2.c, mat(v[1]).c, .7), 6, .85); } }
   const S = new Sculpt(M), two = f => { f(1); f(-1); }, X = (p, s) => [p[0] * s, p[1], p[2]], b = (n, s) => B[n + (s > 0 ? 'L' : 'R')];
   // materiali di base per zone
   const mTorso = L.a === 'dead' ? 'skin' : armored ? 'mail' : L.a === 'light' ? 'lea' : 'cl', mArm = dead ? 'skin' : armored ? 'mail' : L.a === 'leather' && !fem ? 'skin' : L.a === 'light' ? 'cl2' : 'cl', mLeg = dead ? 'cl2' : robe ? 'cl2' : armored ? 'mail' : 'cl2', mFore = dead ? 'skin' : L.a === 'folk' ? 'skin' : 'lea', mHand = armored || L.a === 'light' ? 'lea2' : 'skin', mBoot = 'lea2';
@@ -187,7 +190,7 @@ export function sculptChar(d) {
   if (d.gt > 2 && !dead) { const Z = (fem ? .136 : .152) * P.ch + (armored ? .012 : .004); S.tor([0, 1.52, -.02], .118 * bu, .108 * bu, .013, { h: .052, mat: 'trim', bone: B.chest, rot: [.16, 0, 0], k: .004 }); S.ell([0, 1.385, Z + .002], [.036, .04, .014], { mat: 'trim', bone: B.chest, k: .003 }); S.ell([0, 1.385, Z + .013], [.02, .024, .012], { mat: 'glow', bone: B.chest, k: .002 }); two(s => { const A = X(J.arm, s), bn = b('arm', s), q = .098 * bu; if (sho !== 'none' && sho !== 'feather') { S.tor(V.add(A, [.03 * s, -.012, 0]), q * 1.2, q * 1.24, .01, { rot: [0, 0, -s * .5], h: .016, mat: 'trim', bone: bn, k: .003 }); for (const z of [-.055, 0, .055]) S.ell(V.add(A, [(.045 - Math.abs(z) * .2) * s, .088 * bu - Math.abs(z) * .25, z * bu]), [.014, .014, .014], { mat: z ? 'trim' : 'glow', bone: bn, k: .002 }); } const E = X(J.fore, s), H = X(J.hand, s); if (!robe) S.ell(V.add(V.mix(E, H, .5), [0, 0, .05 * bu]), [.018, .03, .012], { mat: 'glow', bone: b('fore', s), k: .003 }); }); S.ell([0, 1.05, .146 * Math.max(P.wa, bu * .95) + .016], [.017, .017, .01], { mat: 'glow', bone: B.hips, k: .002 }); }
   if (sho === 'mantle') S.tor([0, 1.52, -.015], .1 * bu, .092 * bu, .034, { mat: 'cl2', bone: B.chest, k: .03 });
   // mantello
-  const ck = L.ck; if (ck !== 'none' && !d.nocloak) { const len = ck === 'short' ? .72 : .2, w = ck === 'short' ? .24 : .33, m = ck === 'feather' ? 'feather' : 'cl';
+  const ck = L.ck; if (ck !== 'none' && !d.nocloak) { const len = ck === 'short' ? .72 : .2, w = ck === 'short' ? .24 : .33, m = ck === 'feather' ? 'feather' : 'ckm';
     S.skirt([0, 0, -.045], 1.5, len, [.15 * P.sh, .11 * bu], [w * lerp(1, P.sh, .6), .2], { mat: m, bone: 'CL', wall: .017, folds: 9, fa: ck === 'feather' ? .13 : .09, sz: -.12, cuts: [[0, 0, -.02, 0, .0, 1]], jag: ck === 'ragged' || ck === 'feather' ? .2 : ck === 'short' ? .06 : .02, k: .004 });
     if (ck === 'furcloak') { S.tor([0, 1.51, -.03], .15 * P.sh, .11 * bu, .05, { mat: 'fur', bone: B.chest, k: .02, disp: 2, da: .03, df: 24 }); }
     else if (ck === 'cloak' || ck === 'short') { S.tor([0, 1.505, -.02], .125 * P.sh, .1 * bu, .024, { mat: m, bone: B.chest, k: .02 }); two(s => S.ell([.1 * s, 1.475, .085 * bu], [.024, .024, .014], { mat: 'trim', bone: B.chest })); } }
