@@ -16,7 +16,9 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Creature.** Duecento, dai lupi ai troll: goblin, giganti, scheletri, uomini albero, golem, elementali, arpie, serpenti, ragni, scorpioni, vespe, funghi, spettri e draghi.
 
-**Combattimento.** Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro sei tipi di armatura; armi a una mano, a due mani, in asta, doppie e da tiro, da cambiare in combattimento; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
+**Missioni.** 35 per regno, più quelle di classe. Poco più di metà chiede di uccidere; le altre chiedono di raccogliere, scortare qualcuno fino a casa, difendere chi lavora mentre arrivano a ondate, prendere chi scappa, leggere le pietre antiche o decidere che cosa rispondere.
+
+**Combattimento.** I mostri annunciano una mossa pesante con un cerchio rosso: si esce, si interrompe, si para all’ultimo istante o si regge con lo scudo. Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro sei tipi di armatura; armi a una mano, a due mani, in asta, doppie e da tiro, da cambiare in combattimento; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
 
 **Guerra.** Portoni, ariete, balista e catapulta, olio bollente, arcieri sulle mura, signori dei castelli, sei reliquie da rubare e difendere, castelli da rivendicare e potenziare con la gilda.
 
@@ -24,7 +26,7 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Case e mercato.** Lotti da comprare, tre grandezze di casa, giardino, trofei alle pareti, conto vendita che lavora anche a gioco chiuso, classifiche dei tre regni.
 
-**Il resto.** Artigianato, commesse, pozioni, veleni, frecce, incanti, incisioni, riparazioni, incarichi del banditore, 35 missioni per regno più quelle di classe, cavalli a noleggio, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
+**Il resto.** Artigianato, commesse, pozioni, veleni, frecce, incanti, incisioni, riparazioni, incarichi del banditore, cavalli a noleggio, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
 
 **Bot.** Fino a sette compagni con formazioni, ruoli e memoria comune del combattimento. Le compagnie nemiche scelgono da sole se razziare, assediare, difendere o rubare una reliquia.
 
@@ -42,7 +44,7 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 | Virgola, punto | Cambia pagina alle barre |
 | Maiusc + 1 … 0 | Seconda barra |
 | R, Y, U | Attacco automatico, segui, girati verso il bersaglio |
-| F | Parla, usa, prega, sali a una macchina, scala un muro |
+| F | Parla, usa, raccogli, fai partire una scorta, prega, sali a una macchina, scala un muro |
 | Z, X | Cavallo, siediti |
 | V, B, N, J, T | Gruppo: attaccate, seguitemi, fermi, ripiegate; assisti |
 | I, O, K, L, M, G | Borsa, personaggio, abilità, missioni, mappa, gruppo |
@@ -65,6 +67,7 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/zones.js`, `js/dungeon.js`: mappe e sotterranei
 - `js/terre.js`: campi di battaglia, sotterranei bassi, contrade. `js/home.js`: case, interni, mercato
 - `js/mondi.js`, `js/siti2.js`, `js/storie.js`: terre, frontiere, sotterranei, luoghi e missioni aggiunti con la 5.0. `js/classi3.js`, `js/bestie2.js`: classi, razze e creature della 5.0. `js/arsenale.js`: armi, armature, materiali e corredi. `js/corpi.js`, `js/mostri.js`: corpi e modelli dei mostri. `js/signori.js`: i signori dei sotterranei
+- `js/missioni.js`, `js/incarichi.js`: i dati e la vita delle missioni senza uccisioni (recuperi, scorte, difese, inseguimenti, scelte)
 - `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole. `js/classi.js`, `js/bestie.js`, `js/merci.js`, `js/via.js`: classi, creature, merci e missioni di classe aggiunte con la 4.0
 - `js/char.js`, `js/beast.js`, `js/drago.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
 - `js/volto.js`, `js/capelli.js`, `js/forme.js`: volti disegnati riga per riga e dipinti nei vertici, capelli e barbe a grandi ciocche, mani, piedi, armature e vesti. `js/algebra.js`: matrici e cinematica inversa
@@ -76,6 +79,7 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
 - `tools/`: script Python che generano le texture in `tex/`
+- `tools/banco/`: banco di prova. Apre il gioco senza scheda grafica, lo fotografa e lo misura; si parte da `LEGGIMI.md`
 - `tools/movimenti/`: dai file BVH ai cicli di marcia di `js/marcia.js`
 - `tools/musica/`: spartiti e sintetizzatore della colonna sonora (Python e C)
 

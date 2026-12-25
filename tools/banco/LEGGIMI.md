@@ -1,0 +1,33 @@
+# Banco di prova
+
+Apre il gioco in un browser senza scheda grafica, lo fa avanzare a comando, lo fotografa e lo misura. Serve Node con Playwright, e Python per i movimenti.
+
+```sh
+cd tools/banco
+./prepara.sh                                 # una volta sola: three.js e i caratteri. Con "movimenti" scarica anche i BVH
+./serv.sh accendi gioco ../.. 8100           # apre il gioco; i comandi passano dalla porta 8101
+./e.sh avvio                                 # attende il titolo, ferma il ciclo, carica gli aiuti
+./e.sh eval "await T.nuovo('dun','quercia','gaelt',0,40,true)"
+./misure.sh misure luce piedi transizioni gesti battaglia coperto difficolta
+./e.sh shot schermo.jpg                      # la schermata con l'interfaccia
+./e.sh errs                                  # errori della pagina
+./serv.sh spegni gioco
+```
+
+Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv.sh accendi studio ../.. 8400 __studio.html`, poi `./st.sh volti volti.jpg` (oppure `rassegna`, `movimenti`).
+
+| File | Cosa fa |
+| --- | --- |
+| `luce.js` | luminosità dei personaggi contro lo sfondo, a quattro ore del giorno |
+| `piedi.js`, `transizioni.js` | scivolamento dei piedi in marcia, in partenza, in arresto e nei giri |
+| `gesti.js` | quante abilità usano ciascun gesto |
+| `battaglia.js`, `triangoli.js` | mischia di circa 50 combattenti: come si muovono i bot, quanto costa un fotogramma |
+| `coperto.js` | quanto del giocatore resta nascosto dai compagni |
+| `difficolta.js` | scontri da soli contro 1, 2 e 3 mostri di pari livello |
+| `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`; danno e cure al minuto per ruolo |
+| `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
+| `fogli.js`, `scena.js`, `colpi.js`, `vol.sh` | fogli di personaggi, scene di gioco, colpi fotogramma per fotogramma, volti |
+| `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |
+| `bvh2pose.py` | da un movimento catturato alle 38 grandezze di posa di `js/rig.js` |
+
+Tre avvertenze. `T.game()` azzera `G.lodT`: senza, i triangoli si contano con i livelli di dettaglio vecchi. Gli effetti vanno avanzati a ogni passo, e lo fa `T.run`: altrimenti si accumulano e le immagini mentono. Un personaggio appena creato appare quando la sua forma è scolpita: prima di fotografarlo dare qualche secondo con `T.wait`.

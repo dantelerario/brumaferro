@@ -1,0 +1,3 @@
+// volti grandi: window.VOLTI, fronte e tre quarti
+const L = window.VOLTI || [['folk', 'saxe', 0, { fc: 0, hs: 2, bd: 0 }], ['folk', 'gaelt', 1, { fc: 0, hs: 0 }]];
+const W = window.VW || 760; const s = T.sheet(L.length * (window.VAN||[0,.7]).length, W, W, window.VC || 2); T.studio(true); for (const [c, r, x, o] of L) { const a = await T.actor(T.look(c, r, x, { hd: 0, bk: 0, seed: 2, st: 'free', hq: 1, ...o })); for (let i = 0; i < 40; i++) a.update(1 / 60, 0, 0, 5); const p = a.g.position, y = 1.6 * a.sc + .1; for (const an of (window.VAN||[0, .7])) { T.shot(p.x + Math.sin(an) * 1.35, p.y + y + .03, p.z + Math.cos(an) * 1.35, p.x, p.y + y, p.z, 24); s.add(`${r} ${x ? 'F' : 'M'} ${JSON.stringify(o)}`); } a.dispose(); } T.studio(false); return s.url();

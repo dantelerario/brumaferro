@@ -15,15 +15,15 @@ export const SPICCHI = [0, 65, 115, 180, 245, 295].map(a => a * Math.PI / 180);
 
 // proporzioni: scala, spalle, massa, torace, vita, bacino, testa
 export const RACES = {
-  gaelt: { s: 1, sh: 1, bu: 1, ch: 1, wa: 1, hi: 1, hd: 1.08, skins: [0xe0ae8c, 0xd39a78, 0xc4875f, 0xeec3a6], hairs: [0x8a3a16, 0x5a2c16, 0x2b1b14, 0xb8672a], eye: 0x6fae6a },
+  gaelt: { s: 1, sh: 1, bu: 1, ch: 1, wa: 1, hi: 1, hd: 1.08, skins: [0xd29470, 0xc4835c, 0xb0704c, 0xdca07c], hairs: [0x8a3a16, 0x5a2c16, 0x2b1b14, 0xb8672a], eye: 0x6fae6a },
   fomor: { s: 1.17, sh: 1.2, bu: 1.28, ch: 1.2, wa: 1.22, hi: 1.12, hd: .98, skins: [0x7f8a6d, 0x8b7f6a, 0x6b7a72, 0x9a8f7a], hairs: [0x2a2a20, 0x3a3426, 0x1c2420], eye: 0xe8c04a, glow: .5 },
   selkar: { s: .98, sh: .92, bu: .88, ch: .92, wa: .88, hi: .96, hd: 1.08, skins: [0x7f97a6, 0x6b8698, 0x94a8ae, 0x5f7480], hairs: [0x16222c, 0x20343c, 0x3c5560], eye: 0x7fe0e0, glow: .35 },
-  saxe: { s: 1, sh: 1.03, bu: 1.04, ch: 1.03, wa: 1.03, hi: 1, hd: 1.08, skins: [0xe6b896, 0xd8a47e, 0xb98058, 0xf0cbb0], hairs: [0xc89a4e, 0x7a5228, 0x3c2818, 0x9c7038], eye: 0x5f8fbe },
+  saxe: { s: 1, sh: 1.03, bu: 1.04, ch: 1.03, wa: 1.03, hi: 1, hd: 1.08, skins: [0xd69c72, 0xc78b60, 0xa36a43, 0xdeaa84], hairs: [0xc89a4e, 0x7a5228, 0x3c2818, 0x9c7038], eye: 0x5f8fbe },
   wode: { s: .97, sh: 1.14, bu: 1.2, ch: 1.12, wa: 1.18, hi: 1.12, hd: 1.12, skins: [0xa9785a, 0x94684a, 0x7f5c44], hairs: [0x5a6a34, 0x4a5630, 0x6e5a30, 0x3c4a2c], eye: 0xd8a040 },
   niht: { s: 1.05, sh: .94, bu: .84, ch: .92, wa: .84, hi: .92, hd: 1.04, skins: [0xb8b6bd, 0xa7a4b0, 0xc9c4c6], hairs: [0x14121a, 0xd8d4d8, 0x2a2430], eye: 0xff5a4a, glow: .8 },
-  nord: { s: 1.04, sh: 1.07, bu: 1.08, ch: 1.06, wa: 1.04, hi: 1, hd: 1.06, skins: [0xecc4a8, 0xdfb090, 0xcf9874, 0xf3d4c0], hairs: [0xd8bc92, 0xb8864a, 0x6a4422, 0xa04a20], eye: 0x7ab4d8 },
+  nord: { s: 1.04, sh: 1.07, bu: 1.08, ch: 1.06, wa: 1.04, hi: 1, hd: 1.06, skins: [0xd9a07c, 0xcb916c, 0xb97e58, 0xe0ae8e], hairs: [0xd8bc92, 0xb8864a, 0x6a4422, 0xa04a20], eye: 0x7ab4d8 },
   jotun: { s: 1.2, sh: 1.2, bu: 1.26, ch: 1.18, wa: 1.12, hi: 1.08, hd: .96, skins: [0x8fa6b8, 0x7c93a8, 0xa3b2ba, 0x6d8296], hairs: [0xe4e8ea, 0xb8c6d0, 0x3a4854], eye: 0xa8ecff, glow: .7 },
-  bimbo: { s: .63, sh: .86, bu: .9, ch: .92, wa: 1, hi: .94, hd: 1.42, skins: [0xe6b896, 0xd39a78, 0xecc4a8, 0xf0cbb0], hairs: [0x8a3a16, 0xc89a4e, 0x5a2c16, 0xd8bc92, 0x3c2818], eye: 0x5f8fbe },
+  bimbo: { s: .63, sh: .86, bu: .9, ch: .92, wa: 1, hi: .94, hd: 1.42, skins: [0xd69c72, 0xc4835c, 0xd9a07c, 0xdeaa84], hairs: [0x8a3a16, 0xc89a4e, 0x5a2c16, 0xd8bc92, 0x3c2818], eye: 0x5f8fbe },
   ulfhed: { s: 1.08, sh: 1.12, bu: 1.1, ch: 1.12, wa: .98, hi: 1, hd: 1.08, skins: [0x6b5d50, 0x4c4742, 0x8b8378, 0x3a3634], hairs: [0x4a4038, 0x2c2a28, 0xa09a90], eye: 0xffb030, glow: .6 },
 };
 Object.assign(RACES, BODY3);
@@ -113,7 +113,7 @@ export function sculptChar(d, Q = 2) { // Q: dettaglio dei solidi, da 3 (vicinis
     S.ell(A, [.076 * bu, .08 * bu, .074 * bu], { mat: mArm, bone: b('arm', s), k: .05 });
     S.cone(A, E, .06 * bu + th, .044 * bu + th, { mat: mArm, bone: b('arm', s), k: .03 });
     S.ell(V.add(V.mix(A, E, .45), [0, .005, .02]), [.05 * bu, .062 * bu, .045 * bu], { mat: mArm, bone: b('arm', s), k: .04, rot: [0, 0, s * .67] });
-    S.cone(E, H, (fem ? .046 : .054) * bu + th, (fem ? .033 : .039) * bu + th * .5, { mat: mFore, bone: b('fore', s), k: .02 });
+    if (mFore === 'skin') S.cone(E, V.mix(E, H, .9), (fem ? .044 : .052) * bu, .0285 * lerp(1, bu, .6) * (fem ? .95 : 1.22), { mat: mFore, bone: b('fore', s), k: .02 }); /* braccio nudo: si assottiglia fino al polso, senza bordo */ else S.cone(E, H, (fem ? .046 : .054) * bu + th, (fem ? .033 : .039) * bu + th * .5, { mat: mFore, bone: b('fore', s), k: .02 });
     S.ell(V.add(V.mix(E, H, .25), [0, 0, .006]), [(fem ? .05 : .06) * bu, .082 * bu, (fem ? .046 : .055) * bu], { mat: mFore, bone: b('fore', s), k: .03, rot: [0, 0, s * .67] });
     // gambe
     const T = X(J.thigh, s), K = X(J.shin, s), F = X(J.foot, s);

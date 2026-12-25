@@ -1,0 +1,16 @@
+// studio: personaggi isolati su un piano neutro. Serve una partita aperta (T.nuovo)
+const { THREE } = await import('./js/gfx.js'), M = await import('./js/models.js'); window.THREE_ = THREE; window.DD = await import('./js/data.js');
+Object.assign(T, {
+  studio(on) { G.world.g.visible = !on; for (const u of G.units) if (u.body?.g) u.body.g.visible = !on; G.fx.g.visible = !on; for (const o of G.scene.children) if (o !== T.floor && (o.isInstancedMesh || o.isMesh && o.renderOrder > 0)) o.visible = !on;
+    if (on && !T.floor) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#77736c'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#4a4742'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60); T.floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: .95, color: new THREE.Color(.32, .32, .32) })); T.floor.receiveShadow = true; }
+    if (T.floor) { T.floor.removeFromParent(); if (on) { T.floor.position.set(Math.round(G.me.pos.x), G.me.pos.y, Math.round(G.me.pos.z)); G.scene.add(T.floor); } } },
+  async actor(look, lod = 0) { const a = new M.Actor(look, { seed: 3.3 }); await a.m.need(lod, 0); a.g.position.copy(G.me.pos); G.scene.add(a.g); a.setLod(lod); return a; },
+  sheet(n, w, h, col) { const c = document.createElement('canvas'); c.width = w * col; c.height = h * Math.ceil(n / col); const x = c.getContext('2d'); let i = 0; return { add(l) { const W = G.cv.width, H = G.cv.height, s = Math.max(w / W, h / H), a = w / s, b = h / s, X = i % col * w, Y = Math.floor(i / col) * h; x.drawImage(G.cv, (W - a) / 2, (H - b) / 2, a, b, X, Y, w, h); if (l) { x.fillStyle = '#000a'; x.fillRect(X, Y, w, 18); x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(l, X + 5, Y + 13); } i++; }, url: () => c.toDataURL('image/jpeg', .9) }; },
+  cam3(a, ang, dist, hy = .95, fov = 25, su = .15) { const p = a.g.position, y = a.g.rotation.y + ang; T.shot(p.x + Math.sin(y) * dist, p.y + hy + su, p.z + Math.cos(y) * dist, p.x, p.y + hy, p.z, fov); },
+  look: (cls, race, sex = 0, o = {}) => ({ race, cls, sex, seed: 1, gt: 2, hd: 1, bk: 1, st: DD.CLASS[cls]?.stance || 'free', realm: DD.CLASS[cls]?.r || 'dun', ...o }),
+  // fotogrammi di un ciclo di marcia o di un gesto: T.striscia(foglio, look, { vz: 6.4 }) oppure { play: 'slash', d: .66, war: 1 }
+  async striscia(s, look, { vz = 0, vx = 0, war = 0, play, d = 1, n = 8, ang = Math.PI / 2, dist = 5.4, hy = .95, l = '' }) { const a = await T.actor(look); a.rig.war = war; for (let i = 0; i < 120; i++) a.update(1 / 60, vx, vz, 5); if (play) a.rig.play(play, d); const per = play ? d * 1.08 : 1 / (a.rig.fr || (1 + .1 * Math.min(Math.hypot(vx, vz), 9))); for (let k = 0; k < n; k++) { T.cam3(a, ang, dist, hy); s.add(`${l || play || ''} ${Math.round(k / n * 100)}%`); const m = Math.round(per / n * 240); for (let i = 0; i < m; i++) a.update(1 / 240, vx, vz, 5); } a.dispose(); },
+  // posa diretta: p = 38 grandezze (K di js/rig.js), per esempio un fotogramma prodotto da bvh2pose.py
+  posa(a, p) { a.rig.cur.set(p); a.rig.init = 1; a.rig.fyaw = 0; a.rig.solve(a.rig.cur, 1 / 60, 0); },
+});
+return Object.keys(T);

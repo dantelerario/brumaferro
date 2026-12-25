@@ -1,0 +1,11 @@
+three/
+*.tgz
+alegreya-sans/
+grenze-gotisch/
+cmu/
+bvh/
+pulita/
+misure/
+*.log
+*.pid
+*.jpg
