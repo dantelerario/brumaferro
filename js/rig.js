@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { bonePositions, joints, PARENT, B, RACES } from './char.js';
 import { V, TAU, clamp, lerp, sstep, damp } from './util.js';
+import { put, eul, mm, mv, basis, T3, ik2 } from './algebra.js';
+import { PIANI } from './corpi.js';
 
 // indici della posa
 const K = { hx: 0, hy: 1, hz: 2, hp: 3, hw: 4, hr: 5, sp: 6, sw: 7, sr: 8, np: 9, nw: 10, nr: 11, R: 12, Rd: 15, L: 18, Ld: 21, F: 24, Fp: 27, G: 28, Gp: 31, er: 32, el: 33, th: 34, ul: 35, ur: 36, tw: 37 }, N = 38;
@@ -97,22 +99,11 @@ function sample(c, t, base, out) { const k = c.kf, L = k.length - 1; let i = 0; 
 const SWW = [[0, 0, -.5, .85], [.24, .1, -.34, .8], [.52, .085, .08, .15], [.8, .06, .46, -.3], [1, 0, .5, -.3]], SWR = [[0, .02, -.6, 1.05], [.2, .27, -.68, 1.3], [.45, .4, -.16, .8], [.7, .29, .36, .1], [.88, .12, .47, -.22], [1, 0, .4, -.12]];
 const spl = (T, x, j) => { let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const a = T[i], b = T[i + 1], z = T[i - 1] || a, w = T[i + 2] || b, h = b[0] - a[0], f = clamp((x - a[0]) / h), f2 = f * f, f3 = f2 * f, m1 = z === a ? 0 : (b[j] - z[j]) / (b[0] - z[0]) * h, m2 = w === b ? 0 : (w[j] - a[j]) / (w[0] - a[0]) * h; return (2 * f3 - 3 * f2 + 1) * a[j] + (f3 - 2 * f2 + f) * m1 + (3 * f2 - 2 * f3) * b[j] + (f3 - f2) * m2; };
 
-// --- algebra 3x3 (colonne) ---
-const eul = (p, w, r) => { const cx = Math.cos(p), sx = Math.sin(p), cy = Math.cos(w), sy = Math.sin(w), cz = Math.cos(r), sz = Math.sin(r); // Ry*Rx*Rz
-  return [cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz, -cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz, sy * cx, -sx, cy * cx]; };
-const mm = (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
-const mv = (a, v) => [a[0] * v[0] + a[3] * v[1] + a[6] * v[2], a[1] * v[0] + a[4] * v[1] + a[7] * v[2], a[2] * v[0] + a[5] * v[1] + a[8] * v[2]];
-const basis = (d, n) => { const D = V.norm(d); let q = V.dot(n, D); const M = V.norm([n[0] - D[0] * q, n[1] - D[1] * q, n[2] - D[2] * q]); const C2 = V.cross(D, M); return [...D, ...M, ...C2]; };
-const T3 = a => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]];
-// due ossa: restituisce gomito e direzioni; polo = verso cui sporge l'articolazione
-function ik2(A, H, l1, l2, pole) { let d = V.sub(H, A), L = V.len(d); const mx = (l1 + l2) * .998; if (L > mx) { d = V.mul(d, mx / L); L = mx; H = V.add(A, d); } if (L < Math.abs(l1 - l2) + .02) L = Math.abs(l1 - l2) + .02; const u = V.mul(d, 1 / (V.len(d) || 1)); let q = V.dot(pole, u), p = V.norm([pole[0] - u[0] * q, pole[1] - u[1] * q, pole[2] - u[2] * q]); const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); const E = V.add(A, V.add(V.mul(u, a), V.mul(p, h))); return { E, H, p }; }
-
 class RawSkeleton extends THREE.Skeleton { constructor(n) { super(Array.from({ length: n }, () => new THREE.Bone())); this.computeBoneTexture(); } update() { this.boneTexture.needsUpdate = true; } }
-const put = (M, i, R, p, b) => { const o = i * 16; M[o] = R[0]; M[o + 1] = R[1]; M[o + 2] = R[2]; M[o + 4] = R[3]; M[o + 5] = R[4]; M[o + 6] = R[5]; M[o + 8] = R[6]; M[o + 9] = R[7]; M[o + 10] = R[8]; M[o + 12] = p[0] - (R[0] * b[0] + R[3] * b[1] + R[6] * b[2]); M[o + 13] = p[1] - (R[1] * b[0] + R[4] * b[1] + R[7] * b[2]); M[o + 14] = p[2] - (R[2] * b[0] + R[5] * b[1] + R[8] * b[2]); M[o + 15] = 1; };
 
 export class HumanRig {
   constructor(race, sex, stance = 'free', seed = 0) {
-    this.bind = bonePositions(race, sex); this.J = joints(race, sex); this.skel = new RawSkeleton(22); this.stance = stance; this.p = new Float32Array(N); this.cur = new Float32Array(N); this.snap = new Float32Array(N); this.act = null; this.ph = seed % 1; this.t = seed * 7; this.war = 0; this.sp = 0; this.ck = [0, 0, 0]; this.ckv = [0, 0, 0]; this.crouch = 0; this.ride = 0; this.hitT = 9; this.air = 0; this.swim = 0; this.climb = 0; this.lkY = 0; this.lkP = 0; this.turn = 0; this.ax = this.az = this.bank = 0; this.spinY = 0; this.fyaw = 0; this.sb = 0; this.hs = 0; this.land = 0; this.vx = this.vz = 0; this.sd = seed * 3.1;
+    this.bind = bonePositions(race, sex); this.J = joints(race, sex); this.skel = new RawSkeleton(this.bind.length); this.stance = stance; this.p = new Float32Array(N); this.cur = new Float32Array(N); this.snap = new Float32Array(N); this.act = null; this.ph = seed % 1; this.t = seed * 7; this.war = 0; this.sp = 0; this.ck = [0, 0, 0]; this.ckv = [0, 0, 0]; this.crouch = 0; this.ride = 0; this.hitT = 9; this.air = 0; this.swim = 0; this.climb = 0; this.lkY = 0; this.lkP = 0; this.turn = 0; this.ax = this.az = this.bank = 0; this.spinY = 0; this.fyaw = 0; this.sb = 0; this.hs = 0; this.land = 0; this.vx = this.vz = 0; this.sd = seed * 3.1;
     this.hand = { R: [0, 1, 0], L: [0, 1, 0], Rd: [0, 1, 0], Ld: [0, 1, 0] }; this.head = [0, 1.7, 0]; const J = this.J, s = [1, -1]; this.bA = s.map(q => { const a = [J.ad[0] * q, J.ad[1], 0]; return T3(basis(a, V.cross(a, [0, 0, 1]))); }); this.bH = s.map(q => T3(basis([0, 0, 1], [J.ad[0] * q, J.ad[1], 0]))); this.bL = T3(basis([0, -1, 0], [1, 0, 0]));
     this.l1 = V.len(V.sub(J.fore, J.arm)); this.l2 = V.len(V.sub(J.hand, J.fore)); this.g1 = V.len(V.sub(J.shin, J.thigh)); this.g2 = V.len(V.sub(J.foot, J.shin)); this.legLen = this.g1 + this.g2;
   }
@@ -159,6 +150,16 @@ export class HumanRig {
     // smorzamento e risoluzione
     const c = this.cur, q = this.init ? 1 - Math.exp(-dt * (this.act ? 46 : 30)) : 1; this.init = 1; for (let i = 0; i < N; i++) c[i] += (p[i] - c[i]) * q; this.solve(c, dt, sp);
   }
+  // occhi che seguono il bersaglio, battito di ciglia, sopracciglia che si corrugano in guardia, coda dei capelli
+  viso(M, b, Rd, pd, dt) {
+    const t = this.t, sd = this.sd, w = this.warS || 0, at = i => V.add(pd, mv(Rd, V.sub(b[i], b[4]))); if (!(this.sgT > t)) { this.sgT = t + .6 + Math.random() * 2.4; const k = w > .5 ? .05 : .16; this.sgY = (Math.random() - .5) * 2 * k; this.sgP = (Math.random() - .5) * k; }
+    const lk = Math.abs(this.lkY) > .01 || Math.abs(this.lkP) > .01, ty = clamp((lk ? clamp(this.lkY - (this.lkYs || 0), -.42, .42) : 0) + (this.sgY || 0), -.45, .45), tp = clamp((this.sgP || 0) - (lk ? this.lkP * .3 : 0), -.25, .25); this.ocY = damp(this.ocY || 0, ty, 26, dt); this.ocP = damp(this.ocP || 0, tp, 26, dt);
+    const giu = this.act?.c.hold && this.act.t > .4 && /^death/.test(this.act.n) ? 1 : 0, c = (t * .23 + sd) % 1, bt = c < .035 ? Math.sin(c / .035 * Math.PI) : 0; this.pal = damp(this.pal || 0, giu, 6, dt); const lid = Math.max(this.pal * .8, bt * .8, .07 * w + this.ocP * .55 + (this.sof || 0));
+    const Re = mm(Rd, eul(this.ocP, this.ocY, 0)); put(M, 22, Re, at(22), b[22]); put(M, 23, Re, at(23), b[23]); put(M, 24, mm(Rd, eul(lid, 0, 0)), at(24), b[24]);
+    for (const s of [1, -1]) { const i = s > 0 ? 25 : 26; put(M, i, mm(Rd, eul(0, 0, s * .16 * w)), V.add(at(i), mv(Rd, [0, -.0024 * w, 0])), b[i]); }
+    // coda: una molla che resta indietro quando la testa si muove
+    const ac = clamp(-(this.az || 0) * .012 - this.sp * .05, -.7, .25), al = clamp((this.wy || 0) * .1, -.5, .5) - (this.ocL = damp(this.ocL || 0, (this.bank || 0), 5, dt)); this.cd = this.cd || [0, 0, 0, 0]; const q = this.cd; q[2] += ((ac + Math.sin(t * 1.3 + sd) * .02 - q[0]) * 70 - q[2] * 7) * dt; q[0] = clamp(q[0] + q[2] * dt, -.9, .35); q[3] += ((al - q[1]) * 70 - q[3] * 7) * dt; q[1] = clamp(q[1] + q[3] * dt, -.6, .6); put(M, 29, mm(Rd, eul(-q[0], 0, q[1])), at(29), b[29]);
+  }
   solve(p, dt, sp) {
     this.nar = sstep(1.5, 5, sp) * (this.ride ? 0 : 1); // in corsa i piedi si avvicinano alla linea di marcia
     const M = this.skel.boneMatrices, b = this.bind, J = this.J;
@@ -167,6 +168,7 @@ export class HumanRig {
     const Rc = mm(Rs, eul(p[K.sp] * .55, p[K.sw] * .55, p[K.sr] * .5)), pc = V.add(ps, mv(Rs, V.sub(b[2], b[1]))); put(M, 2, Rc, pc, b[2]);
     const Rn = mm(Rc, eul(p[K.np] * .35, p[K.nw] * .35, p[K.nr] * .4)), pn = V.add(pc, mv(Rc, V.sub(b[3], b[2]))); put(M, 3, Rn, pn, b[3]);
     const Rd = mm(Rn, eul(p[K.np] * .65, p[K.nw] * .65, p[K.nr] * .6)), pd = V.add(pn, mv(Rn, V.sub(b[4], b[3]))); put(M, 4, Rd, pd, b[4]); this.head = V.add(pd, mv(Rd, [0, .1, .02]));
+    this.viso(M, b, Rd, pd, dt);
     // braccia: destra prima, così la sinistra può afferrare l'arma a due mani
     let wp = null, wd = null;
     for (const s of [-1, 1]) { const i = s > 0 ? 0 : 1, o = s > 0 ? 5 : 9, lift = p[s > 0 ? K.ul : K.ur]; const RC = mm(Rc, eul(0, 0, s * lift)), pC = V.add(pc, mv(Rc, V.sub(b[o], b[2]))); put(M, o, RC, pC, b[o]); const A = V.add(pC, mv(RC, V.sub(b[o + 1], b[o]))), q = s > 0 ? K.L : K.R, dq = s > 0 ? K.Ld : K.Rd;
@@ -175,7 +177,7 @@ export class HumanRig {
       const dU = V.sub(k.E, A), dF = V.sub(k.H, k.E), n = V.cross(V.norm(dU), V.mul(k.p, -1)); const RU = mm(basis(dU, n), this.bA[i]), RF = mm(basis(dF, n), this.bA[i]); put(M, o + 1, RU, A, b[o + 1]); put(M, o + 2, RF, k.E, b[o + 2]);
       D = V.norm(D); const RH = mm(basis(D, dF), this.bH[i]); put(M, o + 3, RH, k.H, b[o + 3]); const palm = V.add(k.H, mv(RH, [J.ad[0] * s * .072, J.ad[1] * .072, 0])); if (s < 0) { wp = k.H; wd = D; this.hand.R = palm; this.hand.Rd = D; } else { this.hand.L = palm; this.hand.Ld = D; } }
     // gambe
-    for (const s of [1, -1]) { const o = s > 0 ? 13 : 16, q = s > 0 ? K.F : K.G, T = V.add(ph, mv(Rh, V.sub(b[o], b[0]))), fy = this.fyaw, yaw = s * .1 + fy + (p[K.hw] - fy) * .35, cy = Math.cos(fy), sy = Math.sin(fy), x0 = b[o + 2][0] * (1 - .35 * this.nar) + p[q] * s, z0 = b[o + 2][2] + p[q + 2], H = [x0 * cy + z0 * sy, b[o + 2][1] + p[q + 1] + Math.max(0, Math.sin(p[q + 3])) * .12, z0 * cy - x0 * sy]; const lay = clamp((p[K.hp] - .8) * 3), pole = [Math.sin(yaw + s * .12), lay * -1, Math.cos(yaw) * (1 - lay)]; const k = ik2(T, H, this.g1, this.g2, pole); const dU = V.sub(k.E, T), dF = V.sub(k.H, k.E), n = V.cross(V.norm(dU), V.mul(k.p, -1)); put(M, o, mm(basis(dU, n), this.bL), T, b[o]); put(M, o + 1, mm(basis(dF, n), this.bL), k.E, b[o + 1]); put(M, o + 2, eul(p[q + 3], yaw, 0), k.H, b[o + 2]); }
+    for (const s of [1, -1]) { const o = s > 0 ? 13 : 16, q = s > 0 ? K.F : K.G, T = V.add(ph, mv(Rh, V.sub(b[o], b[0]))), fy = this.fyaw, yaw = s * .1 + fy + (p[K.hw] - fy) * .35, cy = Math.cos(fy), sy = Math.sin(fy), x0 = b[o + 2][0] * (1 - .35 * this.nar) + p[q] * s, z0 = b[o + 2][2] + p[q + 2], H = [x0 * cy + z0 * sy, b[o + 2][1] + p[q + 1] + Math.max(0, Math.sin(p[q + 3])) * .12, z0 * cy - x0 * sy]; const lay = clamp((p[K.hp] - .8) * 3), pole = [Math.sin(yaw + s * .12), lay * -1, Math.cos(yaw) * (1 - lay)]; const k = ik2(T, H, this.g1, this.g2, pole); const dU = V.sub(k.E, T), dF = V.sub(k.H, k.E), n = V.cross(V.norm(dU), V.mul(k.p, -1)); put(M, o, mm(basis(dU, n), this.bL), T, b[o]); put(M, o + 1, mm(basis(dF, n), this.bL), k.E, b[o + 1]); const Rf = eul(p[q + 3], yaw, 0), tb = s > 0 ? 27 : 28, su = sstep(.16, .05, H[1] - b[o + 2][1] - Math.max(0, Math.sin(p[q + 3])) * .12), pg = Math.max(0, p[q + 3]); put(M, o + 2, Rf, k.H, b[o + 2]); put(M, tb, eul(p[q + 3] - Math.min(pg, .8) * (.35 + .65 * su), yaw, 0), V.add(k.H, mv(Rf, V.sub(b[tb], b[o + 2]))), b[tb]); }
     // mantello
     const cw = p[K.hw] + p[K.sw], tgt = [.08 + Math.min(sp * .055, .5), .04 + Math.min(sp * .028, .22), .03 + Math.min(sp * .02, .14)]; let ang = 0, pa = V.add(pc, mv(Rc, V.sub(b[19], b[2]))), Rp = null; const fall = p[K.hp] > .7 ? p[K.hp] - .1 : 0; for (let i = 0; i < 3; i++) { const w = tgt[i] + Math.sin(this.t * (2.3 + sp * .9) - i * 1.1) * (.02 + sp * .012) + fall * (i ? .05 : 1); this.ckv[i] += ((w - this.ck[i]) * 60 - this.ckv[i] * 9) * dt; this.ck[i] += this.ckv[i] * dt; ang += clamp(this.ck[i], -.2, 1.9); const R = eul(Math.max(ang, fall ? 0 : p[K.sp] * .1), cw * (1 - i * .25), 0); if (i) pa = V.add(pa, mv(Rp, V.sub(b[19 + i], b[18 + i]))); put(M, 19 + i, R, pa, b[19 + i]); Rp = R; }
   }
@@ -224,4 +226,10 @@ export class SpiderRig {
     for (let i = 0; i < 8; i++) { const o = 2 + i * 2, s = i < 4 ? 1 : -1, k = i % 4, T = V.add(p, mv(R, V.sub(b[o], b[0]))), F0 = this.Q.feet[i], duty = .55; let q = (this.ph + (k % 2 ? .5 : 0) + (s > 0 ? 0 : .5) + k * .07) % 1, u, y; if (q < duty) { u = .5 - q / duty; y = 0; } else { const e = (q - duty) / (1 - duty); u = -.5 + e; y = Math.sin(e * Math.PI) * .16; } let H = [F0[0], F0[1] + y * m, F0[2] + u * Math.min(this.sp * duty / f, .5) * m]; if (at && k === 0) H = V.add(H, [-s * .1, at * .6, at * .45]); if (de) H = V.mix(H, V.add(T, mv(R, [s * .1, -.25, (k - 1.5) * -.06])), de); const l1 = V.len(V.sub(b[o + 1], b[o])), l2 = V.len(V.sub(F0, b[o + 1])), z = ik2(T, H, l1, l2, mv(R, [s * .4, 1, 0])), X = [0, 0, 1]; put(M, o, mm(basis(V.sub(z.E, T), X), T3(basis(V.sub(b[o + 1], b[o]), X))), T, b[o]); put(M, o + 1, mm(basis(V.sub(z.H, z.E), X), T3(basis(V.sub(F0, b[o + 1]), X))), z.E, b[o + 1]); }
   }
 }
-export { put, eul, mm, mv, basis, T3, ik2, RawSkeleton };
+
+// ---------- corpi strani: ogni forma ha la sua posa in corpi.js ----------
+export class CorpoRig {
+  constructor(d, seed = 0) { this.d = d; this.K = PIANI[d.spider]; this.bind = this.K.bones(d); this.skel = new RawSkeleton(this.bind.length); this.t = seed * 3; this.ph = seed % 1; this.sp = 0; this.at = 9; this.dead = 0; this.hitT = 9; this.war = 0; this.side = 0; this.head = [...this.bind[0]]; this.hand = { R: this.head, L: this.head, Rd: [0, 0, 1], Ld: [0, 0, 1] }; }
+  play(n, dur = .7) { if (n.startsWith('death')) this.dead = .001; else if (!/^(hit|dodge|parry|block|stagger|stun|knock|sit|talk)/.test(n)) { this.at = 0; this.ad = dur; this.side ^= 1; } } stop() { }
+  update(dt, mx = 0, mz = 0) { this.t += dt; const v = Math.hypot(mx, mz); this.sp = damp(this.sp, v, 10, dt); const m = sstep(.05, .8, this.sp); if (this.sp > .05) this.ph = (this.ph + dt * lerp(1.1, 2.2, clamp(this.sp / 6))) % 1; if (this.dead) this.dead = Math.min(1, this.dead + dt * 1.8); this.at += dt / (this.ad || .7); if (this.hitT < .35) this.hitT += dt; const P = { dt, t: this.t, m, sp: this.sp, ph: this.ph, at: this.at < 1 ? Math.sin(sstep(0, 1, this.at) * Math.PI) : 0, de: sstep(0, 1, this.dead) }, M = this.skel.boneMatrices, b = this.bind; if (this.hitT < .35) P.t += Math.sin(this.hitT * 60) * .06; this.K.pose(this, P, (i, R, p) => put(M, i, R, p, b[i])); }
+}

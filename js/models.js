@@ -1,23 +1,27 @@
 // Magazzino dei modelli: scultura in worker, dettagli progressivi, istanze animate.
 import { THREE, uber, toGeo } from './gfx.js';
-import { HumanRig, QuadRig, SpiderRig, DragonRig } from './rig.js';
+import { HumanRig, QuadRig, SpiderRig, DragonRig, CorpoRig } from './rig.js';
 import { quadInfo, spiderInfo } from './beast.js';
 import { RACES } from './char.js';
-import { PIANI, CorpoRig } from './corpi.js';
+import { PIANI } from './corpi.js';
 import { sculptAny } from './mostri.js';
 export { sculptAny };
 import { bake } from './sdf.js';
 
-const LODS = [1.32, 2.5, 4.4]; let W = [], jobs = new Map(), jid = 1, q = [];
-export function initPool() { const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)); try { for (let i = 0; i < n; i++) { const w = new Worker(new URL('./worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' }); w.busy = null; w.onmessage = e => { const { id, g, err } = e.data, j = jobs.get(id); jobs.delete(id); w.busy = null; w.ok = 1; if (j) err ? j.no(err) : j.ok(g); pump(); }; w.onerror = () => { const b = w.busy; W = W.filter(x => x !== w); if (b) { q.unshift(b); w.busy = null; } pump(); }; W.push(w); } } catch { W = []; } }
-function pump() { q.sort((a, b) => a.pr - b.pr); if (!W.length) { const j = q.shift(); if (j) setTimeout(() => { const d = j.d, s = sculptAny(d); j.ok(bake(s.S, s.rigW, j.lod)); pump(); }, 0); return; } for (const w of W) { if (w.busy || !q.length) continue; const j = q.shift(), id = jid++; jobs.set(id, j); w.busy = j; w.postMessage({ id, d: j.d, lod: j.lod }); } }
+// dettaglio: 0 vicino, 1 a mezza distanza, 2 lontano, 3 vicinissimo (il giocatore e chi gli sta addosso)
+const LODS = [1.32, 2.5, 4.4, 1.19]; let W = [], jobs = new Map(), jid = 1, q = [];
+// I worker non leggono la importmap: dopo un aggiornamento si rinfresca la copia dei moduli che usano, così non si mescolano versioni
+const MODW = 'worker mostri char volto forme sdf util arms arsenale beast drago corpi algebra classi classi3'.split(' ');
+async function rinfresca() { const v = window.V; try { if (localStorage.getItem('brumaferro:v') === v) return; await Promise.all(MODW.map(m => fetch(new URL(`./${m}.js`, import.meta.url), { cache: 'reload' }))); localStorage.setItem('brumaferro:v', v); } catch { } }
+export async function initPool() { await rinfresca(); const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)); try { for (let i = 0; i < n; i++) { const w = new Worker(new URL('./worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' }); w.busy = null; w.onmessage = e => { const { id, g, err } = e.data, j = jobs.get(id); jobs.delete(id); w.busy = null; w.ok = 1; if (j) err ? j.no(err) : j.ok(g); pump(); }; w.onerror = () => { const b = w.busy; W = W.filter(x => x !== w); if (b) { q.unshift(b); w.busy = null; } pump(); }; W.push(w); } } catch { W = []; } }
+function pump() { q.sort((a, b) => a.pr - b.pr); if (!W.length) { const j = q.shift(); if (j) setTimeout(() => { const d = j.d, s = sculptAny(d, j.lod); j.ok(bake(s.S, s.rigW, j.lod)); pump(); }, 0); return; } for (const w of W) { if (w.busy || !q.length) continue; const j = q.shift(), id = jid++; jobs.set(id, j); w.busy = j; w.postMessage({ id, d: j.d, lod: j.lod }); } }
 const job = (d, lod, pr) => new Promise((ok, no) => { q.push({ d, lod, pr, ok, no }); pump(); });
 
 const cache = new Map();
 // Materiale dei personaggi. Le tinte sono schiarite e il metallo è meno cupo; un riempimento che segue la luce dell'ora (uFill) li stacca dal fondo;
 // il contorno da lontano si allarga e si spegne, così non sfarfalla; sottoterra la luce delle fonti vicine è limitata, così non bruciano di bianco.
 // k: nemico da segnalare con un filo di colore, uno dei tre regni oppure 'mob'
-const OSTE = { dun: [.62, .26, .95], wea: [1, .6, .14], ska: [.2, .72, .95], mob: [.95, .2, .1] }, PERS = { rim: 0, metal: .62, fragPars: 'uniform vec4 uHost;', frag: 'diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(.8))*(1.22-.3*vMat.x),.3+.7*uRimK);',
+const OSTE = { dun: [.62, .26, .95], wea: [1, .6, .14], ska: [.2, .72, .95], mob: [.95, .2, .1] }, PERS = { rim: 0, metal: .62, fragPars: 'uniform vec4 uHost;', frag: '{ diffuseColor.rgb=max(diffuseColor.rgb,vec3(0.)); float _l=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.86,smoothstep(.3,.8,_l)),pow(diffuseColor.rgb,vec3(.8))*(1.22-.3*vMat.x),(.3+.7*uRimK)*smoothstep(.62,.18,_l)); }',
   lights: 'if(uLMp.z>0.){ vec3 _d=reflectedLight.directDiffuse; float _m=max(_d.r,max(_d.g,_d.b)), _k=1./(1.+max(_m-.16,0.)*2.6); reflectedLight.directDiffuse=mix(_d,vec3(dot(_d,vec3(.3,.5,.2))),.35*(1.-_k))*_k; reflectedLight.directSpecular*=_k*.6; }',
   out: `float nv=max(dot(V,normal),0.), nr=1.-smoothstep(16.,44.,length(vViewPosition)), ed=pow(1.-nv,mix(1.5,3.,nr)); vec3 kd=diffuseColor.rgb;
  outgoingLight+=uRim*uRimK*ed*mix(.3,1.5,nr)*(.25+.75*up)*(.35+kd)*vMat.z; outgoingLight+=kd*uFill*(.3+.4*up+.3*nv)*(.35+.65*vMat.z); outgoingLight+=uHost.rgb*uHost.a*ed*mix(.55,1.,nr)*(.4+.6*up);` };
@@ -26,12 +30,12 @@ let ghost = null; export const ghostMat = () => ghost ||= (() => { const m = ube
 export const keyOf = d => JSON.stringify(d, Object.keys(d).sort());
 let epoca = 0; // a ogni viaggio si liberano i modelli non usati nelle ultime due terre
 export function sfoltisci() { epoca++; for (const [k, m] of cache) if (m.ep < epoca - 1 && !m.req.some((r, l) => r && !m.geo[l])) { for (const g of m.geo) g?.dispose(); cache.delete(k); } return cache.size; }
-export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); if (!m) { m = { d, geo: [null, null, null], use: 0, wait: [], req: [0, 0, 0] }; cache.set(k, m); } m.ep = epoca; m.need = (l, p = pr) => { if (m.geo[l] || m.req[l]) return m.req[l] || Promise.resolve(); return m.req[l] = job(d, LODS[l] * (l === 0 && d.hq ? .8 : 1), p).then(g => { m.geo[l] = toGeo(g); m.geo[l].boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2); }); }; return m; }
+export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); if (!m) { m = { d, geo: [null, null, null, null], use: 0, wait: [], req: [0, 0, 0, 0] }; cache.set(k, m); } m.ep = epoca; m.need = (l, p = pr) => { if (m.geo[l] || m.req[l]) return m.req[l] || Promise.resolve(); return m.req[l] = job(d, LODS[l], p).then(g => { m.geo[l] = toGeo(g); m.geo[l].boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2); }); }; return m; }
 export async function preload(list, prog) { let n = 0; await Promise.all(list.map(d => getModel(d).need(1, 1).then(() => prog && prog(++n / list.length)))); }
 
 export class Actor { // corpo visibile di un'unità
-  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad === 'dragon' ? new DragonRig(quadInfo('dragon'), seed) : d.quad ? new QuadRig(quadInfo(d.quad), seed) : typeof d.spider === 'string' ? new CorpoRig(d, seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.min = o.hq ? 0 : 0; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? PIANI[d.spider]?.h || 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
-  setLod(l) { let g = this.m.geo[l]; if (!g) { this.m.need(l, l === 0 ? 3 : 2); g = this.m.geo[1] || this.m.geo[2] || this.m.geo[0]; } if (!g) return false; if (!this.mesh) { this.mesh = new THREE.SkinnedMesh(g, this.gh ? ghostMat() : charMat(this.foe)); this.mesh.bindMode = 'detached'; this.mesh.bind(this.rig.skel, new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.scale.setScalar(this.sc); this.g.add(this.mesh); } else if (this.mesh.geometry !== g) this.mesh.geometry = g; return true; }
+  constructor(d, o = {}) { this.d = d; this.m = getModel(d); this.sc = (d.quad || d.spider ? 1 : RACES[d.race].s) * (d.sc || 1); const seed = o.seed || Math.random() * 10; this.rig = d.quad === 'dragon' ? new DragonRig(quadInfo('dragon'), seed) : d.quad ? new QuadRig(quadInfo(d.quad), seed) : typeof d.spider === 'string' ? new CorpoRig(d, seed) : d.spider ? new SpiderRig(spiderInfo(), seed) : new HumanRig(d.race, d.sex, d.st || 'free', seed); this.g = new THREE.Group(); this.lod = -1; this.hq = !!o.hq; this.mesh = null; this.m.need(1); this.m.need(2, 8); this.acc = 0; this.fr = Math.floor(Math.random() * 4); this.h = (d.quad ? this.rig.bind[4][1] + .3 : d.spider ? PIANI[d.spider]?.h || 1.2 : 1.92 + (/antler|leafcrown|icecrown/.test(d.cls) ? .2 : 0)) * this.sc; }
+  setLod(l) { if (l === 0 && this.hq) l = 3; let g = this.m.geo[l]; if (!g) { this.m.need(l, l === 3 ? 4 : l === 0 ? 3 : 2); g = l === 3 && this.m.geo[0] || this.m.geo[1] || this.m.geo[2] || this.m.geo[0]; } if (!g) return false; if (!this.mesh) { this.mesh = new THREE.SkinnedMesh(g, this.gh ? ghostMat() : charMat(this.foe)); this.mesh.bindMode = 'detached'; this.mesh.bind(this.rig.skel, new THREE.Matrix4()); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.scale.setScalar(this.sc); this.g.add(this.mesh); } else if (this.mesh.geometry !== g) this.mesh.geometry = g; return true; }
   ghost(v) { if (this.gh === v) return; this.gh = v; if (this.mesh) { this.mesh.material = v ? ghostMat() : charMat(this.foe); this.mesh.castShadow = !v; } }
   oste(k = '') { if (this.foe === k) return; this.foe = k; if (this.mesh && !this.gh) this.mesh.material = charMat(k); }
   ride(on, tint) { if (on && !this.horse) { this.horse = new Actor({ quad: 'horse', tint }); this.g.add(this.horse.g); } if (this.horse) this.horse.g.visible = !!on; this.rig.ride = on ? 1 : 0; this.mnt = on; }
