@@ -135,7 +135,7 @@ export function volto(S, d, o) {
   const id = [[], []], nrm = (i, j) => { const l = at(i - 1, j), a = at(i + 1, j), b = at(i, j - 1), c = at(i, j + 1), du = i ? V.sub(a, l) : [2 * a[0], 0, 0], dv = V.sub(c, b), n = V.cross(dv, i === nu - 1 ? [-l[0], 0, 0] : du); return j === 0 ? [0, 1, 0] : V.norm(n); };
   const N = us.map((_, i) => vs.map((_, j) => nrm(i, j)));
   // agli angoli di occhi e bocca le righe si stringono: le normali si mediano coi vicini, per non lasciare graffi di luce
-  for (let k = 0; k < (Q > 1 ? 9 : 1); k++) for (let i = 1; i < nu - 1; i++) for (let j = 1; j < nv - 1; j++) { const u = us[i], v = vs[j], w = max(u > 4.4 && v > 14 && v < 22.6 ? 1 : 0, k > 4 ? 0 : u > 5.7 && u < 6.9 && v > 8.4 && v < 10.6 ? 1 : 0, u > 3.9 && u < 5.1 && v > 16.4 && v < 20.6 ? 1 : 0); if (w) N[i][j] = V.norm(V.add(V.add(V.add(N[i - 1][j], N[i + 1][j]), V.add(N[i][j - 1], N[i][j + 1])), N[i][j])); }
+  for (let k = 0; k < (Q > 1 ? 9 : 1); k++) for (let i = 1; i < nu - 1; i++) for (let j = 1; j < nv - 1; j++) { const u = us[i], v = vs[j], w = max(u > 4.4 && v > 14 && v < 22.6 ? 1 : 0, k < 3 && u > 1.9 && u < 3 && v > 9.6 && v < 13.6 ? 1 : 0, k > 4 ? 0 : u > 5.7 && u < 6.9 && v > 8.4 && v < 10.6 ? 1 : 0, u > 3.9 && u < 5.1 && v > 16.4 && v < 20.6 ? 1 : 0); if (w) N[i][j] = V.norm(V.add(V.add(V.add(N[i - 1][j], N[i + 1][j]), V.add(N[i][j - 1], N[i][j + 1])), N[i][j])); }
   const zitto = (v, u) => v > 17.02 && v < 19.98 && u < 3.96; // interno della bocca
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const u = us[i], v0 = vs[j], v = v0 <= 17 ? v0 : v0 < 20 ? 17 + (v0 - 17) / 3 : v0 - 2, A = at(i, j), n = N[i][j], [x, y, z] = A, w = cute(u, v), e = bald ? 0 : sstep(.1, 1.6, att(u) - v) * .34, pos = e ? V.add(A, V.mul(n, e)) : A;
