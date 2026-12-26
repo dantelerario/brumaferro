@@ -28,9 +28,9 @@ export const RACE = {
   ulfhed: { n: 'Ulfhedin', r: 'ska', d: 'Teste di lupo. Il branco viene prima di tutto.', b: { spd: .04, has: .03 }, bt: '+4% velocità, +3% rapidità' },
 };
 Object.assign(RACE, RACE3);
-// taratura per classe, misurata facendo combattere le compagnie fra loro (tools/banco/scontri.js). Rifatta con la 6.4:
-// prima nella prova frecce e incantesimi a distanza non arrivavano, e i numeri correggevano un difetto che nel gioco non c'è
-export const TAR = { lame: 1.17, sidhe: 1.12, falce: 1.06, custode: .9, spore: .9, soglia: .93, corvi: .98, palude: 1.02, soldo: 1.16, boia: 1.13, argilla: 1.08, rogo: 1.1, frate: 1.03, bracco: 1.02, focolare: .9, flagello: .94, soffio: .95, cenere: .98, vincolo: 1.09, volva: 1.05, gelo: 1.04, brina: 1.02, cantaossa: .96 };
+// taratura per classe, misurata facendo combattere le compagnie fra loro (tools/banco/scontri.js): va rifatta quando cambia il modo in cui i bot si muovono o si scelgono i bersagli.
+// Un uno per cento di potenza sposta le vittorie di due o tre punti. Insieme a CURA in js/sim.js
+export const TAR = { lame: 1.22, sidhe: 1.18, falce: 1.13, custode: .86, spore: .83, soglia: .9, corvi: 1.02, palude: 1.06, specchio: 1.07, vate: 1.02, arpa: 1.02, quercia: 1.01, tasso: .99, soldo: 1.2, boia: 1.21, argilla: 1.06, rogo: 1.1, frate: 1.03, bracco: 1, focolare: .87, flagello: .88, soffio: .95, cenere: .98, giullare: .98, tumulo: .99, reliq: .99, wyrd: 1.01, salma: 1, vincolo: 1.14, volva: 1.11, gelo: 1.1, brina: 1.04, cantaossa: .95, hersir: 1.02, tamburo: 1.02, lupaio: 1.04, artiglio: 1.03, ossa: 1.04, tuono: 1.02, sejdr: 1.01 };
 export const ROLE = { tank: { n: 'Difensore', hp: 1.28, arm: 1.7, pow: .84, melee: 1 }, melee: { n: 'Assaltatore', hp: 1.02, arm: 1.1, pow: 1.1, melee: 1 }, heal: { n: 'Guaritore', hp: .92, arm: .8, pow: .86 }, caster: { n: 'Incantatore', hp: .84, arm: .6, pow: 1.88 }, stealth: { n: 'Ombra', hp: .9, arm: .8, pow: 1.2, melee: 1 }, ctrl: { n: 'Controllore', hp: .96, arm: .85, pow: .9 } };
 const C = (n, r, role, races, stance, ab, d, o = {}) => ({ n, r, role, races, stance, ab, d, res: role === 'tank' || role === 'melee' || role === 'stealth' ? 'vig' : 'mana', ...o });
 // [nome, icona, livello, ricarica, costo, lancio, gittata, bersaglio, effetti, animazione, opzioni]

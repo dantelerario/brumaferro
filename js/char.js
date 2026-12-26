@@ -44,6 +44,8 @@ export function bonePositions(race, sex) { const J = joints(race, sex), m = p =>
 export const inMano = (J, s, [u, v, w]) => { const k = J.mk, a = [J.ad[0] * s, J.ad[1], J.ad[2]], up = V.norm(V.cross([0, 0, s], a)); return [J.hand[0] * s + (a[0] * u + up[0] * v) * k, J.hand[1] + (a[1] * u + up[1] * v) * k, J.hand[2] + w * k]; };
 export const PRESA = [.93, -.27, -.02]; // dove sta l'asse dell'elsa rispetto al polso
 // quali mani stringono qualcosa: [sinistra, destra]
+// quanto è lunga la gonna addosso: 1 fino a terra, 0 niente. Chi corre in veste lunga tiene i piedi bassi
+export const lunga = d => { if (d.quad || d.spider) return 0; const a = geared(LOOK[d.cls] || LOOK.folk, d).a; return a === 'robe' || a === 'folk' && d.sex ? 1 : 0; };
 export const impugna = d => { if (d.unarmed || d.quad || d.spider) return [0, 0]; const w = d.tool ? d.tool.split(',') : d.wp ? d.wp.split(',') : (LOOK[d.cls] || LOOK.folk).w; return [w[1] ? 1 : 0, w[0] ? 1 : 0]; };
 
 const LAY = { skin: 0, cloth: 1, leather: 2, mail: 3, metal: 4, fur: 5, wood: 19, bone: 18, smooth: 0 };

@@ -25,6 +25,8 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `coperto.js` | quanto del giocatore resta nascosto dai compagni |
 | `difficolta.js` | scontri da soli contro 1, 2 e 3 mostri di pari livello |
 | `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`, da ripetere: gli esiti si sommano in `ESITI`. Uno scontro costa circa un secondo; sotto i 300 scontri per regno il margine supera i 5 punti. `dps.js`: danno e cure al minuto per ruolo |
+| `signore.js` | un gruppo da 8 contro quattro signori dei sotterranei: esito, durata, caduti. Va provato quando si tocca `js/ai.js` |
+| `veste.js` | quanta gamba buca la stoffa delle vesti lunghe, in sette andature: fotografa la stessa posa con e senza gambe, dall'alto. Deve restare vicino a zero. Una classe per volta, `window.VESTI=[['vate','gaelt',0]]`: sono 420 immagini |
 | `correzioni.js` | una prova per ogni difetto corretto con la 6.4: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti. Va aggiunta una riga a ogni difetto nuovo |
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
 | `comandi.mjs` | prova con tastiera, clic e file veri: tasti riassegnati, copia e ripresa dei personaggi, misura dei fotogrammi. Si lancia da solo: `node comandi.mjs ../.. 8500 [cartella delle immagini]` |
