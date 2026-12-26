@@ -24,7 +24,8 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `battaglia.js`, `triangoli.js` | mischia di circa 50 combattenti: come si muovono i bot, quanto costa un fotogramma |
 | `coperto.js` | quanto del giocatore resta nascosto dai compagni |
 | `difficolta.js` | scontri da soli contro 1, 2 e 3 mostri di pari livello |
-| `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`; danno e cure al minuto per ruolo |
+| `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`, da ripetere: gli esiti si sommano in `ESITI`. Uno scontro costa circa un secondo; sotto i 300 scontri per regno il margine supera i 5 punti. `dps.js`: danno e cure al minuto per ruolo |
+| `correzioni.js` | una prova per ogni difetto corretto con la 6.4: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti. Va aggiunta una riga a ogni difetto nuovo |
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
 | `comandi.mjs` | prova con tastiera, clic e file veri: tasti riassegnati, copia e ripresa dei personaggi, misura dei fotogrammi. Si lancia da solo: `node comandi.mjs ../.. 8500 [cartella delle immagini]` |
 | `fogli.js`, `scena.js`, `colpi.js`, `vol.sh` | fogli di personaggi, scene di gioco, colpi fotogramma per fotogramma, volti |
@@ -34,4 +35,4 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |
 | `bvh2pose.py` | da un movimento catturato alle 38 grandezze di posa di `js/rig.js` |
 
-Tre avvertenze. `T.game()` azzera `G.lodT`: senza, i triangoli si contano con i livelli di dettaglio vecchi. Gli effetti vanno avanzati a ogni passo, e lo fa `T.run`: altrimenti si accumulano e le immagini mentono. Un personaggio appena creato appare quando la sua forma è scolpita: prima di fotografarlo dare qualche secondo con `T.wait`.
+Quattro avvertenze. Chi chiama `G.sim` da sé deve chiamare anche `G.fx.update(dt, G.cam)`: frecce e incantesimi colpiscono quando arrivano, e senza non arrivano mai. Fino alla 6.3.3 `scontri.js` lo dimenticava e l'equilibrio era tarato su questo errore. `T.game()` azzera `G.lodT`: senza, i triangoli si contano con i livelli di dettaglio vecchi. Gli effetti vanno avanzati a ogni passo, e lo fa `T.run`: altrimenti si accumulano e le immagini mentono. Un personaggio appena creato appare quando la sua forma è scolpita: prima di fotografarlo dare qualche secondo con `T.wait`.

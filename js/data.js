@@ -28,8 +28,9 @@ export const RACE = {
   ulfhed: { n: 'Ulfhedin', r: 'ska', d: 'Teste di lupo. Il branco viene prima di tutto.', b: { spd: .04, has: .03 }, bt: '+4% velocità, +3% rapidità' },
 };
 Object.assign(RACE, RACE3);
-// taratura per classe, misurata facendo combattere le compagnie fra loro
-export const TAR = { vate: 1.13, lame: 1.17, falce: 1.08, corvi: 1.12, sidhe: 1.15, spore: 1.1, specchio: 1.08, arpa: 1.14, palude: 1.12, soglia: 1.08, quercia: 1.05, custode: 1.05, tasso: 1.03, salma: 1.08, soffio: 1.15, cenere: 1.1, wyrd: 1.06, vincolo: 1.08, flagello: .9, tuono: .93, ossa: .97, volva: .96, sejdr: .97 };
+// taratura per classe, misurata facendo combattere le compagnie fra loro (tools/banco/scontri.js). Rifatta con la 6.4:
+// prima nella prova frecce e incantesimi a distanza non arrivavano, e i numeri correggevano un difetto che nel gioco non c'è
+export const TAR = { lame: 1.17, sidhe: 1.12, falce: 1.06, custode: .9, spore: .9, soglia: .93, corvi: .98, palude: 1.02, soldo: 1.16, boia: 1.13, argilla: 1.08, rogo: 1.1, frate: 1.03, bracco: 1.02, focolare: .9, flagello: .94, soffio: .95, cenere: .98, vincolo: 1.09, volva: 1.05, gelo: 1.04, brina: 1.02, cantaossa: .96 };
 export const ROLE = { tank: { n: 'Difensore', hp: 1.28, arm: 1.7, pow: .84, melee: 1 }, melee: { n: 'Assaltatore', hp: 1.02, arm: 1.1, pow: 1.1, melee: 1 }, heal: { n: 'Guaritore', hp: .92, arm: .8, pow: .86 }, caster: { n: 'Incantatore', hp: .84, arm: .6, pow: 1.88 }, stealth: { n: 'Ombra', hp: .9, arm: .8, pow: 1.2, melee: 1 }, ctrl: { n: 'Controllore', hp: .96, arm: .85, pow: .9 } };
 const C = (n, r, role, races, stance, ab, d, o = {}) => ({ n, r, role, races, stance, ab, d, res: role === 'tank' || role === 'melee' || role === 'stealth' ? 'vig' : 'mana', ...o });
 // [nome, icona, livello, ricarica, costo, lancio, gittata, bersaglio, effetti, animazione, opzioni]
@@ -119,6 +120,13 @@ export const itemScore = (i, cls) => i && !(cls && !usable(i, cls)) ? (i.pow * 7
 // anelli e bracciali vanno nella casella vuota, o al posto del più debole
 export const slotFor = (i, g, cls) => { if (i.slot !== 'ring' && i.slot !== 'wrist') return i.slot; const b = i.slot + '2'; return !g[i.slot] ? i.slot : !g[b] ? b : itemScore(g[b], cls) < itemScore(g[i.slot], cls) ? b : i.slot; };
 export const meglio = (i, g, cls) => usable(i, cls) && itemScore(i, cls) > itemScore(g[slotFor(i, g, cls)], cls);
+// ciò che la vendita rapida può prendere: mai epici, corredi, pezzi unici, oggetti incisi, né ciò che migliorerebbe una casella
+export const scarto = (i, S) => i.q < 3 && !i.set && !i.uni && !i.en && !meglio(i, S.gear, S.cls);
+// un pezzo di livello troppo alto vale come uno di cinque livelli sopra chi lo porta, finché non si cresce
+export const OLTRE = 5, resa = (i, lv) => i.lv > lv + OLTRE ? (1.6 + (lv + OLTRE) * .5) / (1.6 + i.lv * .5) : 1;
+// i doni ai compagni fino alla 6.3.3 perdevano materiale e corredo: il nome dice ancora quale corredo era
+const AMBIGUI = new Set(Object.values(SF).flat());
+export const risana = i => { if (!i || i.mt != null) return; i.mt = matOf(i.lv); if (i.q > 2 && !i.set) { const k = Object.keys(SETS).find(k => !AMBIGUI.has(SETS[k].n) && i.n.endsWith(' ' + SETS[k].n)); if (k) i.set = k; } };
 // i pezzi delle versioni precedenti: stesso valore complessivo, ripartito sulle caselle nuove
 export function converti(S) { if (S.itv === 5) return; S.itv = 5; const A = WA[S.cls], fx = i => { if (!i || i.mt != null) return i; const o = WG4[i.slot], n = WG[i.slot]; if (o && i.lv > 1) ['pow', 'hp', 'arm'].forEach((k, j) => { if (o[j]) i[k] = Math.round((i[k] || 0) * n[j] / o[j]); }); for (const k in i.at || {}) i.at[k] = Math.max(1, Math.round(i.at[k] * .72)); if (i.x) i.x[1] = +(i.x[1] * .64).toFixed(4); i.mt = matOf(i.lv); if (i.slot === 'weapon') i.wt = A.m[0]; if (i.slot === 'off') i.wt = A.o[0]; return i; };
   const G = Object.values(S.gear).filter(Boolean), old = G.length > 2 && S.lv > 1; for (const i of [...G, ...S.bag, ...S.vault]) fx(i); for (const p of S.party || []) for (const s in p.eq || {}) fx(p.eq[s]); if (old) { const lv = Math.round(G.reduce((s, i) => s + i.lv, 0) / G.length), q = Math.floor(G.reduce((s, i) => s + i.q, 0) / G.length + .3); for (const s of ['tiro', 'arms', 'gem', 'belt', 'wrist', 'wrist2', 'ring2']) if (!S.gear[s]) S.gear[s] = makeItem(lv, S.realm, { slot: s, q, cls: S.cls }); } }

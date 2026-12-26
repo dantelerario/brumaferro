@@ -1,0 +1,38 @@
+// una prova per ogni difetto corretto con la 6.4: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti. Risponde { ok, no: [...] }
+const D = await import('./js/data.js'), H = await import('./js/home.js'), no = [], si = (n, c) => { if (!c) no.push(n); };
+await T.nuovo('ska', 'hersir', 'nord', 0, 45, true); const S = G.sv, me = G.me, ui = G.ui, clic = q => { const b = document.querySelector(q); if (!b) { no.push('manca ' + q); return; } b.click(); };
+const pezzo = (slot, q, lv = 45, o = {}) => D.makeItem(lv, 'ska', { slot, q, cls: 'hersir', ...o });
+
+// vendita rapida: elenco, conferma, niente oggetti buoni, riacquisto
+S.bag.length = 0; for (const s of ['ring', 'ring2']) S.gear[s] = pezzo('ring', 0, s === 'ring' ? 45 : 5); delete S.gear.wrist2; S.gear.wrist = pezzo('wrist', 2, 50); S.gear.head = pezzo('head', 4, 50);
+const buoni = [pezzo('ring', 1, 30), pezzo('wrist', 0, 5), pezzo('head', 3, 20), pezzo('head', 3, 20, { set: 'forgia' }), { ...pezzo('head', 2, 10), uni: 1 }, { ...pezzo('head', 1, 10), en: 'str' }], scarti = [pezzo('head', 0, 5), pezzo('head', 2, 5)];
+S.bag.push(...buoni, ...scarti); const oro = S.gold, fabbro = { job: 'smith', name: 'Prova', npc: 1, id: 0, realm: 'ska', spot: {}, anim() { } }; ui.talk(fabbro); clic('[data-sa="1"]'); si('la vendita rapida chiede conferma', S.bag.length === 8 && document.querySelector('[data-sy]')); clic('[data-sy]');
+si('la vendita rapida tiene gli oggetti buoni', buoni.every(i => S.bag.includes(i))); si('la vendita rapida vende gli scarti', !scarti.some(i => S.bag.includes(i)) && S.gold === oro + scarti[0].val + scarti[1].val);
+clic(`[data-rb="${scarti[1].id}"]`); si('si ricompra allo stesso prezzo', S.bag.includes(scarti[1]) && S.gold === oro + scarti[0].val); S.gold = 1e6; ui.shop = [pezzo('ring', 2, 45)]; const an = ui.shop[0]; ui.talk(fabbro); clic('[data-bu="0"]'); si('un anello comprato va al posto del più debole', S.gear.ring2 === an);
+
+// doni: interi, riprendibili, restituiti al congedo
+S.bag.length = 0; const u = me.band.units[1], dono = { ...pezzo('chest', 4, 45, { set: 'forgia' }), pr: 'omb', ch: { k: 'omb', n: 3 }, en: 'str', by: 'Prova' }, copia = JSON.stringify(dono), pow0 = u.pow; S.bag.push(dono); G.give(u, dono);
+si('il dono rende più forte il compagno', u.pow > pow0); ui.dona(u); clic('[data-dr="chest"]'); si('il dono ripreso è identico', JSON.stringify(S.bag[0]) === copia && !u.desc.eq.chest && Math.abs(u.pow - pow0) < .01);
+G.give(u, dono); S.bag = Array.from({ length: 48 }, () => pezzo('head', 0, 5)); S.vault = Array.from({ length: 40 }, () => pezzo('head', 0, 5)); G.fire(u); si('senza posto il compagno resta', me.band.units.includes(u) && u.desc.eq.chest === dono); S.vault.pop(); G.fire(u); si('con la borsa piena il dono va nel forziere', !me.band.units.includes(u) && S.vault.includes(dono));
+const u2 = me.band.units[1]; S.bag = [dono]; G.give(u2, dono); G.fire(u2); si('al congedo il dono torna in borsa', S.bag.includes(dono));
+const vecchio = { slot: 'chest', q: 3, lv: 40, n: 'Corazza della Forgia Sommersa', pow: 1, hp: 1, arm: 1, qu: 95, co: 100, val: 9, id: 'x-1' }; D.risana(vecchio); si('i doni impoveriti prima ritrovano il corredo', vecchio.set === 'forgia' && vecchio.mt != null);
+
+// alchimia
+S.craft.alch = 300; S.mats = Object.fromEntries(Object.keys(D.MATS).map(k => [k, 99])); G.brew('hp'); T.run(3); si('una pozione non abbassa l’alchimia', S.craft.alch === 300); S.craft.alch = 100; G.brew('hp'); T.run(3); si('una pozione insegna sotto 200', S.craft.alch === 101);
+
+// Trono Muto: dal salvataggio, non dalla memoria
+S.war = { ...S.war, trono: 'ska' }; si('il Trono Muto si legge dal salvataggio', G.throne === 'ska'); const x0 = S.xp; G.xp(100); si('il Trono Muto dà esperienza', S.xp - x0 === 110); ui.panel('war', true); si('la guerra spiega il Trono Muto', /Trono Muto dà al suo regno/.test(document.body.textContent)); S.war.trono = 'dun'; si('il Trono Muto cambia padrone', G.throne === 'dun'); S.war.trono = null; ui.closeAll();
+
+// titoli, fama, trofei
+const M = G.rariMiei(); si('dieci capi rari per regno', M.length === 10); S.rari = Object.fromEntries(M.map(r => [r.n, 1])); S.drg = { ska: 1 }; S.st.drg = 3; S.done.push(D.QUESTS.ska.find(q => q.goal.kill === 'n_b3').id); S.sgn = { fo_b1: 1, ra_b3: 1 }; const L = G.titles(); si('Nessuno Sfugge si ottiene', L.includes('Nessuno Sfugge')); si('Flagello del Nido si ottiene', L.includes('Flagello del Nido')); si('tre signori da trofeo', H.signori(S).length === 3);
+(ui.tb ||= {}).char = 'fa'; ui.panel('char', true); si('la fama conta dieci capi', /10 su 10/.test(document.body.textContent)); ui.closeAll(); S.casa = { i: 0, lv: 3, g: [] }; await G.enter('casa3_ska'); await T.wait(800); si('quattordici trofei nella Dimora', G.world.trofei?.length === 14);
+
+// comandi scritti con il tasto X assegnato ad altro
+await G.enter('ska'); await T.wait(800); T.run(1); const io = G.me, tt = G.opt.tasti; io.combat = 0; G.opt.tasti = { ...tt, cavallo: ['KeyX', ''], siedi: ['', ''] }; G.tasti.rifai(); if (io.sit) G.stand(io); G.chat('/siedi'); si('/siedi fa sedere', io.sit && !io.mounted); G.chat('/riposa'); si('/riposa fa alzare', !io.sit && !io.mounted); if (tt) G.opt.tasti = tt; else delete G.opt.tasti; G.tasti.rifai();
+
+// mercato: niente guadagno su ciò che si compra
+const c = { ...pezzo('head', 1), pag: 400 }; c.val = 100; si('un pezzo comprato non rende al mercato', G.mkPrezzo(c, 4.5) === 400 && G.mkPrezzo({ val: 100 }, 4.5) === 450);
+
+// oggetti troppo avanzati
+await T.nuovo('dun', 'quercia', 'gaelt', 0, 5); const A = (lv, q) => { G.sv.gear.chest = D.makeItem(lv, 'dun', { slot: 'chest', q, cls: 'quercia', qu: 95, rng: () => .5 }); G.me.stats(); return G.me.mhp; }, a10 = A(10, 3), a50 = A(50, 3), a7 = A(7, 3); si('una corazza di livello 50 al 5 vale come una di livello 10', Math.abs(a50 - a10) <= a10 * .02 && a7 < a10); si('il suggerimento lo dice', /vale come un pezzo di livello 10/.test(G.ui.itemTip(D.makeItem(50, 'dun', { slot: 'chest', cls: 'quercia' }))));
+return { ok: !no.length, no };
