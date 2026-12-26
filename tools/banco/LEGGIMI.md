@@ -26,6 +26,7 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `difficolta.js` | scontri da soli contro 1, 2 e 3 mostri di pari livello |
 | `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`; danno e cure al minuto per ruolo |
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
+| `comandi.mjs` | prova con tastiera, clic e file veri: tasti riassegnati, copia e ripresa dei personaggi, misura dei fotogrammi. Si lancia da solo: `node comandi.mjs ../.. 8500 [cartella delle immagini]` |
 | `fogli.js`, `scena.js`, `colpi.js`, `vol.sh` | fogli di personaggi, scene di gioco, colpi fotogramma per fotogramma, volti |
 | `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |
 | `bvh2pose.py` | da un movimento catturato alle 38 grandezze di posa di `js/rig.js` |

@@ -63,3 +63,9 @@ button,input,select{font:inherit;color:inherit}h1,h2,h3{font-family:var(--g);fon
 .cr.me{background:#5a442640;box-shadow:inset 3px 0 0 var(--br2)}
 .rb.fz{position:relative}.rb.fz i{position:absolute;top:0;bottom:0}
 .pmr{align-items:center}.pmr .ico{width:40px;height:40px}
+/* tasti, copie dei personaggi, misura dei fotogrammi */
+.tkc{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;align-items:start}.tkc h3{margin:12px 0 5px;font-size:23px;color:#f3e3c0}.tkc>div>h3:first-child{margin-top:0}.tk{display:grid;grid-template-columns:1fr 104px 104px;gap:6px;align-items:center;padding:2px 0;font-size:16px;line-height:1.2}.tk .b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 6px;font-weight:700}.tk .vt{color:#8d7f66;font-weight:400}
+.sl kbd,#cmd kbd,#menu kbd{max-width:calc(100% - 5px);overflow:hidden;white-space:nowrap}
+#clk[hidden]+#fps{margin-top:16px}#fps{width:206px;text-align:center;font-size:14px;line-height:18px;color:#d8c8a4;font-variant-numeric:tabular-nums}#fps b{font-size:17px;color:#fff}
+.svs{display:flex;flex-direction:column;gap:9px;max-height:min(318px,40vh);overflow:auto;scrollbar-color:#7d613a #0000}.title .svs .sv{flex:0 0 auto}.tim{font-size:18px;font-weight:700;color:#ffe6c0}
+@media(max-width:820px){.tkc{grid-template-columns:1fr}}

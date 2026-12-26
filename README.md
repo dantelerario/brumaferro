@@ -34,12 +34,14 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 ## Comandi
 
+Questi sono i tasti di partenza: si cambiano nelle opzioni, alla voce Tasti. Ogni azione può averne due, anche insieme a Maiusc.
+
 | Tasto | Azione |
 | --- | --- |
 | W A S D, Spazio | Muoviti, salta |
 | C, P | Scatto, corsa automatica |
 | Mouse trascinato, rotella | Visuale, distanza |
-| Tab, clic | Prossimo nemico, seleziona |
+| Tab, Maiusc + Tab, clic | Prossimo nemico, nemico precedente, seleziona |
 | 1 … 0 | Prima barra |
 | Virgola, punto | Cambia pagina alle barre |
 | Maiusc + 1 … 0 | Seconda barra |
@@ -76,6 +78,7 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/day.js`, `js/env.js`, `js/luce.js`: ore, meteo, luce, luce dei sotterranei. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
 - `js/game.js`, `js/feats.js`, `js/classic.js`, `js/raid.js`, `js/cronaca.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`, `js/panels2.js`: interfaccia
+- `js/tasti.js`: azioni, tasti di partenza e riassegnati, loro nomi. `js/custodia.js`: copia e ripresa dei personaggi da un file. `js/misura.js`: fotogrammi al secondo
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
 - `tools/`: script Python che generano le texture in `tex/`
@@ -83,7 +86,9 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `tools/movimenti/`: dai file BVH ai cicli di marcia di `js/marcia.js`
 - `tools/musica/`: spartiti e sintetizzatore della colonna sonora (Python e C)
 
-I personaggi sono salvati nel browser (`localStorage`). I salvataggi delle versioni precedenti vengono convertiti da soli.
+I personaggi sono salvati nel browser (`localStorage`): cancellando i dati del sito si perdono. Nelle opzioni, alla voce Salvataggi, si esportano in un file; dalla schermata iniziale si riprendono, anche su un altro computer. I salvataggi delle versioni precedenti vengono convertiti da soli.
+
+Nelle opzioni, alla voce Grafica, si accende il contatore dei fotogrammi al secondo e si copia la misura dell’ultimo minuto di gioco.
 
 ## Ringraziamenti
 
