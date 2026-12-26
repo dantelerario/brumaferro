@@ -4,7 +4,7 @@ import { Sculpt, bake, mat } from './sdf.js';
 import { V, rng, lerp, clamp, hex, noise3, TAU } from './util.js';
 
 let leafTex = null; export function loadLeaves(base = 'tex/') { return new THREE.TextureLoader().loadAsync(base + 'leaf.webp').then(t => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; leafTex = t; }); }
-export function leafMat() { const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: leafTex, alphaTest: .42 }); return patch(m, s => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aL; attribute vec3 aT; varying vec3 vT; varying float vA; uniform float uTime; uniform vec2 uWind;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+export function leafMat() { const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: leafTex, alphaTest: .42, alphaToCoverage: true }); return patch(m, s => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aL; attribute vec3 aT; varying vec3 vT; varying float vA; uniform float uTime; uniform vec2 uWind;`).replace('#include <begin_vertex>', `#include <begin_vertex>
  vT=aT*aT; vA=aL.x; vec4 _ip=vec4(0,0,0,1);
 #ifdef USE_INSTANCING
  _ip=instanceMatrix*_ip;

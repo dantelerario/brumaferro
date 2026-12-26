@@ -36,7 +36,7 @@ export function getModel(d, pr = 5) { const k = keyOf(d); let m = cache.get(k); 
 export async function preload(list, prog) { let n = 0; await Promise.all(list.map(d => getModel(d).need(1, 1).then(() => prog && prog(++n / list.length)))); }
 
 // distanze di dettaglio per qualità: modello pieno, medio; oltre c'è il leggero. FINE: fino a che distanza il giocatore usa il modello finissimo
-const DIST = [[4, 10], [8.5, 25], [12, 34], [16, 48]], FINE = [0, 3.4, 5.2, 9]; let DQ = DIST[2], FQ = FINE[2]; export const dettaglio = q => { DQ = DIST[q]; FQ = FINE[q]; };
+const DIST = [[7, 18], [9.5, 26], [13, 34], [18, 48]], FINE = [8, 10, 13, 22]; let DQ = DIST[2], FQ = FINE[2]; export const dettaglio = q => { DQ = DIST[q]; FQ = FINE[q]; };
 // le ombre usano il modello leggero: la sagoma a terra è la stessa. Il motore ha già scelto cosa disegnare quando passa alle ombre, quindi lo scambio dura solo quel momento
 const CORPI = new Set(); export function ombreLeggere(r) { const sm = r.shadowMap, f = sm.render; sm.render = (l, s, c) => { for (const a of CORPI) { a._g = a.mesh.geometry; a.mesh.geometry = a.m.geo[2] || a.m.geo[1] || a._g; } f.call(sm, l, s, c); for (const a of CORPI) a.mesh.geometry = a._g; }; }
 export class Actor { // corpo visibile di un'unità
