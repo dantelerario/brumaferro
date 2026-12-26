@@ -1,6 +1,7 @@
 // Forme nette del corpo e dell'equipaggiamento: mani, piedi, piastre, gonne. Solidi con spigoli veri, non sfumati dalla griglia.
 import { Hard, campo } from './sdf.js';
 import { V, clamp, lerp, sstep } from './util.js';
+import { MANO } from './mano.js';
 const { sin, cos, PI, abs, max, min } = Math, two = f => { f(1); f(-1); }, X = (p, s) => [p[0] * s, p[1], p[2]];
 
 // anelli lungo un percorso: [centro, asse u, asse w, raggio u, raggio w, squadratura]
@@ -8,18 +9,17 @@ const tubo = (g, R, seg, m, o = {}) => g.sheet(R.map(([c, u, w, a, b, pw = 1]) =
 const chiudi = (g, c, u, w, a, b, seg, m, n, sh = 1) => { const r = Array.from({ length: seg }, (_, i) => { const t = i / seg * 2 * PI; return V.add(c, V.add(V.mul(u, cos(t) * a), V.mul(w, sin(t) * b))); }); for (let i = 0; i < seg; i++) { const k = (i + 1) % seg, f = V.cross(V.sub(r[i], c), V.sub(r[k], c)); V.dot(f, n) > 0 ? g.tri(c, r[i], r[k], m, sh) : g.tri(c, r[k], r[i], m, sh); } };
 
 // ---------- mani ----------
-export function mani(S, { J, bu, fem, Q, mano, polso, B, aperta }) {
-  two(s => { const g = new Hard(S.mats), H = X(J.hand, s), a = X(J.ad, s), up = V.norm(V.cross([0, 0, s], a)), hs = lerp(1, bu, .6) * (fem ? .95 : 1.22), hu = fem ? 1.06 : 1.16, at = (u, v, w) => V.add(H, V.add(V.mul(a, u * (u > 0 ? hu : 1)), V.add(V.mul(up, v), [0, 0, w]))), op = aperta(s), bn = s > 0 ? B.handL : B.handR, fo = s > 0 ? B.foreL : B.foreR, Z = [0, 0, 1], n6 = Q > 1 ? 6 : 4;
-    const pw = (p, j) => [[bn, 1]]; g.bw = [];
-    // polso e palmo, più largo alle nocche
-    tubo(g, [[at(-.055, 0, 0), up, Z, .03 * hs, .03 * hs], [at(-.01, 0, 0), up, Z, .0245 * hs, .029 * hs], [at(.02, .001, 0), up, Z, .02 * hs, .036 * hs, .8], [at(.055, .003, .001), up, Z, .0185 * hs, .043 * hs, .75], [at(.082, .003, .001), up, Z, .0145 * hs, .042 * hs, .75], [at(.092, -.002, .001), up, Z, .006 * hs, .036 * hs]], Q > 1 ? 12 : 6, mano, { flip: s > 0, sh: j => [.8, .86, .95, 1.04, 1.06, .8][j], w: (p, j) => [[fo, [1, .5, 0, 0, 0, 0][j]], [bn, [0, .5, 1, 1, 1, 1][j]]] });
-    const dito = (P, r, m = mano) => { const R = P.map((c, i) => { const d = V.norm(V.sub(P[min(P.length - 1, i + 1)], P[max(0, i - 1)])), u = V.norm(V.sub(Z, V.mul(d, d[2]))), k = i === P.length - 1 ? .45 : 1; return [c, u, V.cross(d, u), r[i] * k, r[i] * k]; }); tubo(g, R, n6, m, { flip: true, sh: j => [.72, 1.08, .98, 1.08, 1][j] ?? 1, w: () => [[bn, 1]] }); };
-    if (Q) for (let i = 0; i < 4; i++) { const z = (-.031 + i * .0208) * hs, l = [.82, .96, 1, .9][i] * hs, r = [.0088, .0098, .0102, .0096][i] * hs; // dal mignolo all'indice
-      if (op) dito([at(.076 * hs, .002, z), at(.096 * hs, -.002, z), at((.096 + .026 * l) * 1, -.012 * hs, z * 1.02), at(.096 * hs + .043 * l, -.027 * hs, z * 1.0), at(.096 * hs + .052 * l, -.037 * hs, z)], [r, r * 1.05, r * .96, r * .86, r * .72]);
-      else dito([at(.072 * hs, .008 * hs, z), at(.096 * hs, .001 * hs, z), at(.109 * hs, -.019 * hs, z), at(.098 * hs, -.041 * hs, z), at(.076 * hs, -.045 * hs, z)], [r, r * 1.14, r * 1.06, r, r * .84]); }
-    else g.cbox(at(op ? .11 : .09, op ? -.012 : -.02, 0), [.026 * hs, .024 * hs, .038 * hs], .01, mano, v => V.add(V.mul(a, v[0] * 1), V.add(V.mul(up, v[1]), [0, 0, v[2]])));
-    if (Q) dito(op ? [at(.022, -.004, .03 * hs), at(.044, -.012, .043 * hs), at(.066, -.021, .05 * hs), at(.082, -.028, .05 * hs)] : [at(.022, -.004, .03 * hs), at(.046, -.017, .042 * hs), at(.072, -.036, .036 * hs), at(.088, -.046, .022 * hs)], [.0125 * hs, .0118 * hs, .0104 * hs, .0086 * hs]);
-    S.mesh(g, bn, { ao: 1 }); });
+// La mano è una maglia anatomica con tre ossa: falangi, punte e pollice. Chiusa a pugno o attorno all'elsa la chiude lo scheletro (rig.js), così la stessa mano sa stringere, riposare e aprirsi
+const DM = (() => { let d = null; const byte = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }; return () => d ||= { p: MANO.p.map(q => Float32Array.from(new Int16Array(byte(q).buffer), v => v / 5000)), w: byte(MANO.w), tri: MANO.tri.map(q => new Uint16Array(byte(q).buffer)) }; })();
+export function mani(S, { J, bu, fem, Q, mano, B }) {
+  const D = DM(), n0 = MANO.n, P = D.p[fem], k = J.mk, T0 = D.tri[3 - Q], guanto = mano !== 'skin', C = S.mats[mano].c, gonfio = guanto ? .055 : 0, W = i => [D.w[i] / 255, D.w[n0 + i] / 255, D.w[n0 * 2 + i] / 255, D.w[n0 * 3 + i] / 255];
+  const mp = new Map(), id = []; const T = Array.from(T0, i => { let q = mp.get(i); if (q == null) { q = id.length; mp.set(i, q); id.push(i); } return q; }), N = id.map(() => [0, 0, 0]), at = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; for (let i = 0; i < T.length; i += 3) { const [a, b, c] = [at(id[T[i]]), at(id[T[i + 1]]), at(id[T[i + 2]])], m = V.cross(V.sub(b, a), V.sub(c, a)); for (let q = 0; q < 3; q++) { const o = N[T[i + q]]; o[0] += m[0]; o[1] += m[1]; o[2] += m[2]; } }
+  two(s => { const g = new Hard(S.mats), M = S.mats[mano], H = X(J.hand, s), a = X(J.ad, s), up = V.norm(V.cross([0, 0, s], a)), bn = s > 0 ? B.handL : B.handR, fo = s > 0 ? B.foreL : B.foreR, d0 = s > 0 ? B.ditaL : B.ditaR; g.bw = [];
+    id.forEach((i, j) => { const [u, v, w] = at(i), n = V.norm(N[j]), [d1, d2, po, ao] = W(i), e = gonfio * (1 - .45 * (d1 + d2)), q = [(u + n[0] * e) * k, (v + n[1] * e) * k, (w + n[2] * e) * k]; g.pos.push(H[0] + a[0] * q[0] + up[0] * q[1], H[1] + a[1] * q[0] + up[1] * q[1], H[2] + q[2]); g.nor.push(a[0] * n[0] + up[0] * n[1], a[1] * n[0] + up[1] * n[1], n[2]);
+      const noc = guanto ? 0 : 1.6 * (d1 * (1 - d1) + d2 * (1 - d2)) * (n[1] > 0 ? 1 : .3) + .35 * d2, l = lerp(.55, 1.05, ao) * lerp(.86, 1.06, n[1] * .5 + .5); g.col.push(clamp(C[0] * l * (1 + noc * .04)) * 255, clamp(C[1] * l * (1 - noc * .16)) * 255, clamp(C[2] * l * (1 - noc * .14)) * 255, 0); g.mat.push(M.l | 0, (M.m || 0) * 255, (M.r ?? .85) * 255, 255 * lerp(.4, 1, ao));
+      const f = sstep(.02, -.3, u), h = max(0, 1 - f - d1 - d2 - po); g.bw[j] = [[fo, f], [bn, h], [d0, d1], [d0 + 1, d2], [d0 + 2, po]].filter(x => x[1] > .004); });
+    for (let i = 0; i < T.length; i += 3) if (s > 0) g.idx.push(T[i], T[i + 1], T[i + 2]); else g.idx.push(T[i], T[i + 2], T[i + 1]);
+    S.mesh(g, bn, { ao: 0 }); });
 }
 
 // ---------- piedi: tomaia che si piega sull'avampiede, suola, punta ferrata ----------
@@ -39,7 +39,10 @@ export function piedi(S, { J, bu, fem, Q, m, suola, ferro, B }) {
 export function busto(S) {
   const f = campo(S.parts[0].prims.filter(p => typeof p.bone === 'number' && (p.bone < 3 || p.bone === 5 || p.bone === 9))), T = new Map();
   const r0 = (a, y) => { const k = Math.round(((a % (2 * PI)) + 2 * PI) % (2 * PI) * 40) + '|' + Math.round(y * 100); let r = T.get(k); if (r == null) { const c = cos(a), s = sin(a); r = .3; for (let i = 0; i < 14; i++) { const d = f(c * r, y, s * r - .004); r -= d * .95; if (d < 8e-4) break; } if (r < .05 || r > .29) r = y > 1.2 ? r0(a, y - .025) * .93 : .12; T.set(k, r); } return r; };
-  return { r: r0, liscio: (a, y) => .4 * r0(a, y) + .3 * (r0(a, y + .05) + r0(a, y - .05)) };
+  // la stoffa non segue i muscoli: sta tesa da una sporgenza all'altra
+  const E = new Map(), teso = (a, y) => { const k = Math.round(((a % (2 * PI)) + 2 * PI) % (2 * PI) * 40) + '|' + Math.round(y * 100); let r = E.get(k); if (r == null) { r = 0; for (let i = -3; i <= 3; i++) r = max(r, r0(a, y + i * .022) - Math.abs(i) * .0022); E.set(k, r); } return r; };
+  const tela = (a, y) => { let s = 0, w = 0; for (const [da, dy, k] of [[0, 0, 2], [0, .04, 1.5], [0, -.04, 1.5], [.16, 0, 1.2], [-.16, 0, 1.2], [.1, .03, .7], [-.1, -.03, .7]]) { s += teso(a + da, y + dy) * k; w += k; } return s / w; };
+  return { r: r0, liscio: (a, y) => .4 * r0(a, y) + .3 * (r0(a, y + .05) + r0(a, y - .05)), tela };
 }
 export const punto = (a, r, y) => [cos(a) * r, y, sin(a) * r - .004];
 const giroA = (n, a0 = 0, a1 = 2 * PI) => Array.from({ length: n }, (_, i) => a0 + (a1 - a0) * i / (a1 - a0 > 6.28 ? n : n - 1)), PP = (a, r, y, z = -.004) => [cos(a) * r, y, sin(a) * r + z], n4 = (Q, L) => L[Q];
@@ -62,7 +65,7 @@ export function gonna(g, o) {
   const Q = o.Q ?? 2, [A0, A1] = o.arco || [0, 2 * PI], loop = !o.arco, nc = o.col || n4(Q, [12, 20, 40, 60]), nr = o.righe || n4(Q, [3, 6, 11, 15]), P0 = giroGonna(o), pan = Q ? o.pan || [] : [], tag = new Set(); for (const [a, b, , e] of pan) { tag.add(a); tag.add(b); if (e) { tag.add(a - e); tag.add(b + e); } }
   let A = giroA(nc, A0, A1).filter(a => ![...tag].some(t => abs(t - a) < (A1 - A0) / nc * .55)).concat([...tag]).sort((x, y) => x - y); let T = Array.from({ length: nr + 1 }, (_, i) => i / nr); if (o.hem) { const h = 1 - o.hem[0] / (o.y0 - o.y1); T = T.filter(t => t < h - .5 / nr || t === 1).concat([h]).sort((x, y) => x - y); }
   const mat = (j, i) => { const t = (T[j] + T[j + 1]) / 2, a = i + 1 < A.length ? (A[i] + A[i + 1]) / 2 : (A[i] + A[0] + 2 * PI) / 2; if (o.hem && t > 1 - o.hem[0] / (o.y0 - o.y1)) return o.hem[1]; for (const [x, y, m, e, me] of pan) { if (a > x && a < y) return m; if (e && a > x - e && a < y + e) return me; } return o.m; }, pg = a => o.folds ? sin(a * o.folds + (o.fs || 0)) * .75 + .4 * sin(a * (o.folds * 1.7 | 0) + 2) : 0;
-  g.sheet(T.map(t => A.map(a => P0(a, t, o.e || 0))), { loop, m: mat, back: o.back ?? .007, mb: o.mb, sh: (j, i) => lerp(1.06, o.buio ?? .74, T[j]) * (1 + .2 * T[j] * pg(A[i % A.length])), w: o.w });
+  g.sheet(T.map(t => A.map(a => P0(a, t, o.e || 0))), { loop, m: mat, back: o.back ?? .007, mb: o.mb, sh: (j, i) => lerp(1.07, o.buio ?? .74, T[j]) * (1 + (.08 + .3 * T[j]) * pg(A[i % A.length])), w: o.w });
 }
 // maniche svasate col risvolto
 export function manica(g, E, H, ad, s, r0, r1, m, mo, Q, w) { const u = V.norm(V.cross(ad, [0, 0, 1])), D = V.norm(V.sub(H, E)), z = V.cross(D, u), n = n4(Q, [6, 10, 18, 24]), at = (k, r, sg = 0) => Array.from({ length: n }, (_, i) => { const a = -i / n * 2 * PI, c = V.mix(E, H, k), f = 1 + .06 * k * sin(a * 5); return V.add(c, V.add(V.mul(u, cos(a) * r * f), V.add(V.mul(z, sin(a) * r * f), [0, -sg * max(0, -cos(a) * u[1] - sin(a) * z[1]), 0]))); }), L = [[-.08, r0 * .96, 0], [.2, r0 * 1.02, 0], [.5, lerp(r0, r1, .42), .01], [.78, lerp(r0, r1, .82), .03], [.9, r1, .045], [.985, r1 * 1.03, .05]]; g.sheet(L.map(l => at(...l)), { loop: true, m: j => j === 4 ? mo : m, back: .005, flip: true, w, sh: j => [1, 1, .95, .92, 1, 1.05][j] }); }

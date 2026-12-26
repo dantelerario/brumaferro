@@ -1,0 +1,3 @@
+// figure intere, grandi: window.FIG = [[classe, razza, sesso, guerra, angolo, opzioni]]
+const L = window.FIG, W = window.VW || 460, Hh = window.VH || 640, s = T.sheet(L.length, W, Hh, window.VC || 5), D = await import('/js/data.js'); T.studio(true);
+for (const [c, r, x, w = 0, an = .45, o = {}] of L) { const a = await T.actor(T.look(c, r, x, o), 3); a.rig.war = w; a.rig.ruolo(D.CLASS[c]?.role || 'folk'); for (let i = 0; i < 100 + (o.t || 0); i++) a.update(1 / 60, 0, o.vz || 0, 5); a.setLod(3); T.cam3(a, an, 5 * a.sc * (window.VZ || 1), (window.VY ?? .98) * a.sc, 23); s.add(`${c} ${r} ${x ? 'F' : 'M'}${w ? ' guardia' : ''}`); a.dispose(); } T.studio(false); return s.url();

@@ -3,6 +3,8 @@ import { THREE, U, patch, uber, toGeo } from './gfx.js';
 import { Sculpt, bake, mat } from './sdf.js';
 import { V, rng, lerp, clamp, hex, noise3, TAU } from './util.js';
 
+// ciò che sta fra la telecamera e il giocatore si dirada invece di coprirlo
+export const VELO = `{ float vz=length(vViewPosition),ap=max(smoothstep(uCamD-1.5,uCamD+1.,vz),smoothstep(.16,.52,length(vViewPosition.xy)/max(vViewPosition.z,.05)))*smoothstep(.7,3.4,vz); if(ap<.999&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=ap*.94+.06) discard; }`;
 let leafTex = null; export function loadLeaves(base = 'tex/') { return new THREE.TextureLoader().loadAsync(base + 'leaf.webp').then(t => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; leafTex = t; }); }
 export function leafMat() { const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: leafTex, alphaTest: .42, alphaToCoverage: true }); return patch(m, s => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aL; attribute vec3 aT; varying vec3 vT; varying float vA; uniform float uTime; uniform vec2 uWind;`).replace('#include <begin_vertex>', `#include <begin_vertex>
  vT=aT*aT; vA=aL.x; vec4 _ip=vec4(0,0,0,1);
@@ -10,8 +12,9 @@ export function leafMat() { const m = new THREE.MeshLambertMaterial({ side: THRE
  _ip=instanceMatrix*_ip;
 #endif
  float ph=_ip.x*.13+_ip.z*.17; float g=sin(uTime*.9+ph)*.5+sin(uTime*2.1+ph*2.+position.x)*.3; transformed.xz+=uWind*g*aL.y*.5; transformed+=objectNormal*sin(uTime*3.4+aL.z*40.+ph)*.05*aL.w;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vT; varying float vA; uniform vec3 uSunCol;').replace('#include <map_fragment>', 'vec4 tx=texture2D(map,vMapUv); diffuseColor=vec4(vT*tx.rgb*tx.rgb*2.3*vA,tx.a);').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
-      .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*uSunCol*.32*pow(max(dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),3.);\n#include <opaque_fragment>'); }, 'leaf'); }
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vT; varying float vA; uniform vec3 uSunCol,uAmb; uniform float uCamD;').replace('#include <map_fragment>', `vec4 tx=texture2D(map,vMapUv); ${VELO}
+ diffuseColor=vec4(vT*mix(tx.rgb*tx.rgb*2.3,tx.rgb*1.45,.35)*vA,tx.a);`).replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;')
+      .replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*(uSunCol*(.42*pow(max(dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(uSun,0.)).xyz)),0.),3.)+.055)+uAmb*.16);\n#include <opaque_fragment>'); }, 'leaf'); }
 
 class TB { // costruttore di tronco (uber con uv) e fronde
   constructor(seed, bark, leafC) { this.r = rng(seed); this.p = []; this.n = []; this.c = []; this.m = []; this.uv = []; this.ix = []; this.lp = []; this.ln = []; this.luv = []; this.lL = []; this.lT = []; this.li = []; this.bark = hex(bark); this.leafC = leafC.map(hex); }

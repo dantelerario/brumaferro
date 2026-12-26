@@ -6,7 +6,7 @@ export const U = { // uniformi condivise da tutti i materiali
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(.4, .5, .3).normalize() }, uSunCol: { value: new THREE.Color(1, .8, .6) },
   uFogA: { value: new THREE.Color(.2, .22, .28) }, uFogB: { value: new THREE.Color(.7, .5, .35) }, uFogP: { value: new THREE.Vector4(.004, .06, 0, .02) },
   uInvV: { value: new THREE.Matrix3() }, uWind: { value: new THREE.Vector2(.8, .5) }, uCam: { value: new THREE.Vector3() }, uRim: { value: new THREE.Color(.4, .5, .7) }, uWet: { value: 0 },
-  uTexC: { value: null }, uTexN: { value: null }, uSnow: { value: 0 }, uNite: { value: 0 }, uRain: { value: 0 }, uSkyT: { value: new THREE.Color(.3, .35, .4) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uShd: { value: 0 }, uPud: { value: 0 }, uHaze: { value: 0 }, uLM: { value: null }, uLMp: { value: new THREE.Vector4() },
+  uTexC: { value: null }, uTexN: { value: null }, uSnow: { value: 0 }, uNite: { value: 0 }, uCamD: { value: 7 }, uRain: { value: 0 }, uSkyT: { value: new THREE.Color(.3, .35, .4) }, uAmb: { value: new THREE.Color(1, 1, 1) }, uShd: { value: 0 }, uPud: { value: 0 }, uHaze: { value: 0 }, uLM: { value: null }, uLMp: { value: new THREE.Vector4() },
   uFill: { value: new THREE.Color(.2, .2, .2) }, uRimK: { value: 1 }, // solo personaggi: luce di riempimento e forza del contorno, legate all'ora (env.js)
 };
 export const NOISE_GLSL = `
@@ -77,7 +77,7 @@ ${o.uv ? `vec2 u=vUvx*sc; t=texture(uTexC,vec3(u,float(vLay))).rgb; vec3 n=textu
  dN=normalize(on+(vec3(0,a.y,a.x)*w.x+vec3(b.x,0,b.y)*w.y+vec3(c.x,c.y,0)*w.z)*BP[vLay]);`}
  
 #ifdef USE_SKINNING
- if(vLay==0){ t=mix(vec3(.5),t,.3); dN=normalize(mix(on,dN,.22)); } // pelle e capelli: il chiaroscuro è già dipinto
+ if(vLay==0){ t=mix(vec3(.5),t,.15); dN=normalize(mix(on,dN,.22)); } // pelle e capelli: il chiaroscuro è già dipinto
 #endif
  t=t*2.; float em=vCol.a; diffuseColor.rgb=vCol.rgb*mix(t*t*.55+t*.45,vec3(1.),em*.8);
  ${o.uv ? 'if(uSnow>.01){ float sn=smoothstep(.3,.72,dN.y+(t.r-1.)*.35)*uSnow*(1.-em); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.6,.74),sn); }' : ''} vec3 X=normalize(vAx),Y=normalize(vAy),Z=cross(X,Y); gN=normalize(X*dN.x+Y*dN.y+Z*dN.z); } ${o.frag || ''}`)
@@ -140,9 +140,9 @@ export class Post {
   if(uAO>.01){ vec2 q=texture2D(ao,v).rg; float D=q.g*200.; float k=mix(1.,q.r,uAO*smoothstep(70.,18.,D)); c*=mix(k,1.,smoothstep(1.2,3.5,lum(c))); }
   vec3 b=texture2D(bl,v).rgb; c+=b*uB;
   if(uRayC.r>.001){ vec2 d=(uRay-v)*.055; vec2 p=v; vec3 a=vec3(0.); float q=1.; for(int i=0;i<14;i++){ p+=d; a+=texture2D(bl,p).rgb*q; q*=.9; } c+=a*uRayC*.07; }
-  c=tm(c); c=pow(c,vec3(1./2.2)); float l=lum(c); c=mix(vec3(l),c,uSat*(1.-uGrey)); c=c*uGain+uLift*(1.-c); c=mix(c,c*c*(3.-2.*c),.35);
-  vec2 q=v-.5; float vg=dot(q,q); c*=1.-vg*.75; c=mix(c,vec3(.45,.02,.02),uHurt*.75*smoothstep(.16,.55,vg)); c=clamp(c,0.,1.); gl_FragColor=vec4(c,sqrt(lum(c))); }`,
-      { ao: { value: null }, uAO: { value: 0 }, t: { value: null }, bl: { value: null }, px: { value: new THREE.Vector2() }, uB: { value: .55 }, uExp: { value: 1.15 }, uSat: { value: .92 }, uT: { value: 0 }, uHurt: { value: 0 }, uGrey: { value: 0 }, uLift: { value: new THREE.Vector3(0, 0, 0) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uRay: { value: new THREE.Vector2(.5, .8) }, uRayC: { value: new THREE.Vector3() } });
+  c=tm(c); c=pow(c,vec3(1./2.35)); float l=lum(c),cr=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(vec3(0.),mix(vec3(l),c,uSat*(1.+.34*(1.-smoothstep(.0,.55,cr)))*(1.-uGrey))); c=c*uGain+uLift*(1.-c); c=mix(c*vec3(.97,.985,1.05),c*vec3(1.012,1.002,.985),smoothstep(.12,.72,l)); c=mix(c,c*c*(3.-2.*c),.42);
+  vec2 q=v-.5; float vg=dot(q,q); c*=1.-vg*.5; c=mix(c,vec3(.45,.02,.02),uHurt*.75*smoothstep(.16,.55,vg)); c=clamp(c,0.,1.); gl_FragColor=vec4(c,sqrt(lum(c))); }`,
+      { ao: { value: null }, uAO: { value: 0 }, t: { value: null }, bl: { value: null }, px: { value: new THREE.Vector2() }, uB: { value: .55 }, uExp: { value: 1.15 }, uSat: { value: .99 }, uT: { value: 0 }, uHurt: { value: 0 }, uGrey: { value: 0 }, uLift: { value: new THREE.Vector3(0, 0, 0) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uRay: { value: new THREE.Vector2(.5, .8) }, uRayC: { value: new THREE.Vector3() } });
     // bordi: antialias sull'immagine già colorata (la luminosità sta nel canale alfa). Trova il bordo, ne cerca i due capi e sposta la lettura quanto basta
     this.aa = M(`varying vec2 v; uniform sampler2D t; uniform vec2 px; float L(vec2 p){ return textureLod(t,p,0.).a; }
  void main(){ vec4 c=textureLod(t,v,0.); float m=c.a,n=L(v+vec2(0,px.y)),s=L(v-vec2(0,px.y)),e=L(v+vec2(px.x,0)),w=L(v-vec2(px.x,0)); float hi=max(m,max(max(n,s),max(e,w))),lo=min(m,min(min(n,s),min(e,w))),r=hi-lo; if(r<max(.035,hi*.09)){ gl_FragColor=c; return; }

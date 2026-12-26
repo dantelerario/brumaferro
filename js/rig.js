@@ -1,7 +1,8 @@
 // Scheletri e animazioni procedurali: ogni posa è un insieme di bersagli per mani, piedi e busto,
 // risolti con cinematica inversa. Matrici in spazio modello, senza gerarchie di oggetti.
 import * as THREE from 'three';
-import { bonePositions, joints, SPICCHI, RACES } from './char.js';
+import { bonePositions, joints, SPICCHI, RACES, inMano, PRESA } from './char.js';
+import { MANO } from './mano.js';
 import { V, TAU, clamp, lerp, sstep, damp } from './util.js';
 import { put, eul, mm, mv, basis, T3, ik2 } from './algebra.js';
 import { PIANI } from './corpi.js';
@@ -18,16 +19,18 @@ const mk = o => set(new Float32Array(N), o);
 // posizioni di guardia: calm = a riposo, war = in combattimento, run = corsa. (fuori, su, avanti) dalla spalla
 const FR = [.07, -.27, .12], FA = [-.055, .075, .27], FD = [-.12, .5, .86];
 export const STANCE = {
-  free: { calm: { R: [.1, -.5, .05], Rd: [0, 0, 1], L: [.1, -.5, .05], Ld: [0, 0, 1] }, war: { R: [.06, -.2, .32], Rd: [-.3, .4, .8], L: [.06, -.22, .3], Ld: [-.3, .4, .8], sw: -.1 }, run: { R: FR, Rd: FD, L: FR, Ld: FD }, ra: FA, la: FA },
+  free: { calm: { R: [.09, -.515, .03], Rd: [.15, .1, 1], L: [.09, -.515, .03], Ld: [.15, .1, 1] }, war: { R: [.06, -.2, .32], Rd: [-.3, .4, .8], L: [.06, -.22, .3], Ld: [-.3, .4, .8], sw: -.1 }, run: { R: FR, Rd: FD, L: FR, Ld: FD }, ra: FA, la: FA },
   shield: { calm: { R: [.13, -.5, .06], Rd: [.05, -.35, .9], L: [.13, -.44, .1], Ld: [.0, .35, .94] }, war: { R: [.17, -.2, .16], Rd: [-.18, .82, .3], L: [-.03, -.19, .37], Ld: [.05, 1, .05], sw: -.36, hw: -.26, ul: .1 }, run: { R: [.13, -.33, .08], Rd: [.28, .42, .86], L: [.05, -.27, .24], Ld: [.05, 1, .16] }, ra: [-.04, .05, .2], la: [-.02, .02, .06] },
   dual: { calm: { R: [.14, -.49, .05], Rd: [.15, -.3, .9], L: [.14, -.49, .05], Ld: [.15, -.3, .9] }, war: { R: [.18, -.16, .16], Rd: [-.25, .72, .5], L: [.08, -.25, .37], Ld: [-.4, .45, .75], sw: -.24, hw: -.16 }, run: { R: [.14, -.31, .07], Rd: [.4, .12, .9], L: [.14, -.31, .07], Ld: [.4, .12, .9] }, ra: [-.04, .06, .24], la: [-.04, .06, .24] },
-  two: { calm: { R: [.02, -.42, .2], Rd: [.45, .85, -.2], th: -.24 }, war: { R: [.03, -.24, .24], Rd: [.2, .9, .22], th: -.24, sw: -.36, hw: -.28 }, run: { R: [.03, -.35, .2], Rd: [.52, .8, .02], th: -.24 }, ra: [-.05, .03, .08], la: [0, 0, 0] },
-  staff: { calm: { R: [.16, -.24, .26], Rd: [0, 1, .02], L: [.1, -.5, .05], Ld: [0, 0, 1] }, war: { R: [.18, -.18, .28], Rd: [.08, 1, .14], L: [.06, -.14, .38], Ld: [-.5, .3, .6], sw: -.18, hw: -.12 }, run: { R: [.15, -.27, .23], Rd: [.1, .93, .3], L: FR, Ld: FD }, ra: [-.01, .02, .13], la: FA },
+  two: { calm: { R: [-.03, -.33, .24], Rd: [.5, .84, -.12], th: -.2 }, war: { R: [.03, -.24, .24], Rd: [.2, .9, .22], th: -.24, sw: -.36, hw: -.28 }, run: { R: [-.02, -.3, .24], Rd: [.56, .8, .06], th: -.2 }, ra: [-.05, .03, .08], la: [0, 0, 0] },
+  staff: { calm: { R: [.16, -.24, .26], Rd: [0, 1, .02], L: [.09, -.51, .04], Ld: [.15, .1, 1] }, war: { R: [.18, -.18, .28], Rd: [.08, 1, .14], L: [.06, -.14, .38], Ld: [-.5, .3, .6], sw: -.18, hw: -.12 }, run: { R: [.15, -.27, .23], Rd: [.1, .93, .3], L: FR, Ld: FD }, ra: [-.01, .02, .13], la: FA },
   bow: { calm: { R: [.1, -.5, .05], Rd: [0, 0, 1], L: [.12, -.46, .1], Ld: [.05, .4, .9] }, war: { R: [.0, -.26, .26], Rd: [0, .2, 1], L: [.05, -.2, .42], Ld: [.25, .95, .1], sw: -.45, hw: -.3, nw: .4 }, run: { R: FR, Rd: FD, L: [.13, -.37, .09], Ld: [.08, .22, .97] }, ra: FA, la: [-.03, .04, .15] },
   spear: { calm: { R: [.16, -.24, .2], Rd: [0, 1, .03], L: [.13, -.44, .1], Ld: [.0, .35, .94] }, war: { R: [.12, -.16, .1], Rd: [-.08, .1, 1], L: [-.03, -.2, .36], Ld: [.05, 1, .05], sw: -.42, hw: -.26, ul: .1 }, run: { R: [.15, -.3, .17], Rd: [.12, .72, .68], L: [.05, -.27, .24], Ld: [.05, 1, .16] }, ra: [-.01, .02, .11], la: [-.02, .02, .06] },
 };
 for (const s in STANCE) for (const m of ['calm', 'war', 'run']) STANCE[s][m] = mk({ R: [.1, -.5, .05], Rd: [0, 0, 1], L: [.1, -.5, .05], Ld: [0, 0, 1], ...STANCE[s][m] });
 const RELAX = STANCE.free.calm;
+// rotazione di a radianti attorno all'asse u
+const asse = ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c]; };
 
 // clip: [tempo, chiavi]; hit = istante dell'impatto; full = usa anche le gambe; le gambe degli altri clip valgono solo da fermi
 const C = (keys, o = {}) => ({ keys, ...o });
@@ -120,11 +123,13 @@ const BRACCIA = { free: [1, 1], shield: [.6, .16], dual: [.8, .8], two: [.3, 0],
 
 class RawSkeleton extends THREE.Skeleton { constructor(n) { super(Array.from({ length: n }, () => new THREE.Bone())); this.computeBoneTexture(); } update() { this.boneTexture.needsUpdate = true; } }
 
+// quanto si chiudono le mani vuote in ogni gesto: 0 distese, .4 ad artiglio, 1 a pugno
+{ const DITA = { cura: .12, coro: .08, maledici: .42, evoca: .38, grido: .95, scudo: .03, fuoco: .22, gelo: .2, folgore: .1, ombra: .42, radici: .3, sonno: .15, luce: .05, benedici: .08, svelto: .85, scoppio: .14, risveglia: .08, cast: .16, release: .06, raise: .05, talk: .2, cheer: .95, salute: .06, point: .3, laugh: .45, clap: .1, chant: .1, warm: .08, kick: .9, carry: .35, drink: .7, bash: .9, leap: .8, throwx: .5, work: 1, broom: 1, fish: 1, dodgeL: .7, dodgeR: .7, dodgeB: .7, death: .28, deathB: .28, deathK: .28, knock: .3 }; for (const n in DITA) for (const k of [n, n + '!']) if (CLIPS[k]) CLIPS[k].dita ??= DITA[n]; }
 export class HumanRig {
   constructor(race, sex, stance = 'free', seed = 0) {
     this.fem = sex ? 1 : 0; this.oz = 3 + (seed * 7.7) % 9; this.bind = bonePositions(race, sex); this.J = joints(race, sex); this.skel = new RawSkeleton(this.bind.length); this.stance = stance; this.p = new Float32Array(N); this.cur = new Float32Array(N); this.snap = new Float32Array(N); this.act = null; this.ph = seed % 1; this.t = seed * 7; this.war = 0; this.sp = 0; this.ck = [0, 0, 0]; this.ckv = [0, 0, 0]; this.crouch = 0; this.ride = 0; this.hitT = 9; this.air = 0; this.swim = 0; this.climb = 0; this.lkY = 0; this.lkP = 0; this.turn = 0; this.ax = this.az = this.bank = 0; this.spinY = 0; this.fyaw = 0; this.sb = 0; this.hs = 0; this.land = 0; this.vx = this.vz = 0; this.sd = seed * 3.1; this.pd = [15, 18].map(i => ({ on: 0, x: this.bind[i][0], y: 0, z: this.bind[i][2], w: 0, ox: 0, oy: 0, oz: 0, ow: 0, st: 1, d: .2 })); this.gio = 0;
     this.hand = { R: [0, 1, 0], L: [0, 1, 0], Rd: [0, 1, 0], Ld: [0, 1, 0] }; this.head = [0, 1.7, 0]; const J = this.J, s = [1, -1]; this.bA = s.map(q => { const a = [J.ad[0] * q, J.ad[1], 0]; return T3(basis(a, V.cross(a, [0, 0, 1]))); }); this.bH = s.map(q => T3(basis([0, 0, 1], [J.ad[0] * q, J.ad[1], 0]))); this.bL = T3(basis([0, -1, 0], [1, 0, 0]));
-    this.l1 = V.len(V.sub(J.fore, J.arm)); this.l2 = V.len(V.sub(J.hand, J.fore)); this.g1 = V.len(V.sub(J.shin, J.thigh)); this.g2 = V.len(V.sub(J.foot, J.shin)); this.legLen = this.g1 + this.g2;
+    this.tiene = [0, 0]; this.dita = [.35, .35]; this.pr = s.map(q => V.sub(inMano(J, q, PRESA), [J.hand[0] * q, J.hand[1], J.hand[2]])); this.pod = s.map(q => { const e = MANO.pod, a = [J.ad[0] * q, J.ad[1], 0], up = V.norm(V.cross([0, 0, q], a)), t = V.norm(V.add(V.add(V.mul(a, e[0]), V.mul(up, e[1])), [0, 0, e[2]])); return [V.norm(V.cross(t, up)), V.norm(V.cross(t, a))]; }); this.l1 = V.len(V.sub(J.fore, J.arm)); this.l2 = V.len(V.sub(J.hand, J.fore)); this.g1 = V.len(V.sub(J.shin, J.thigh)); this.g2 = V.len(V.sub(J.foot, J.shin)); this.legLen = this.g1 + this.g2;
   }
   // il ruolo decide come sta fermo e quali gesti fa nell'attesa
   ruolo(r) { this.role = r; const S = STANCE[this.stance], q = this.calmo = Float32Array.from(S.calm), o = RIPOSO[r]?.[this.stance]; this.largo = o?.fw || 0; if (o) { const { fw, ...z } = o; set(q, z); } if (!this.fem) { q[K.R] += .02; q[K.L] += .02; } }
@@ -177,10 +182,23 @@ export class HumanRig {
     const A = this.act; let sp1 = 0; if (A) { if (this.hs > 0) this.hs -= dt; else A.t += dt / A.dur; if (A.t >= 1) { if (A.c.loop && !A.end) A.t = A.c.loop + (A.t - 1) % (1 - A.c.loop); else if (A.c.hold && !A.end) A.t = 1; else { A.end = 1; A.t = 1; } } A.w = damp(A.w, A.end ? 0 : 1, A.end ? 8 : 20, dt); sample(A.c, Math.min(A.t, 1), p, _c); const lw = A.c.full ? 1 : A.c.up ? 0 : idle * (1 - this.swS); for (let i = 0; i < N; i++) { const w = A.w * (LOWER[i] ? (i === K.hw ? Math.max(lw, A.c.up ? 0 : .3) : lw) : 1); p[i] += (_c[i] - p[i]) * w; } if (A.c.spin) sp1 = _c[K.tw]; if (A.end && A.w < .02) this.act = null; } this.spinY = sp1;
     if (this.sb > .01) { this.sb = Math.max(0, this.sb - dt * 9); const q = this.sb * this.sb; for (let i = 0; i < N; i++) if (i !== K.tw) p[i] += (this.snap[i] - p[i]) * q; }
     if (this.hitT < .38) { this.hitT += dt; const q = Math.sin(clamp(this.hitT / .38) ** .6 * Math.PI) * .17 * (this.hitK || 1), d = this.hitD || 0, cd = Math.cos(d), sn = Math.sin(d); p[K.sp] -= q * cd; p[K.sr] += q * sn; p[K.np] -= q * .9 * cd; p[K.nr] += q * .7 * sn; p[K.sw] += q * .5 * (this.hitS || 1); }
+    // chi canalizza non sta immobile: le mani girano attorno alla magia, il corpo ondeggia, il bastone pulsa
+    if (A && !A.end && A.c.loop && MAGIA[A.n]) { const w = A.w, z = t * 4.8 + sd, a = Math.sin(z), b = Math.cos(z), l = Math.sin(z * .5); p[K.L] += b * .045 * w; p[K.L + 1] += a * .055 * w; p[K.L + 2] += l * .035 * w; p[K.R] += l * .02 * w; p[K.R + 1] += (this.tiene[1] ? .03 * Math.abs(l) : -a * .05) * w; if (!this.tiene[1]) { p[K.R] -= b * .045 * w; } p[K.sw] += l * .09 * w; p[K.sr] += a * .03 * w; p[K.hx] += l * .02 * w; p[K.hy] -= (.025 + .015 * a) * w; p[K.np] += a * .03 * w; }
     // smorzamento e risoluzione
     const c = this.cur, q = this.init ? 1 - Math.exp(-dt * (this.act ? 46 : 30)) : 1; this.init = 1; const qf = this.pq ? Math.max(q, sstep(.3, .9, mv)) : q; for (let i = 0; i < N; i++) c[i] += (p[i] - c[i]) * (i >= K.F && i < K.er ? qf : q); this.spostati(dt, mx, mz, wy); this.solve(c, dt, sp);
   }
   // occhi che seguono il bersaglio, battito di ciglia, sopracciglia che si corrugano in guardia, coda dei capelli
+  // orientamento della mano. Se stringe un'arma comanda l'asse dell'elsa, ma il polso non si piega oltre il naturale; se è vuota prosegue l'avambraccio, appena rilassata
+  polso(D, dF, i, s, dt) {
+    const F = V.norm(dF); if (this.tiene[i] || s > 0 && this.due) { const c = V.dot(D, F), m = .74; if (Math.abs(c) > m) { const q = V.sub(D, V.mul(F, c)), l = V.len(q); if (l > 1e-4) D = V.norm(V.add(V.mul(F, Math.sign(c) * m), V.mul(q, Math.sqrt(1 - m * m) / l))); } return mm(basis(D, F), this.bH[i]); }
+    let e = V.sub(D, V.mul(F, V.dot(D, F))); if (V.len(e) < .05) e = V.sub([0, 0, 1], V.mul(F, F[2])); e = V.norm(e); const pal = V.cross(e, F), pg = this.pieg?.[i] ?? .12; return mm(basis(e, V.norm(V.add(F, V.mul(pal, s * -pg)))), this.bH[i]);
+  }
+  // dita: 0 distese, 1 a pugno. Il pollice chiude sopra le altre
+  chiudi(M, b, RH, H, i, s, dt) {
+    const A = this.act && !this.act.end ? this.act.c.dita : null, v = this.tiene[i] || s > 0 && this.due ? 1 : A != null ? Array.isArray(A) ? A[i] : A : lerp(lerp(.3, .62, this.warS || 0), .72, sstep(2.5, 5, this.sp)), c = this.dita[i] = damp(this.dita[i], v + (v < .9 ? Math.sin(this.t * 1.1 + i * 2 + this.sd) * .04 : 0), 12, dt || .016), o = i ? 46 : 43, B0 = b[i ? 12 : 8], z = a => eul(0, 0, -s * a), pos = q => V.add(H, mv(RH, V.sub(b[q], B0)));
+    const R1 = mm(RH, z(lerp(-.05, 1.22, c))), p1 = pos(o); put(M, o, R1, p1, b[o]); const R2 = mm(R1, z(lerp(.02, 1.62, c))); put(M, o + 1, R2, V.add(p1, mv(R1, V.sub(b[o + 1], b[o]))), b[o + 1]);
+    const [x, y] = this.pod[i]; put(M, o + 2, mm(RH, mm(asse(x, s * lerp(-.1, .55, c)), asse(y, s * lerp(.0, .5, c)))), pos(o + 2), b[o + 2]);
+  }
   viso(M, b, Rd, pd, dt) {
     const t = this.t, sd = this.sd, w = this.warS || 0, at = i => V.add(pd, mv(Rd, V.sub(b[i], b[4]))); if (!(this.sgT > t)) { this.sgT = t + .6 + Math.random() * 2.4; const k = w > .5 ? .05 : .16; this.sgY = (Math.random() - .5) * 2 * k; this.sgP = (Math.random() - .5) * k; }
     const lk = Math.abs(this.lkY) > .01 || Math.abs(this.lkP) > .01, ty = clamp((lk ? clamp(this.lkY - (this.lkYs || 0), -.42, .42) : 0) + (this.sgY || 0), -.45, .45), tp = clamp((this.sgP || 0) - (lk ? this.lkP * .3 : 0), -.25, .25); this.ocY = damp(this.ocY || 0, ty, 26, dt); this.ocP = damp(this.ocP || 0, tp, 26, dt);
@@ -214,6 +232,7 @@ export class HumanRig {
     const co = [0, 2, 1, 3, 5, 4], d3 = (h, k, i) => { const d = Math.hypot(h[0] - k[0], h[2] - k[2]) || 1; return (h[i] - k[i]) / d * Math.min(.1, d * .4); }, bis = (i, f) => { let n = f(S[i]); if (co[i] !== i) n = Math.max(n, f(S[co[i]]) * .8); return n; }; // davanti e dietro i due spicchi vicini si aiutano: la stoffa fra loro non deve cedere
     for (let i = 0; i < 6; i++) { const q = S[i], u = b[30 + i], w = b[36 + i], P = V.sub(u, b[0]), sp2 = clamp(-(vv[0] * q.c + vv[2] * q.s) * .036, -.16, .3) + clamp(Math.atan2(g[0] * q.c + g[2] * q.s, Math.max(.3, -g[1])), -.4, .4) * .8 + sw * (i & 1 ? 1 : -1);
       let n = bis(i, q => { let n = -1; for (const [k] of L) { const d = V.sub(k, P); n = Math.max(n, Math.atan2(d[0] * q.c + d[2] * q.s + .108, Math.max(.05, -d[1]))); } return n; }) - .15; const T = Math.max(sp2, n); q.a += (T - q.a) * (1 - Math.exp(-(T > q.a ? 34 : 7) * dt)); q.a = clamp(Math.max(q.a, n - .05), -.35, 1.45);
+      if (this.ride) { const fr = Math.abs(q.c) < .7; q.a = fr ? 1.25 : Math.max(q.a, .55); q.b = fr ? .35 : .1; const ax = [-q.s, 0, q.c], rot = (an, e) => { const c = Math.cos(an), s = Math.sin(an), t = 1 - c, x = ax[0], z = ax[2]; return [t * x * x + c, s * z, t * x * z, -s * z * e, c * e, s * x * e, t * x * z, -s * x, t * z * z + c]; }, R1 = rot(q.a, fr ? .55 : .9), P1 = V.add(P, mv(R1, V.sub(w, u))); put(M, 30 + i, mm(Rh, R1), V.add(ph, mv(Rh, P)), u); put(M, 36 + i, mm(Rh, rot(q.b, fr ? .3 : .42)), V.add(ph, mv(Rh, P1)), w); continue; }
       const ax = [-q.s, 0, q.c], rot = an => { const c = Math.cos(an), s = Math.sin(an), t = 1 - c, x = ax[0], z = ax[2]; return [t * x * x + c, s * z, t * x * z, -s * z, c, s * x, t * x * z, -s * x, t * z * z + c]; }, R1 = rot(q.a), P1 = V.add(P, mv(R1, V.sub(w, u)));
       const m = bis(i, q => { let m = -1; for (const [k, h] of L) for (const p of [V.add(h, [d3(h, k, 0), 0, d3(h, k, 2)]), V.mix(k, h, .55)]) { const d = V.sub(p, P1); if (d[1] > .3) continue; m = Math.max(m, Math.atan2(d[0] * q.c + d[2] * q.s + .12, Math.max(.02, -d[1]))); } return m; }) - .2; const T2 = Math.max(q.a * .35 + sp2 * 1.5, Math.min(m, 1.3)); q.b += (T2 - q.b) * (1 - Math.exp(-(T2 > q.b ? 50 : 6) * dt)); q.b = clamp(q.b, -.5, 1.4);
       put(M, 30 + i, mm(Rh, R1), V.add(ph, mv(Rh, P)), u); put(M, 36 + i, mm(Rh, rot(q.b)), V.add(ph, mv(Rh, P1)), w); }
@@ -227,18 +246,18 @@ export class HumanRig {
     const Rd = mm(Rn, eul(p[K.np] * .65, p[K.nw] * .65, p[K.nr] * .6)), pd = V.add(pn, mv(Rn, V.sub(b[4], b[3]))); put(M, 4, Rd, pd, b[4]); this.head = V.add(pd, mv(Rd, [0, .1, .02]));
     this.viso(M, b, Rd, pd, dt);
     // braccia: destra prima, così la sinistra può afferrare l'arma a due mani
-    let wp = null, wd = null;
+    let wp = null, wd = null, wg = null;
     for (const s of [-1, 1]) { const i = s > 0 ? 0 : 1, o = s > 0 ? 5 : 9, lift = p[s > 0 ? K.ul : K.ur]; const RC = mm(Rc, eul(0, 0, s * lift)), pC = V.add(pc, mv(Rc, V.sub(b[o], b[2]))); put(M, o, RC, pC, b[o]); const A = V.add(pC, mv(RC, V.sub(b[o + 1], b[o]))), q = s > 0 ? K.L : K.R, dq = s > 0 ? K.Ld : K.Rd;
-      let H = V.add(A, mv(Rc, [p[q] * s, p[q + 1], p[q + 2]])), D = mv(Rc, [p[dq] * s, p[dq + 1], p[dq + 2]]); if (s > 0 && p[K.th]) { D = wd; H = V.add(wp, V.mul(wd, p[K.th])); H = V.sub(H, mv(Rc, [-.03, 0, .03])); }
-      const out = .55 + (s > 0 ? p[K.el] : p[K.er]), k = ik2(A, H, this.l1, this.l2, mv(Rc, [s * out, -.75 + (s > 0 ? p[K.el] : p[K.er]) * .8, -.6]));
+      let H = V.add(A, mv(Rc, [p[q] * s, p[q + 1], p[q + 2]])), D = mv(Rc, [p[dq] * s, p[dq + 1], p[dq + 2]]); this.due = s > 0 && !!p[K.th] ? 1 : s > 0 ? 0 : this.due; if (this.due && s > 0) { D = wd; const G = V.add(wg, V.mul(wd, p[K.th])), R0 = this.RL || this.bH[0]; H = V.sub(G, mv(R0, this.pr[0])); /* il polso sta dove serve perché il palmo tocchi l'asta */ }
+      const out = .16 + .4 * sstep(-.44, -.22, p[q + 1]) + (s > 0 ? p[K.el] : p[K.er]), k = ik2(A, H, this.l1, this.l2, mv(Rc, [s * out, -.75 + (s > 0 ? p[K.el] : p[K.er]) * .8, -.6]));
       const dU = V.sub(k.E, A), dF = V.sub(k.H, k.E), n = V.cross(V.norm(dU), V.mul(k.p, -1)); const RU = mm(basis(dU, n), this.bA[i]), RF = mm(basis(dF, n), this.bA[i]); put(M, o + 1, RU, A, b[o + 1]); put(M, o + 2, RF, k.E, b[o + 2]);
-      D = V.norm(D); const RH = mm(basis(D, dF), this.bH[i]); put(M, o + 3, RH, k.H, b[o + 3]); const palm = V.add(k.H, mv(RH, [J.ad[0] * s * .072, J.ad[1] * .072, 0])); if (s < 0) { wp = k.H; wd = D; this.hand.R = palm; this.hand.Rd = D; } else { this.hand.L = palm; this.hand.Ld = D; } }
+      D = V.norm(D); const RH = this.polso(D, dF, i, s, dt); put(M, o + 3, RH, k.H, b[o + 3]); this.chiudi(M, b, RH, k.H, i, s, dt); const palm = V.add(k.H, mv(RH, this.pr[i])); if (s < 0) { wp = k.H; wg = palm; wd = mv(RH, [0, 0, 1]); this.hand.R = palm; this.hand.Rd = wd; } else { this.RL = RH; this.hand.L = palm; this.hand.Ld = D; } }
     // gambe: prima si decide dove poggiano i piedi, poi il bacino scende quanto basta perché ci arrivino
     const A = this.act, pieno = A && (A.c.full || A.c.spin) ? A.w : 0, libero = this.ride || this.air || this.airS > .1 || this.swS > .1 || this.clS > .1 || pieno > .25 || this.crS > 2, fy = this.fyaw, cy = Math.cos(fy), sy = Math.sin(fy), dir = fy + (this.rs || 0), PS = [];
     for (const s of [1, -1]) { const o = s > 0 ? 13 : 16, q = s > 0 ? K.F : K.G, yaw = s * .1 + fy + (p[K.hw] - fy) * .35, x0 = b[o + 2][0] + p[q] * s, z1 = b[o + 2][2], w = p[q + 2], D = [x0 * cy + z1 * sy + w * Math.sin(dir), p[q + 1], z1 * cy - x0 * sy + w * Math.cos(dir)], pi = p[q + 3], j = s > 0 ? 0 : 1, P = this.piede(j, D, yaw, dt, libero), on = this.pd[j].on; let g = 0, sl = 0; if (this.suolo) { const e = this.pd[j]; g = this.suolo(P[0], P[2]); sl = clamp((this.suolo(P[0] + Math.sin(P[3]) * .16, P[2] + Math.cos(P[3]) * .16) - g) / .16, -.9, .9); e.g = g = damp(e.g ?? g, clamp(g, -.5, .5), on ? 30 : 16, dt); e.sl = sl = damp(e.sl || 0, sl, 14, dt); }
       const pv = libero ? Math.max(0, Math.sin(pi)) * .12 : pernoY(pi), pz = libero ? 0 : pernoZ(pi); PS.push({ s, o, pi: pi - Math.atan(sl) * sstep(.16, .03, P[1]), yaw: P[3], on, g, H: [P[0] + Math.sin(P[3]) * pz, b[o + 2][1] + P[1] + pv + g, P[2] + Math.cos(P[3]) * pz], alto: P[1] }); }
     { const mx = (this.g1 + this.g2) * .996; let giu = Math.min(0, PS[0].g, PS[1].g) * (libero ? 0 : 1); for (const q of PS) { if (!q.on) continue; const T = V.add(ph, mv(Rh, V.sub(b[q.o], b[0]))), d = Math.min(mx * .98, Math.hypot(T[0] - q.H[0], T[2] - q.H[2])), lim = q.H[1] + Math.sqrt(mx * mx - d * d); giu = Math.min(giu, lim - T[1]); } this.gio = libero ? damp(this.gio, 0, 12, dt) : damp(this.gio, clamp(giu, -.42, 0), giu < this.gio ? 40 : 11, dt); }
-    if (this.gio < -.002) for (let i = 0; i < b.length; i++) if (i < 13 || i > 21 && i < 27 || i === 29 || i === 42) M[i * 16 + 13] += this.gio; ph[1] += this.gio; for (const k of ['R', 'L']) this.hand[k][1] += this.gio; this.head[1] += this.gio;
+    if (this.gio < -.002) for (let i = 0; i < b.length; i++) if (i < 13 || i > 21 && i < 27 || i === 29 || i > 41) M[i * 16 + 13] += this.gio; ph[1] += this.gio; for (const k of ['R', 'L']) this.hand[k][1] += this.gio; this.head[1] += this.gio;
     const gin = []; for (const { s, o, pi, yaw, H, alto } of PS) { const T = V.add(ph, mv(Rh, V.sub(b[o], b[0]))), lay = clamp((p[K.hp] - .8) * 3), pole = [Math.sin(yaw + s * .12), lay * -1, Math.cos(yaw) * (1 - lay)]; const k = ik2(T, H, this.g1, this.g2, pole); gin.push([k.E, k.H]); const dU = V.sub(k.E, T), dF = V.sub(k.H, k.E), n = V.cross(V.norm(dU), V.mul(k.p, -1)); put(M, o, mm(basis(dU, n), this.bL), T, b[o]); put(M, o + 1, mm(basis(dF, n), this.bL), k.E, b[o + 1]); const Rf = eul(pi, yaw, 0), tb = s > 0 ? 27 : 28, su = sstep(.16, .04, alto), pg = Math.max(0, pi); put(M, o + 2, Rf, k.H, b[o + 2]); put(M, tb, eul(pi - Math.min(pg, .85) * (.3 + .7 * su), yaw, 0), V.add(k.H, mv(Rf, V.sub(b[tb], b[o + 2]))), b[tb]); }
     this.veste(M, b, Rh, ph, gin, dt);
     // mantello

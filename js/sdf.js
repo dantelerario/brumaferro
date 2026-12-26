@@ -102,7 +102,7 @@ function buildShell(part, S, out, rigW) {
 
 const FAR = 0.3, MG = 0.13;
 function buildPart(part, S, out, rigW, lod) {
-  const cell = part.cell * (part.head ? (lod <= 1.3 ? (lod < 1 ? lod : 1) : lod * 1.35) : lod), prims = part.prims; CELL = cell;
+  const cell = part.cell * (part.head ? (lod <= 1.3 ? (lod < 1 ? lod : 1) : lod * 1.35) : Math.min(lod, (part.tetto || 9) / part.cell)), prims = part.prims; CELL = cell;
   let lo = [9, 9, 9], hi = [-9, -9, -9];
   for (const p of prims) if (p.op === 0) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.lo[i]); hi[i] = Math.max(hi[i], p.hi[i]); }
   lo = lo.map(v => v - cell * 2.5); const n = hi.map((v, i) => Math.ceil((v + cell * 2.5 - lo[i]) / cell) + 1), [nx, ny, nz] = n, nxy = nx * ny;

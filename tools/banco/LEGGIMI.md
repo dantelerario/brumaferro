@@ -28,6 +28,9 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
 | `comandi.mjs` | prova con tastiera, clic e file veri: tasti riassegnati, copia e ripresa dei personaggi, misura dei fotogrammi. Si lancia da solo: `node comandi.mjs ../.. 8500 [cartella delle immagini]` |
 | `fogli.js`, `scena.js`, `colpi.js`, `vol.sh` | fogli di personaggi, scene di gioco, colpi fotogramma per fotogramma, volti |
+| `v4.js`, `mani.js`, `figure.js` | volti da vicino (`window.VOLTI`), mani e prese, figure intere (`window.FIG`): si lanciano nello studio con `./st.sh` |
+| `effetti.js` | urti, proiettili e mani che lanciano, visti di lato |
+| `cavalli.js` | cavallo, mulo e altre bestie ai diversi livelli di dettaglio |
 | `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |
 | `bvh2pose.py` | da un movimento catturato alle 38 grandezze di posa di `js/rig.js` |
 

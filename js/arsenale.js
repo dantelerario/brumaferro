@@ -98,6 +98,5 @@ Object.assign(FERRI, { longsword: FERRI.spada, sabre: FERRI.sciabola, rapier: FE
 const LEG = { arpa: 'harp', tamburo: 'drum' };
 // chiave del modello: tipo.pregio(.forma)
 export const modello = (wt, tier, cls) => !wt || WK[wt]?.r || wt === 'cimelio' || wt === 'tomo' ? '' : wt === 'verga' ? (FERRI.verga && /luna|fungo|piuma|teschio/.test(VERGA[cls] || 'luna') ? `verga.${tier}.${VERGA[cls] || 'luna'}` : `staff${VERGA[cls]}.${tier}`) : `${LEG[wt] || wt}.${tier}`;
-export const dueMani = k => /^(greatsword|falx|staff|verga|spadone|bipenne|maglio|alabarda|lancia|falce|bordone|quarterstaff)/.test(k || '');
 // arma dei compagni e dei nemici: sceglie fra i tipi della classe in base al seme
 export function armi(cls, seed, tier) { const A = WA[cls]; if (!A) return null; const one = A.m.filter(k => WK[k].h === 1), M = one.length && one.length < A.m.length ? one : A.m, m = M[(seed * 7 + cls.length) % M.length], o = A.o[(seed * 5 + 1) % A.o.length]; return { wt: m, wp: [modello(m, tier, cls), WK[m].h === 2 ? '' : modello(o, tier, cls)].join(',') }; }

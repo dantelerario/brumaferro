@@ -30,6 +30,8 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Bot.** Fino a sette compagni con formazioni, ruoli e memoria comune del combattimento. Le compagnie nemiche scelgono da sole se razziare, assediare, difendere o rubare una reliquia.
 
+**Suoni.** Ogni arma, armatura e scuola di magia ha la sua voce: un colpo sulla cotta non suona come uno sulla piastra, e chi lancia si sente cantare finché non finisce o viene interrotto.
+
 **Musica.** Quindici brani originali: celtici per Dúnmorra, anglosassoni per Wealdmere, nordici per Skarnheim, più frontiera, assedio, sotterranei, vittoria e caduta. La musica segue luogo e battaglia. Grilli, pioggia, acqua, vocio, campane e chi suona accanto al fuoco cambiano con il posto e con l'ora.
 
 ## Comandi
@@ -72,19 +74,21 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/missioni.js`, `js/incarichi.js`: i dati e la vita delle missioni senza uccisioni (recuperi, scorte, difese, inseguimenti, scelte)
 - `js/data.js`, `js/rules.js`: classi, abilità, oggetti, mostri, missioni; attributi, specializzazioni, regole. `js/classi.js`, `js/bestie.js`, `js/merci.js`, `js/via.js`: classi, creature, merci e missioni di classe aggiunte con la 4.0
 - `js/char.js`, `js/beast.js`, `js/drago.js`, `js/arms.js`: modelli, scolpiti da `js/sdf.js` e animati da `js/rig.js`
-- `js/volto.js`, `js/capelli.js`, `js/forme.js`: volti disegnati riga per riga e dipinti nei vertici, capelli e barbe a grandi ciocche, mani, piedi, armature e vesti. `js/algebra.js`: matrici e cinematica inversa
+- `js/volto.js`, `js/capelli.js`, `js/forme.js`: volti dipinti nei vertici, capelli e barbe a ciocche, mani, piedi, armature e vesti. `js/testa.js`, `js/mano.js`: la testa e la mano anatomiche su cui lavorano, generate da `tools/volti/`. `js/algebra.js`: matrici e cinematica inversa
 - `js/marcia.js`, `js/gesti.js`: cammino, trotto e corsa catturati dal vero; gesti di magia, posture di riposo e piccoli gesti d’attesa
 - `js/world.js`, `js/build.js`, `js/terrain.js`, `js/flora.js`: mondo, case e castelli
 - `js/day.js`, `js/env.js`, `js/luce.js`: ore, meteo, luce, luce dei sotterranei. `js/places.js`: luoghi da scoprire. `js/life.js`, `js/voices.js`: animali, abitanti, dialoghi
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
 - `js/game.js`, `js/feats.js`, `js/classic.js`, `js/raid.js`, `js/cronaca.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`, `js/panels2.js`: interfaccia
 - `js/tasti.js`: azioni, tasti di partenza e riassegnati, loro nomi. `js/custodia.js`: copia e ripresa dei personaggi da un file. `js/misura.js`: fotogrammi al secondo
+- `js/fx.js`: urti, proiettili, scie e cerchi magici
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
 - `tools/`: script Python che generano le texture in `tex/`
 - `tools/banco/`: banco di prova. Apre il gioco senza scheda grafica, lo fotografa e lo misura; si parte da `LEGGIMI.md`
 - `tools/movimenti/`: dai file BVH ai cicli di marcia di `js/marcia.js`
-- `tools/musica/`: spartiti e sintetizzatore della colonna sonora (Python e C)
+- `tools/musica/`: spartiti e sintetizzatore della colonna sonora, effetti (Python e C). `battaglia.py` fa armi, armature e magie
+- `tools/volti/`: dal corpo di base di MakeHuman a `js/testa.js` e `js/mano.js`
 
 I personaggi sono salvati nel browser (`localStorage`): cancellando i dati del sito si perdono. Nelle opzioni, alla voce Salvataggi, si esportano in un file; dalla schermata iniziale si riprendono, anche su un altro computer. I salvataggi delle versioni precedenti vengono convertiti da soli.
 
@@ -93,3 +97,5 @@ Nelle opzioni, alla voce Grafica, si accende il contatore dei fotogrammi al seco
 ## Ringraziamenti
 
 Cammino, trotto e corsa vengono dalla banca di movimenti della Carnegie Mellon University: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+Testa e mani partono dal corpo di base di [MakeHuman](https://github.com/makehumancommunity/makehuman), di pubblico dominio (CC0 1.0), rimodellato e dipinto per il gioco.
