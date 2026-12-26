@@ -176,7 +176,7 @@ export function sculptChar(d, Q = 2) { // Q: dettaglio dei solidi, da 3 (vicinis
     S.tor([0, 1.52, -.01], .085, .082, .034, { mat: L.ck === 'none' ? 'cl' : 'ckm', bone: B.neck, k: .02, disp: 1, da: .014, df: 12 });
   } else if (robe) {
     const lo = L.a === 'robe' ? .055 : .3, R1 = lerp(1, P.hi, .5), rb = L.a === 'robe' ? [.3 * R1, .285] : [.262 * R1, .24], wd = Math.max(P.wa, .96);
-    C.liscio = C.tela; avvolgi(g, C, 1.505, 1.1, { Q, m: 'cl', w: wB, righe: 9, off: (a, t) => .007 - .02 * sstep(.14, 0, t), sh: t => 1.06 - .12 * t });
+    C.liscio = C.tela; avvolgi(g, C, 1.462, 1.1, { Q, m: 'cl', w: wB, righe: 8, off: (a, t) => .007 - .022 * sstep(.09, 0, t), sh: t => 1.06 - .12 * t });
     G({ y0: 1.13, y1: lo, ra: [.146 * wd, .112 * hz], rb, m: 'cl', folds: 9, fa: .125, pw: .74, jag: L.sho === 'feather' ? .1 : 0, hem: [.055, 'trimc'], pan: [[FP - .3, FP + .3, 'cl2', .055, 'trimc']], buio: .7 });
     if (L.a === 'coat' && Q) G({ y0: 1.12, y1: lo + .1, ra: [.146 * wd, .112 * hz], rb: [.262 * R1, .238], arco: [FP + .62, FP + 2 * Math.PI - .62], m: 'cl', folds: 9, fa: .085, pw: .82, hem: [.03, 'trim'], e: .012, back: .006 });
     two(s => nastro(g, C, [[FP - s * .52, 1.5], [FP - s * .34, 1.32], [FP - s * .26, 1.12]], .02, 'trimc', { Q, off: .014, w: wB })); if (Q > 1) two(s => { for (const y of [1.42, 1.3, 1.19]) borchia(FP - s * (.3 + (y - 1.2) * .6), y, .007, 'trim', .02); });
@@ -185,7 +185,7 @@ export function sculptChar(d, Q = 2) { // Q: dettaglio dei solidi, da 3 (vicinis
     if (L.a === 'robe' && !/hood|coif|veil/.test(L.hel) && L.sho !== 'fur') { const n = [6, 8, 12, 16][Q], c = (t, a) => [Math.cos(a) * (.085 + .05 * t) * lerp(1, bu, .6), 1.5 + (.085 + .035 * Math.sin(-a * 1) ** 2) * t * sstep(.15, 1, Math.sin(-a) * .5 + .62), Math.sin(a) * (.082 + .045 * t) * lerp(1, bu, .6) - .02]; g.sheet([0, .35, .7, .92, 1].map(t => Array.from({ length: n + 1 }, (_, i) => c(t, lerp(FP + .62, FP + 2 * Math.PI - .62, i / n)))), { m: j => j === 3 ? 'trimc' : 'cl2', back: .006, flip: true, mb: 'cl', w: () => [[B.chest, .8], [B.neck, .2]] }); } // colletto alto
     two(s => { const E = X(J.fore, s), H = X(J.hand, s), a = X(J.ad, s); manica(g, V.mix(E, H, -.05), V.add(H, V.mul(a, -.012)), a, s, .06 * lerp(1, bu, .8), .092, 'cl', 'trimc', Q, () => [[b('fore', s), 1]]); });
   } else if (L.a === 'folk') {
-    avvolgi(g, C, 1.49, 1.05, { Q, m: 'cl', w: wB, off: () => .008, sh: t => 1.06 - .12 * t }); const lun = fem ? .1 : .62; G({ y0: 1.09, y1: lun, ra: [.158 * Math.max(P.wa, P.hi * .97), .124 * hz], rb: [fem ? .275 : .235 * P.hi, fem ? .258 : .212 * hz], pw: .7, m: 'cl', folds: 8, fa: .06, hem: [fem ? .045 : .022, 'cl2'], buio: .72 }); cinta(1.07, .015);
+    C.liscio = C.tela; avvolgi(g, C, 1.462, 1.05, { Q, m: 'cl', w: wB, righe: 8, off: (a, t) => .007 - .022 * sstep(.09, 0, t), sh: t => 1.06 - .12 * t }); const lun = fem ? .1 : .62; G({ y0: 1.09, y1: lun, ra: [.158 * Math.max(P.wa, P.hi * .97), .124 * hz], rb: [fem ? .275 : .235 * P.hi, fem ? .258 : .212 * hz], pw: .7, m: 'cl', folds: 8, fa: .06, hem: [fem ? .045 : .022, 'cl2'], buio: .72 }); cinta(1.07, .015);
     if (fem || d.apron) { G({ y0: 1.07, y1: fem ? .3 : .55, ra: [.162 * Math.max(P.wa, P.hi * .97), .128 * hz], rb: fem ? [.255, .235] : [.238 * P.hi, .216 * hz], pw: .7, arco: [FP - .62, FP + .62], col: [4, 6, 9, 12][Q], m: 'trimc', folds: 8, fa: .05, e: .01, back: .004, hem: [.02, 'cl2'] }); }
     S.tor([0, 1.5, -.015], .08, .075, .02, { mat: 'cl2', bone: B.chest, k: .015, disp: 1, da: .004, df: 20 }); if (Q > 1) nastro(g, C, [[FP + .012, 1.47], [FP, 1.36]], .006, 'cl2', { Q: 1, off: .012, w: wB }); two(s => { const E = X(V.mix(J.arm, J.fore, .74), s), H = X(V.mix(J.arm, J.fore, 1.02), s); guaina(g, E, H, .058 * bu, .06 * bu, 'cl', 'cl2', Q, { w: () => [[b('arm', s), 1]] }); });
   } else if (dead) {
@@ -221,7 +221,7 @@ export function sculptChar(d, Q = 2) { // Q: dettaglio dei solidi, da 3 (vicinis
     g.xf(o, V.mul(a, 1), y, V.cross(a, y), /^staff|spear|bow|lancia|asta/.test(w) ? 1.02 : i ? 1.08 : 1.14); S.mesh(g, b('hand', s)); }
   // il busto sotto le vesti non si vede: via i suoi triangoli
   // lo stesso per le cosce sotto gonne e tuniche, che altrimenti passano la stoffa
-  const orlo = ({ plate: .63, mail: .63, scale: .64, leather: .7, light: .75, folk: fem ? .1 : .62, robe: .055, coat: .3 }[L.a] ?? 9) + .1; if (!dead) S.copri = (x, y) => y > 1.13 && y < 1.4 && Math.abs(x) < J.sx - .045 || y > orlo && y < .99 && Math.abs(x) < .24;
+  const orlo = ({ plate: .63, mail: .63, scale: .64, leather: .7, light: .75, folk: fem ? .1 : .62, robe: .055, coat: .3 }[L.a] ?? 9) + .1; if (!dead) S.copri = (x, y) => y > 1.13 && y < (L.a === 'robe' || L.a === 'folk' || L.a === 'coat' ? 1.428 : 1.4) && Math.abs(x) < J.sx - .045 || y > orlo && y < .99 && Math.abs(x) < .24;
   // tutto ciò che è sottile e di metallo, cuoio o passamaneria diventa solido netto
   S.netto(p => ['trim', 'trimc', 'lea', 'lea2', 'met', 'met2', 'glow'].includes(p.mat) && (p.t === 3 ? p.r[2] <= .02 : p.t === 2 ? 1 : p.t === 1 ? Math.max(p.r1, p.r2) < .0215 : Math.max(...p.r) < .045), Q);
   return { S, rigW };
@@ -231,7 +231,7 @@ function head(S, d, L, P, r, two, wolf, dead, fem, Q) {
   const hs = P.hd, Y = y => 1.62 + (y - 1.62) * hs, p = (x, y, z) => [x * hs, Y(y), z * hs], q = a => a.map(v => v * hs), h = B.head, race = d.race, hel = L.hel, M = S.mats;
   const coperto = ['maskhelm', 'spect', 'antler', 'execut', 'hood', 'hoodcap', 'coif', 'furhood', 'wolfhood', 'veil', 'crownhelm', 'nasale', 'barbuta', 'corna', 'alato', 'osso', 'giulla'].includes(hel) ? 'pieno' : ['kettle', 'calotta', 'cappello', 'fungo', 'crow'].includes(hel) ? 'elmo' : '';
   S.part(.011, .02).kb = .03; S.cur.kb = .03;
-  if (wolf) S.cone([0, 1.485, -.02], p(0, 1.65, -.016), .066 * lerp(1, P.bu, .7) * (fem ? .72 : 1.12), .055 * lerp(1, P.bu, .6) * (fem ? .8 : 1.14), { mat: 'skin', bone: B.neck, k: .03 }); else S.cone([0, 1.47, -.022], [0, 1.545, -.022], .07 * lerp(1, P.bu, .7) * (fem ? .78 : 1.08), .036, { mat: 'skin', bone: B.neck, k: .03 }); // il collo vero viene con la testa: qui c'è solo l'attacco alle spalle
+  if (wolf) S.cone([0, 1.485, -.02], p(0, 1.65, -.016), .066 * lerp(1, P.bu, .7) * (fem ? .72 : 1.12), .055 * lerp(1, P.bu, .6) * (fem ? .8 : 1.14), { mat: 'skin', bone: B.neck, k: .03 }); else S.cone([0, 1.47, -.012], [0, 1.545, -.018], .07 * lerp(1, P.bu, .7) * (fem ? .74 : .84), .034, { mat: 'skin', bone: B.neck, k: .03 }); // il collo vero viene con la testa: qui c'è solo l'attacco alle spalle
  
   S.part(.0056, .02); S.cur.kb = .03; S.cur.head = 1;
   if (wolf) {

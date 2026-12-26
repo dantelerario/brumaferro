@@ -32,6 +32,8 @@ export function volto(S, d, o) {
   // ---- forma: base del sesso, tipo, popolo ----
   const A = Float32Array.from(D.base[fem]), piu = (k, w) => { const e = delta(k); if (e && w) for (let i = 0; i < A.length; i++) A[i] += e[i] * w; }; if (fc) piu(`t${fem}${fc}`, bb ? .12 : 1); piu('p_' + race, X[0] * (fem && !bb ? .72 : 1));
   if (pt) for (let i = 0; i < N0; i++) { const k = W.punta[i] ** 2; if (k > .01) { A[i * 3 + 1] += k * pt * .75; A[i * 3 + 2] -= k * pt * .95; A[i * 3] += k * pt * .3; } }
+  // dietro e ai lati la base del collo resta dentro il vestito, invece di spuntare dalle spalle
+  if (!dead) for (let i = 0; i < N0; i++) { const y = A[i * 3 + 1]; if (y > -1.6) continue; const x = A[i * 3], z = A[i * 3 + 2] + 2.2, l = Math.hypot(x, z), m = lerp(fem ? 6 : 7, fem ? 4 : 4.6, sstep(-1.8, -5.6, y)); if (l > m) { const k = lerp(1, m / l, sstep(5.2, 3, z)); A[i * 3] = x * k; A[i * 3 + 2] = z * k - 2.2; } }
   if (dead) for (let i = 0; i < N0; i++) { const u = W.u[i], v = W.v[i], k = exp(-(((u - 5.6) / 1.4) ** 2 + ((v - 15) / 2) ** 2)) * .8 + exp(-(((u - 8) / 1.5) ** 2 + ((v - 6) / 1.8) ** 2)) * .5; A[i * 3] -= k; A[i * 3 + 2] -= k * .3; }
   // ---- maglia del dettaglio chiesto; vicinissimo ogni triangolo si divide in quattro, gonfiato sulla curva delle normali ----
   let T = D.tri[Q > 1 ? 0 : Q ? 1 : 2], Pn = [], Nn = [], at = {}; const kk = Object.keys(W); { const mp = new Int32Array(N0).fill(-1), id = [], T2 = new Uint32Array(T.length); for (let i = 0; i < T.length; i++) { let k = mp[T[i]]; if (k < 0) { k = mp[T[i]] = id.length; id.push(T[i]); } T2[i] = k; } T = T2; Pn = id.map(i => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]]); for (const k of kk) at[k] = id.map(i => W[k][i]); }
