@@ -22,6 +22,8 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Guerra.** Portoni, ariete, balista e catapulta, olio bollente, arcieri sulle mura, signori dei castelli, sei reliquie da rubare e difendere, castelli da rivendicare e potenziare con la gilda.
 
+**Regole di guerra.** Fra soldati un sonno dura a lungo ma il primo danno sveglia, e poi si resta immuni per 45 secondi. Un colpo spezza l’incantesimo finché la sua barra non passa la tacca. In lotta il fiato torna piano: colpi di fianco, catene e risposte costano meno del colpo base. Le compagnie, tue e nemiche, scelgono un bersaglio comune, si svegliano a vicenda e indietreggiano insieme. Ogni regno ha la sua arte: Wealdmere addormenta da più lontano, Skarnheim lo fa all’istante con i guaritori, Dúnmorra stordisce con gli incantatori e marcia più veloce. I valori stanno in `js/bilancio.js`, il confronto con il RvR classico in `docs/CONFRONTO.md`.
+
 **Grandi imprese.** Un drago per regno, da affrontare con un battaglione fino a tre compagnie; i signori dei sotterranei, che si adattano a quanti siete, chiamano rinforzi e lasciano cerchi a terra; 30 capi rari con bottino unico; spettri che escono solo di notte; sette fazioni che ricordano chi combatti; sigilli di Nerofondo da scambiare.
 
 **Case e mercato.** Lotti da comprare, tre grandezze di casa, giardino, trofei alle pareti, conto vendita che lavora anche a gioco chiuso, classifiche dei tre regni.
