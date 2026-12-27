@@ -52,6 +52,8 @@ export class Sound {
       case 'stordito': T(180, .5, .22, { to: 70, w: 'triangle' }); T(1980, .7, .03, { a: .08, rv: .4 }); N(.12, .2, 700, { q: .7 }); return;
       case 'spezzato': N(.16, .26, 2600, { to: 500, q: .7 }); T(740, .2, .12, { to: 165, w: 'sawtooth', lp: 1900 }); T(1480, .12, .05, { to: 420, w: 'triangle', rv: .2 }); return;
       case 'ansito': for (let i = 0; i < 2; i++) { this.noise(t + i * .62, .34, .1 * v, 900, { to: 1700, q: 1.6, a: .12 }); this.noise(t + .34 + i * .62, .26, .07 * v, 1300, { to: 500, q: 1.4, a: .05 }); } return;
+      case 'incalza': [196, 294, 392].forEach((f, i) => T(f, .34, .08, { d: i * .11, w: 'sawtooth', lp: 1300, a: .03, rv: .3 })); return;
+      case 'ripiega': [392, 294, 220].forEach((f, i) => T(f, .42, .08, { d: i * .15, w: 'sawtooth', lp: 1000, a: .04, rv: .35 })); return;
       case 'immune': T(311, .16, .09, { to: 262, w: 'triangle', lp: 1400 }); T(622, .1, .03, { w: 'square', lp: 1600 }); return;
     }
     if (!this.sheet && !['charge', 'spell', 'zap'].includes(n)) return;

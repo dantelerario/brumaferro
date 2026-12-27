@@ -2,7 +2,7 @@
 // Dopo ogni modifica: tools/banco/ritmo.js per il ritmo degli scontri, tools/banco/scontri.js per l'equilibrio fra i regni (docs/CONFRONTO.md).
 
 // tempo fra un'abilità e l'altra; quota delle cure fra compagnie di bot, uguale per tutti i regni: i guaritori stanno al sicuro in mezzo ai loro e altrimenti gli scontri non finirebbero
-export const GCD = 1.4, CURA = .75;
+export const GCD = 1.4, CURA = .9;
 
 // taratura per classe, misurata facendo combattere le compagnie fra loro (tools/banco/scontri.js): va rifatta quando cambia il modo in cui i bot si muovono o si scelgono i bersagli. Un uno per cento di potenza sposta le vittorie di due o tre punti
 export const TAR = { lame: 1.22, sidhe: 1.18, falce: 1.13, custode: .86, spore: .83, soglia: .9, corvi: 1.02, palude: 1.06, specchio: 1.07, vate: 1.02, arpa: 1.02, quercia: 1.01, tasso: .99, soldo: 1.2, boia: 1.21, argilla: 1.06, rogo: 1.1, frate: 1.03, bracco: 1, focolare: .87, flagello: .88, soffio: .95, cenere: .98, giullare: .98, tumulo: .99, reliq: .99, wyrd: 1.01, salma: 1, vincolo: 1.14, volva: 1.11, gelo: 1.1, brina: 1.04, cantaossa: .95, hersir: 1.02, tamburo: 1.02, lupaio: 1.04, artiglio: 1.03, ossa: 1.04, tuono: 1.02, sejdr: 1.01 };
@@ -34,7 +34,7 @@ export const INTERRUZIONI = {
   // probabilità che un colpo diretto spezzi il lancio di un soldato. Nel modello il 99%, da qualunque distanza
   soldati: 1, famigli: .6,
   // l'ultima parte del lancio è al sicuro: da questa quota in poi solo stordimento, sonno e abilità che interrompono lo fermano
-  sicuro: .7,
+  sicuro: .75,
   // secondi prima di poter ricominciare. Nel modello 2, e chi resta sotto i colpi non può nemmeno iniziare: questa seconda parte non la riprendiamo
   attesa: 1.6,
   // da e contro i mostri resta tutto com'era: con l'arma, da lontano, attesa
@@ -55,12 +55,22 @@ export const FIATO = {
 
 // ---------- come ragionano i bot ----------
 export const BOT = {
-  // quando un soldato spende la Purga: sonno ancora lungo almeno così (i guaritori e i controllori subito, gli altri solo se nessuno può svegliarli), stordimento lungo almeno così con due nemici addosso e meno di questa salute
-  purga: { sonno: 5, stord: 1.6, salute: .65 },
+  // quando un soldato spende la Purga: sonno ancora lungo almeno così per guaritori e controllori, almeno così per gli altri, e solo se nessuno può svegliarli, stordimento lungo almeno così con due nemici addosso e meno di questa salute
+  purga: { sonno: 7, lungo: 14, stord: 1.6, salute: .65 },
+  // bersaglio comune: quanto vale ogni ruolo, quanto vale averlo già a portata (per ciascuno dei nostri, fino a tre), quanto pesa ogni metro da chi deve raggiungerlo, quanto rende chi è lontano dai suoi (per metro, con un tetto), quanto pesa ogni metro oltre la portata dei nostri tiratori e maghi, quanti secondi un soldato finisce il suo prima di seguire la chiamata, fin dove la segue, se gli assaltatori vanno insieme (1) ogni quanto possono cambiare e ogni quanto il gruppo ripensa la chiamata
+  bersaglio: { valore: { heal: 24, ctrl: 20, caster: 22, stealth: 12, melee: 8, tank: 0 }, vicino: 2, metro: 1, fuoriPosto: .7, tettoFuori: 10, tiro: 26, oltreTiro: 1.3, finisci: 6, segue: 18, treno: 1, cambio: 9, tiene: 11 },
+  // svegliare i compagni: secondi per accorgersene, quanto conta ogni ruolo, quanto conta chi gioca
+  sveglia: { pronto: 3.2, base: 3.1, ruolo: { heal: 1.4, ctrl: .9, caster: .7, melee: .5, stealth: .4, tank: .2 }, giocatore: 1.2 },
+  // il gruppo: secondi di attesa del primo sonno; ritirata combattuta (metri, durata, pausa prima di rifarla, rapporto di forze sotto cui scatta, salute media sotto cui scatta se due dei deboli hanno la mischia addosso); rapporto sopra cui si incalza; raggio oltre cui non si insegue lontano dai propri guaritori
+  gruppo: { attesa: 4, passo: 17, durata: 5.5, pausa: 32, sotto: .8, salute: .56, sopra: 1.35, raggio: 26 },
+  // fuga delle compagnie nemiche: rapporto di forze sotto cui scatta (cambia da compagnia a compagnia: base più fino a quattro passi), secondi di corsa, pausa prima di poterlo rifare
+  fuga: { base: .42, passo: .05, durata: 13, pausa: 45 },
+  // chi è ferito e ha un nemico addosso si sgancia dietro i guaritori: salute, secondi, pausa
+  sgancio: { salute: .3, durata: 2.4, pausa: 20 },
   // sotto questa quota di fiato si risparmia per catene, risposte e colpo finale (bersaglio sotto la seconda quota di salute)
   fiato: { risparmia: .4, finisci: .3 },
   // chi disturba i maghi nemici: quante volte su dieci fa in tempo, ogni quanto si riassegnano i compiti
-  disturbo: { prontezza: .75, ogni: 2.5 },
+  disturbo: { prontezza: .85, ogni: 1.5 },
   // secondi fra una fuga e l'altra per chi lancia e ha un nemico addosso: di norma, e se gli hanno appena spezzato un incantesimo
-  scarto: { norma: 13, spezzato: 7 },
+  scarto: { norma: 13, spezzato: 10 },
 };
