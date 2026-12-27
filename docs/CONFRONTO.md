@@ -1,6 +1,6 @@
 # Brumaferro a confronto con il RvR classico di Dark Age of Camelot
 
-Prima stesura 27 dicembre 2026, sulla versione 6.4.1. Le misure prima e dopo gli interventi sono in fondo.
+Prima stesura 27 dicembre 2026, sulla versione 6.4.1. Le tabelle qui sotto fotografano quel punto di partenza; che cosa è cambiato, con le misure prima e dopo, è nella sezione «Dopo gli interventi».
 
 ## Versione di riferimento: 1.65, 8 ottobre 2003
 
@@ -42,7 +42,7 @@ Impatto sul divertimento e costo vanno da 1 a 5. Lo stato è quello della 6.4.1,
 | Stordimento di scudo | 9 s (A: GUIDE Warrior; SANYA dà 3-10 s per gli stordimenti in genere) | `js/data.js`: 1,8-2 s. Misurato: 25 per scontro, media 1,3 s | diverso | 4 | 1 |
 | Sonno ad area | 100% al centro, 50% al bordo (A: PN152, DOL) | Uguale ovunque | assente | 2 | 1 |
 | Blocco (root) | Si rompe al primo colpo (B: DOL) | `js/sim.js`: 30% a colpo, 3-5 s | diverso | 3 | 1 |
-| Svegliare i compagni | Sei classi con cura del sonno (A: PN152), 3 s di lancio (B: ODC) | I bot usano solo la cura di gruppo: quella singola guarda la salute, mai il sonno (`js/ai.js`, `choose`) | assente nei bot | 5 | 2 |
+| Svegliare i compagni | Sei classi con cura del sonno (A: PN152), 3 s di lancio (B: ODC) | Solo con la cura di gruppo: quella singola guarda la salute, mai il sonno (`js/ai.js`, `choose`). Misurato: 16% dei sonni | assente nei bot | 5 | 2 |
 | Sapere chi è immune | Messaggio di immunità (B: DOL) | Scritta «Immune» solo dopo aver sprecato il colpo | diverso | 4 | 2 |
 
 *Effetto sul giocatore.* Il primo sonno era un'arma da usare una volta sola: chi apre bene decide lo scontro, chi spreca regala un minuto di immunità. Per chi lo subiva, la scelta era se spendere subito la Purga o fidarsi di un compagno. Da noi dura così poco che nessuna delle due scelte esiste.
@@ -80,7 +80,7 @@ Impatto sul divertimento e costo vanno da 1 a 5. Lo stato è quello della 6.4.1,
 | Meccanica | Originale | Nostro gioco | Stato | Impatto | Costo |
 | --- | --- | --- | --- | --- | --- |
 | Il controllo cambia con il regno | Albion addormenta da più lontano, 1.875 unità contro 1.500 (B: ODC). In Midgard controlla il guaritore, con aiuti istantanei (A: ODC, GUIDE Skald). In Hibernia il bardo, che fa anche velocità e interruzioni (A: WIKI Bard, ODC) | Un controllore per regno, quasi uguale: sonno singolo 9-10 s, ad area 6-7 s, gittata 26-28 m | diverso | 4 | 3 |
-| Classi per regno | Equilibrio fra regni e non fra singole classi (A) | 13, 15, 12 classi; vittorie 40%, 32%, 27% su 120 scontri | fedele | | |
+| Classi per regno | Equilibrio fra regni e non fra singole classi (A) | 13, 15, 12 classi; Dúnmorra 47%, Wealdmere 54%, Skarnheim 46% dei propri scontri (696, misura della 6.4.1) | fedele | | |
 | Ruoli rigidi, gruppo da 8 | Sì (A) | Sei ruoli, otto posti (`js/war.js`, `COMP`) | fedele | | |
 
 ### Assedi, fortezze, reliquie
@@ -132,7 +132,7 @@ Il ritmo generale è già giusto. Quello che manca è ciò che lo decide: chi do
 ## Che cosa facciamo già meglio
 
 - **Si gioca subito.** Un veterano racconta serate con due ore su tre passate a cercare lo scontro (VET). Da noi c'è sempre una compagnia in marcia
-- **La crescita è umana.** Dal 35 al 50 si parlava di cento ore ripetitive (VET). Da noi si arriva al sesto livello in dieci minuti, e le missioni non sono solo uccisioni
+- **La crescita è umana.** Dal 35 al 50 si parlava di cento ore ripetitive (VET). Da noi in dieci minuti si arriva fra il quarto e il sesto livello, e le missioni non sono solo uccisioni
 - **Si legge meglio**: barre di lancio dei nemici, stili pronti che brillano, cerchi a terra, mosse pesanti annunciate
 - **Nessun personaggio d'appoggio.** I potenziamenti li danno i compagni, non un secondo abbonamento parcheggiato
 
@@ -183,3 +183,81 @@ Scelti per rapporto fra impatto e costo. Ordine di lavorazione: ognuno si appogg
 - **Verifica**: ogni regno fra il 43% e il 57% delle vittorie su almeno 300 scontri
 
 Restano fuori, in ordine: porta interna dei castelli, reliquia propria come condizione per rubarne un'altra, costi crescenti delle abilità di regno.
+
+## Dopo gli interventi
+
+Cinque interventi, un commit ciascuno, sul ramo `confronto-rvr`. I valori sono tutti in `js/bilancio.js`; `tools/banco/regole.js` ha una prova per ogni regola.
+
+### Che cosa è cambiato
+
+| Meccanica | Originale | Prima | Adesso | Stato |
+| --- | --- | --- | --- | --- |
+| Sonno fra soldati, livello 50 | 20-26 s se nessuno sveglia | 10 s; ad area 7 | 20 s; ad area 14, la metà al bordo | vicino |
+| Sonno su chi gioca | Come tutti | 10 s | 10 s; ad area 7 | diverso per scelta |
+| Immunità | 60 s, piena, per tipo | 18 s, dalla terza volta | 45 s sonno e stordimento, 35 blocco, 25 silenzio | fedele in proporzione |
+| Immunità da stordimento con l'arma | 5 volte la durata | Come sopra | 5 volte la durata | fedele |
+| Stordimento di scudo | 9 s | 2 s | 3,8 s | diverso per scelta |
+| Blocco | Si rompe al primo colpo | 30% | Al primo colpo, ma dura 1,6 volte di più | fedele |
+| Colpo di un soldato su chi lancia | 99% | 40% o 15% | 100% fino al 75% del lancio, poi al sicuro | fedele |
+| Attesa dopo l'interruzione | 2 s, o 4,5 sotto attacco | 0,5 s | 1,6 s | vicino |
+| Costo degli stili | Base caro, risposta economica | 14, 12, 14, 10 | Base 17, posizione 11, catena 10, risposta 5, più il 15% a due mani | fedele |
+| Recupero in lotta | Lento | 10,5 al secondo | 7,8 dal livello 20; 10,5 fino al 5 | vicino |
+| Stile di riserva | Il secondo in coda | Assente | Parte il migliore possibile; si può spegnere | fedele |
+| Ordini del gruppo | Attesa, urto, incalzo, ritirata insieme | Assenti | Quattro, scelti leggendo lo scontro. Il tuo gruppo non si ritira da solo: te lo propone | vicino |
+| Regni | Gittata, guaritori che controllano, velocità e disturbo | Quasi uguali | Wealdmere: sonni a 33-35 m contro 26-28. Skarnheim: Grido del Fiordo. Dúnmorra: Lampo Verde e canti di marcia +30% | vicino |
+
+### Misure
+
+Otto contro otto fra bot, 120 scontri per colonna, livelli 30 e 50, stesso strumento (`ritmo.js`).
+
+| Misura | Riferimento | Prima | Adesso | Traguardo |
+| --- | --- | --- | --- | --- |
+| Guaritore, controllore o mago cade per primo | la norma | 20% | 68% | nessuno fissato |
+| Sonni tolti da un compagno | 1-93% secondo il regno | 16% | 46% | 25%: raggiunto |
+| Lanci interrotti | non noto | 12% | 19% | 25-40%: **mancato** |
+| Secondi di sonno per scontro | 33-206 | 54 | 60 | 80: **mancato** |
+| Durata effettiva di un sonno | 6 curato, 20-26 no | 3,0 s | 4,0 s | 6: **mancato** |
+| Stordimenti: numero e durata media | non noto | 27 da 1,3 s | 23 da 3,1 s | nessuno fissato |
+| Colpi sul bersaglio chiamato | 45-79% | 57% | 61% | 65%: **mancato di poco** |
+| Fiato medio in lotta | non noto | 78% | 53% | 45-65%: raggiunto |
+| Colpi base fra gli stili dei bot | non noto | 40% | 38% | sotto 30%: **mancato** |
+| Guaritori liberi di curare | 31-75% | 91% | 84% | nessuno fissato |
+| Ritirate insieme, per scontro | non noto | 0 | 2,5; nel 17% dei casi chi si ritira poi vince | misurate |
+| Durata dello scontro | 110-144 s | 99 s | 109 s | |
+| Primo caduto | 36 s | 21 s | 20 s | |
+| Scontri senza esito in 4 minuti | | 4 su 120 | 5 su 120 | sotto 5%: raggiunto |
+
+| Altre misure | Prima | Adesso |
+| --- | --- | --- |
+| Equilibrio, vittorie nei propri scontri: Dúnmorra, Wealdmere, Skarnheim | 47, 54, 46% (696) | 52, 49, 49% (468). Peggiore: Wealdmere 44% e Dúnmorra 57% al livello 48 |
+| Vita persa contro un mostro di pari livello, boia e rogo | 16%, 27% | 15%, 26% |
+| Livello raggiunto in dieci minuti da un personaggio nuovo, giocato in automatico | 5-6 | 4-5 |
+| Assedio con ariete, livello 40: portone, castello | 47 s, 88 s | 47 s, 91 s |
+| Calcolo di un passo con circa 90 unità | 2,4-3,2 ms | 2,7-4,2 ms |
+| Partenze e arresti dei bot al minuto | 12,3 | 15,4: **peggiorato** |
+
+Il peggioramento dell'ultima riga è il prezzo dell'assist: gli assaltatori ora attraversano la mischia per arrivare ai maghi, e i maghi scappano. Spegnendo quella regola (`treno: 0`) si torna a circa 12, ma a cadere per primi sono di nuovo soprattutto i soldati in prima fila.
+
+### Che cosa resta lontano dall'originale
+
+- **Il sonno pesa meno.** Dura il doppio di prima ma viene tolto presto: ogni bot ha una Purga ogni due minuti e mezzo, nell'originale una ogni trenta. È la leva da toccare se lo si vuole più decisivo
+- **I maghi lanciano ancora molto.** Molte magie sono istantanee, e le istantanee non si interrompono. Nell'originale erano l'eccezione
+- **Il primo caduto arriva presto**: 20 secondi contro 36. Meno tempo per leggere l'apertura
+- **Gli assedi sono facili**: un gruppo prende un castello in un minuto e mezzo senza perdite. Manca la porta interna della 1.65
+- **I gradi di regno** salgono molto più in fretta, per scelta
+- **Il colpo automatico** resta separato dagli stili; nell'originale lo stile era il colpo stesso. Cambiarlo rifarebbe tutto il combattimento
+
+### Che cosa non ho potuto verificare
+
+- **Come si sente.** Hanno giocato bot e un pilota automatico, non una persona: se dormire dieci secondi è troppo, se la tacca sulle barre si legge in tempo, se la ritirata convince
+- **I suoni nuovi** sono controllati per durata e volume, non con l'orecchio
+- **La fluidità** su una vera scheda grafica
+- **I numeri dell'originale** vengono in buona parte da emulatori e da scontri fra bot. Non ho trovato una fonte per il tempo medio per uccidere, né per la durata nominale dei sonni nella 1.65
+- Le note 1.62 e il forum Uthgard non si aprivano: ne ho letto solo gli estratti. Della guida Prima 2002 ho letto le prime parti, non il capitolo sul RvR
+
+### Difetti e momenti deboli trovati giocando
+
+Presenti già nella 6.4.1 e non toccati:
+
+- Il primo incarico manda un personaggio di livello 1 fra lupi di livello 2-3, spesso in coppia: il pilota automatico, che non usa pozioni, cade da 1 a 14 volte in dieci minuti
+- Al primo ingresso la finestra dei comandi copre quasi tutto lo schermo: 25 voci prima di aver mosso un passo
