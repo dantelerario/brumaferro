@@ -45,6 +45,13 @@ export class Sound {
   at(n, p, x) { const e = this.G.cam.position, dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, p.y - e.y, dz), far = n === 'boom' || n === 'breach' || n === 'ram' || n === 'door' ? 110 : 62; if (d > far) return; const m = this.G.cam.matrixWorld.elements, pan = d > 1 ? (dx * m[0] + dz * m[2]) / d * .75 : 0; this.play(n, clamp(1.15 - d / (far * .8), .04, 1), x, pan, d); }
   play(n, v = 1, x, pan = 0, dist = 0) {
     if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime; if (t - (this.last[n] || 0) < (n === 'step' ? .02 : .045)) return; this.last[n] = t; const R = Math.random, T = (f, d, g, o) => this.tone(f, t + (o?.d || 0), d, g * v, o), N = (d, g, f, o) => this.noise(t, d, g * v, f, o), lp = dist > 24 ? 7000 - (dist - 24) * 110 : 0, S = (k, g = 1, o = {}) => this.samp(k, v * g, pan, { lp, ...o });
+    // segnali di guerra: brevi, fatti sul momento, riconoscibili anche in mezzo alla mischia
+    switch (n) {
+      case 'addormenta': [523, 440, 349, 262].forEach((f, i) => T(f, .9, .07, { d: i * .13, a: .05, w: 'triangle', lp: 1800, rv: .35 })); return;
+      case 'sveglia': [392, 587, 880].forEach((f, i) => T(f, .5, .08, { d: i * .06, w: 'triangle', rv: .25 })); N(.09, .1, 3200, { q: .8 }); return;
+      case 'stordito': T(180, .5, .22, { to: 70, w: 'triangle' }); T(1980, .7, .03, { a: .08, rv: .4 }); N(.12, .2, 700, { q: .7 }); return;
+      case 'immune': T(311, .16, .09, { to: 262, w: 'triangle', lp: 1400 }); T(622, .1, .03, { w: 'square', lp: 1600 }); return;
+    }
     if (!this.sheet && !['charge', 'spell', 'zap'].includes(n)) return;
     if (this.sheet3) switch (n) { // con il foglio nuovo: ogni arma, armatura e scuola ha la sua voce
       case 'swing': S(x?.big ? 'fendente_p' : 'fendente', 1, { rv: .06 }); return;

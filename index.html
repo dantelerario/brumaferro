@@ -6,7 +6,7 @@
 <script>
 // versione dei file: cambiarla a ogni pubblicazione evita che il browser mescoli moduli vecchi e nuovi
 window.V = '6.4.1';
-{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai algebra arms arsenale audio beast bestie bestie2 build capelli char classi classi3 classic corpi cronaca custodia data day drago dungeon env feats flora forme fx game gesti gfx home icons incarichi life luce main mano marcia merci missioni misura models mondi mostri nav panels panels2 places raid rig rules sdf siege signori sim siti2 storie tasti terrain testa terre ui util via voices volto war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
+{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai algebra arms arsenale audio beast bestie bestie2 bilancio build capelli char classi classi3 classic corpi cronaca custodia data day drago dungeon env feats flora forme fx game gesti gfx home icons incarichi life luce main mano marcia merci missioni misura models mondi mostri nav panels panels2 places raid rig rules sdf siege signori sim siti2 storie tasti terrain testa terre ui util via voices volto war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
 </script></head>
 <body>
 <canvas id="gl"></canvas>
@@ -21,6 +21,7 @@ window.V = '6.4.1';
   <div id="warfeed"></div><div id="banner"></div><div id="toast"></div>
   <div id="chat"><div id="ctab"></div><div id="log" aria-live="off"></div><input id="cin" maxlength="120" placeholder="Parla, oppure /aiuto" aria-label="Messaggio" autocomplete="off" hidden></div>
   <div id="bottom"><div id="sty" hidden></div><div id="castb" hidden><i></i><span></span></div><div id="bars"><div id="cmd"></div><div id="hot"></div><div id="menu"></div></div><div id="xpb"></div></div>
+  <div id="perso" hidden></div>
   <div id="hint" hidden></div>
   <div id="dead" hidden></div>
 </div>
