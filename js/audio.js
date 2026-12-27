@@ -54,6 +54,7 @@ export class Sound {
       case 'ansito': for (let i = 0; i < 2; i++) { this.noise(t + i * .62, .34, .1 * v, 900, { to: 1700, q: 1.6, a: .12 }); this.noise(t + .34 + i * .62, .26, .07 * v, 1300, { to: 500, q: 1.4, a: .05 }); } return;
       case 'incalza': [196, 294, 392].forEach((f, i) => T(f, .34, .08, { d: i * .11, w: 'sawtooth', lp: 1300, a: .03, rv: .3 })); return;
       case 'ripiega': [392, 294, 220].forEach((f, i) => T(f, .42, .08, { d: i * .15, w: 'sawtooth', lp: 1000, a: .04, rv: .35 })); return;
+      case 'grido': [98, 147, 196, 247].forEach((f, i) => T(f, 1.3, .1, { a: .07, to: f * .82, w: 'sawtooth', lp: 900, rv: .5 })); N(.7, .06, 600, { to: 240, q: .6, a: .05 }); return;
       case 'immune': T(311, .16, .09, { to: 262, w: 'triangle', lp: 1400 }); T(622, .1, .03, { w: 'square', lp: 1600 }); return;
     }
     if (!this.sheet && !['charge', 'spell', 'zap'].includes(n)) return;

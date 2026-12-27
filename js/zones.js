@@ -1,8 +1,8 @@
 // Le cinque mappe: tre regni e due terre di guerra. Coordinate in metri, x a est, z a sud.
 export const REALMS = {
-  dun: { n: 'Dúnmorra', pop: 'Celti', col: 0xa86bd0, css: '#c08be4', dk: '#3a2348', motto: 'La brughiera ricorda.', d: 'Clan delle colline e della torba, legati a pietre che parlano e a boschi che marciscono in piedi. Curano con la linfa, uccidono con i corvi.' },
-  wea: { n: 'Wealdmere', pop: 'Anglosassoni', col: 0xd8a040, css: '#e6b456', dk: '#4a3414', motto: 'Finché brucia un focolare.', d: 'Signori di sale dorate in una terra che brucia da tre inverni. Tengono la linea con muri di quercia e di fede, e parlano con i morti dei tumuli.' },
-  ska: { n: 'Skarnheim', pop: 'Vichinghi', col: 0x62c0d8, css: '#7fd4ea', dk: '#173a46', motto: 'Il mare rende ciò che prende.', d: 'Razziatori dei fiordi neri, sotto un cielo che non fa giorno. Hanno stretto patti con il gelo, e il gelo viene a riscuotere.' },
+  dun: { n: 'Dúnmorra', pop: 'Celti', col: 0xa86bd0, css: '#c08be4', dk: '#3a2348', motto: 'La brughiera ricorda.', d: 'Clan delle colline e della torba, legati a pietre che parlano e a boschi che marciscono in piedi. Curano con la linfa, uccidono con i corvi.', arte: 'Passo e lampo', artD: 'I canti di marcia sono più veloci di quelli di chiunque altro, e ogni incantatore sa stordire da lontano con il Lampo Verde. Arrivano prima e spezzano il primo mago che trovano.' },
+  wea: { n: 'Wealdmere', pop: 'Anglosassoni', col: 0xd8a040, css: '#e6b456', dk: '#4a3414', motto: 'Finché brucia un focolare.', d: 'Signori di sale dorate in una terra che brucia da tre inverni. Tengono la linea con muri di quercia e di fede, e parlano con i morti dei tumuli.', arte: 'Braccio lungo', artD: 'I loro sonni arrivano un quarto più lontano. Aspettano fermi, addormentano per primi, e solo allora muovono la fila.' },
+  ska: { n: 'Skarnheim', pop: 'Vichinghi', col: 0x62c0d8, css: '#7fd4ea', dk: '#173a46', motto: 'Il mare rende ciò che prende.', d: 'Razziatori dei fiordi neri, sotto un cielo che non fa giorno. Hanno stretto patti con il gelo, e il gelo viene a riscuotere.', arte: 'Voce del fiordo', artD: 'I guaritori conoscono il Grido del Fiordo: addormenta all’istante chi si ammassa davanti a loro. Vogliono la mischia addosso, poi la spengono.' },
 };
 export const RK = ['dun', 'wea', 'ska'];
 

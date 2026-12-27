@@ -3,7 +3,7 @@ import { hostile } from './sim.js';
 import { conOf, RACE } from './data.js';
 import { RK } from './zones.js';
 import { clamp, hyp, angDiff, TAU, lerp } from './util.js';
-import { BOT, INTERRUZIONI as IN } from './bilancio.js';
+import { BOT, INTERRUZIONI as IN, REGNI } from './bilancio.js';
 const o2 = { x: 0, z: 0 };
 // formazioni: posti dietro al capo, assegnati per ruolo (davanti chi para, dietro chi cura)
 export const FORM = {
@@ -84,7 +84,7 @@ export class AI {
     const H = U.filter(q => q.role === 'heal'), hl = H.filter(libero).length, nh = F.filter(q => q.role === 'heal'), nl = nh.filter(libero).length, dorme = F.filter(q => q.has_('mez')).length, su = D.filter(q => F.some(e => e.melee && !e.cc && e.target === q && e.dist(q) < 5)).length, hp = U.reduce((s, q) => s + q.hp / q.mhp, 0) / U.length, giu = U.length <= F.length - 2 && B.odds < C.sotto, male = giu || H.length > 0 && !hl && B.odds < 1.1 && su > 0 || su >= 2 && hp < C.salute && B.odds < 1.15, set = (r, s) => { if (B.reg === r) return; const da = B.reg; B.reg = r; B.regT = T; B.regE = T + s; const L = U.filter(q => q !== G.me && !q.cc), v = r === 'ingaggia' ? da === 'ripiega' && VOCI.torna : VOCI[r]; if (v && L.length && (pl || Math.random() < .6)) { const q = L.find(q => q.role === (r === 'schiera' ? 'ctrl' : 'tank')) || L[0]; if (q.camD < 45 && !(B.voceT > T)) { B.voceT = T + 6; G.ui.bubble(q, v[Math.floor(Math.random() * v.length)]); } } if (B === G.me.band) { G.ui.dirty = true; if (r === 'ripiega' || r === 'incalza') G.snd.play(r); } };
     if (pl && B.order === 'back') return set('ripiega', 1e9); if (B.reg === 'ripiega') { if (pl || T > B.regE || hyp(B.ret.x, B.ret.z, B.ripP.x, B.ripP.z) < 4.5) { B.ripN = T + C.pausa; set('ingaggia', 3); } return; }
     if (T < (B.regE || 0) && B.reg && B.reg !== 'schiera') return;
-    if (!B.botta && T - B.contT < C.attesa && d > 13 && !(pl && B.focus === G.me.target && G.me.combat > 0) && U.some(q => q.kind !== 'player' && !q.cc && q.ab.some(x => x.t !== 'a' && x.fx.some(f => f.k === 'mez') && !(q.cds[x.id] > 1)))) return set('schiera', 1);
+    if (!B.botta && T - B.contT < (REGNI[U[0].realm]?.attesa || C.attesa) && d > 13 && !(pl && B.focus === G.me.target && G.me.combat > 0) && U.some(q => q.kind !== 'player' && !q.cc && q.ab.some(x => x.t !== 'a' && x.fx.some(f => f.k === 'mez') && !(q.cds[x.id] > 1)))) return set('schiera', 1);
     if (male && !(B.ripN > T) && U.length > 2 && !(B.focus && B.focus.hp < B.focus.mhp * .22)) { if (pl) { if (!(B.maleT > T)) { B.maleT = T + 30; const q = U.find(q => q !== G.me && !q.cc); if (q) G.ui.bubble(q, VOCI.male[q.id & 1]); G.ui.toast(G.tasti.frase('Il gruppo è in difficoltà: {ripiegate} per ripiegare insieme')); } } else if (B.obj?.t !== 'def' || giu) { const a0 = Math.atan2(B.ret.x - N.x, B.ret.z - N.z); let p = null; for (const e of [0, .4, -.4, .8, -.8, 1.2, -1.2]) { const x = B.ret.x + Math.sin(a0 + e) * C.passo, z = B.ret.z + Math.cos(a0 + e) * C.passo; if (G.nav.free(x, z) && G.nav.line(B.ret.x, B.ret.z, x, z)) { p = { x, z }; break; } } if (p) { B.ripP = p; B.ripA = (B.ripA || 0) + 1; return set('ripiega', C.durata); } } }
     set(B.odds > C.sopra || dorme >= 2 || nh.length > 0 && !nl && hl > 0 ? 'incalza' : 'ingaggia', 3); }
   // indietreggiare combattendo: chi è debole va al punto comune usando solo magie istantanee, la mischia ferma chi li insegue e poi li raggiunge

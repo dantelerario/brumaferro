@@ -41,6 +41,15 @@ export const INTERRUZIONI = {
   mostri: { arma: .4, lontano: .15, attesa: .5 },
 };
 
+// ---------- tre regni, tre modi di fare la guerra ----------
+// Ogni regno ha un vantaggio che nessun altro ha. sonnoGittata: moltiplica la gittata dei sonni a distanza (nel modello 1.875 unità contro 1.500). velocita: moltiplica i canti di marcia.
+// arte: un'abilità in più per tutte le classi di quel ruolo: grado del primo ramo che serve, ricarica, costo, lancio, gittata, area, durata scritta (poi vale CONTROLLO). attesa: secondi in cui la compagnia aspetta il primo sonno. forza: ritocco alla potenza di tutto il regno, al livello 30 (e sotto) e al 48 (e sopra), misurato con tools/banco/scontri.js
+export const REGNI = {
+  dun: { forza: [.998, 1.035], velocita: 1.3, arte: { ruolo: 'caster', grado: 12, ricarica: 22, costo: 18, lancio: 1.2, gittata: 26, durata: 1.8 } },
+  wea: { forza: [1, .987], sonnoGittata: 1.25, attesa: 6 },
+  ska: { forza: [1.002, .992], arte: { ruolo: 'heal', grado: 14, ricarica: 75, costo: 26, lancio: 0, gittata: 20, area: 7, durata: 4.5 } },
+};
+
 // ---------- fiato e stili ----------
 export const FIATO = {
   // costo degli stili di chi combatte con il vigore (su 100). Il colpo che riesce sempre è il più caro, la risposta a una parata la più economica: nel modello è lo stesso ordine
