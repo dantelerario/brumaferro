@@ -62,6 +62,22 @@ export const FIATO = {
   basso: .18,
 };
 
+// ---------- assedi ----------
+export const ASSEDIO = {
+  // due porte, come nel modello: vita in volte la potenza di un soldato di quel livello; quanto in più per il castello grande e per ogni livello di rivendicazione
+  porta: { fuori: 155, dentro: 90, grande: 1.4, livello: .12 },
+  // caduto il portone l'ariete si spinge fino alla porta del mastio: metri al secondo con due persone, quanto aggiunge ciascuna in più (fino a sei), quante ne servono
+  ariete: { passo: 1.1, uomo: .25, servono: 2 },
+  // presidio: quante volte valgono un soldato le guardie e il signore, e la scorta che lo difende dentro il mastio (in un castello, in quello grande)
+  guardia: 1.75, signore: [4, 5.2], scorta: [2, 4],
+  // castelli presi lontano da chi gioca: secondi perché cadano il portone, la porta del mastio e il signore
+  lontano: { portone: 55, mastio: 78, presa: 112 },
+  // chi accorre: secondi prima che la notizia dell’assedio arrivi a chi difende; quanto un assedio già aperto attira le altre compagnie di chi attacca
+  soccorso: { avviso: 45, richiamo: 3 },
+  // secondi di pace prima che il presidio rimetta in piedi le porte
+  riparo: 45,
+};
+
 // ---------- come ragionano i bot ----------
 export const BOT = {
   // quando un soldato spende la Purga: sonno ancora lungo almeno così per guaritori e controllori, almeno così per gli altri, e solo se nessuno può svegliarli, stordimento lungo almeno così con due nemici addosso e meno di questa salute
