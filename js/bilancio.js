@@ -29,8 +29,24 @@ export const CONTROLLO = {
   finestra: 18,
 };
 
+// ---------- interruzione degli incantesimi ----------
+export const INTERRUZIONI = {
+  // probabilità che un colpo diretto spezzi il lancio di un soldato. Nel modello il 99%, da qualunque distanza
+  soldati: 1, famigli: .6,
+  // l'ultima parte del lancio è al sicuro: da questa quota in poi solo stordimento, sonno e abilità che interrompono lo fermano
+  sicuro: .7,
+  // secondi prima di poter ricominciare. Nel modello 2, e chi resta sotto i colpi non può nemmeno iniziare: questa seconda parte non la riprendiamo
+  attesa: 1.6,
+  // da e contro i mostri resta tutto com'era: con l'arma, da lontano, attesa
+  mostri: { arma: .4, lontano: .15, attesa: .5 },
+};
+
 // ---------- come ragionano i bot ----------
 export const BOT = {
   // quando un soldato spende la Purga: sonno ancora lungo almeno così (i guaritori e i controllori subito, gli altri solo se nessuno può svegliarli), stordimento lungo almeno così con due nemici addosso e meno di questa salute
   purga: { sonno: 5, stord: 1.6, salute: .65 },
+  // chi disturba i maghi nemici: quante volte su dieci fa in tempo, ogni quanto si riassegnano i compiti
+  disturbo: { prontezza: .75, ogni: 2.5 },
+  // secondi fra una fuga e l'altra per chi lancia e ha un nemico addosso: di norma, e se gli hanno appena spezzato un incantesimo
+  scarto: { norma: 13, spezzato: 7 },
 };

@@ -50,6 +50,7 @@ export class Sound {
       case 'addormenta': [523, 440, 349, 262].forEach((f, i) => T(f, .9, .07, { d: i * .13, a: .05, w: 'triangle', lp: 1800, rv: .35 })); return;
       case 'sveglia': [392, 587, 880].forEach((f, i) => T(f, .5, .08, { d: i * .06, w: 'triangle', rv: .25 })); N(.09, .1, 3200, { q: .8 }); return;
       case 'stordito': T(180, .5, .22, { to: 70, w: 'triangle' }); T(1980, .7, .03, { a: .08, rv: .4 }); N(.12, .2, 700, { q: .7 }); return;
+      case 'spezzato': N(.16, .26, 2600, { to: 500, q: .7 }); T(740, .2, .12, { to: 165, w: 'sawtooth', lp: 1900 }); T(1480, .12, .05, { to: 420, w: 'triangle', rv: .2 }); return;
       case 'immune': T(311, .16, .09, { to: 262, w: 'triangle', lp: 1400 }); T(622, .1, .03, { w: 'square', lp: 1600 }); return;
     }
     if (!this.sheet && !['charge', 'spell', 'zap'].includes(n)) return;
