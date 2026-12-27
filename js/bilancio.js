@@ -74,6 +74,8 @@ export const ASSEDIO = {
   lontano: { portone: 55, mastio: 78, presa: 112 },
   // chi accorre: secondi prima che la notizia dell’assedio arrivi a chi difende; quanto un assedio già aperto attira le altre compagnie di chi attacca
   soccorso: { avviso: 45, richiamo: 3 },
+  // una reliquia rubata si posa solo se la propria dello stesso tipo è al suo altare (0 per tornare a prima)
+  reliquiaPropria: 1,
   // secondi di pace prima che il presidio rimetta in piedi le porte
   riparo: 45,
 };
