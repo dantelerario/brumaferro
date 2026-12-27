@@ -143,7 +143,7 @@ Il ritmo generale è già giusto. Quello che manca è ciò che lo decide: chi do
 - **Ricariche da mezz'ora** e gradi da centinaia di migliaia di punti: tempi da gioco in abbonamento
 - **Tempi morti**: raduni, marce, attese
 
-## I cinque interventi
+## Gli interventi
 
 Scelti per rapporto fra impatto e costo. Ordine di lavorazione: ognuno si appoggia al precedente.
 
@@ -182,11 +182,33 @@ Scelti per rapporto fra impatto e costo. Ordine di lavorazione: ognuno si appogg
 - **Rischi**: un regno che vince sempre
 - **Verifica**: ogni regno fra il 43% e il 57% delle vittorie su almeno 300 scontri
 
-Restano fuori, in ordine: porta interna dei castelli, reliquia propria come condizione per rubarne un'altra, costi crescenti delle abilità di regno.
+Aggiunti dopo, su richiesta, con la 6.6:
+
+### 6. Assedi a due porte (impatto 3, costo 4)
+
+- **Per chi gioca**: un castello non cade più in un minuto e mezzo. Caduto il portone si spinge l'ariete nella corte, e nel frattempo arrivano i soccorsi, i loro e i nostri
+- **File**: `js/bilancio.js` (`ASSEDIO`), `js/build.js`, `js/world.js`, `js/war.js`, `js/siege.js`, `js/ai.js`, `js/feats.js`, `js/game.js`, `js/panels.js`, `js/ui.js`
+- **Rischi**: bot che non sanno superare la seconda porta; assedi troppo duri per un gruppo solo
+- **Verifica**: due o tre minuti, con perdite, vinto almeno sei volte su dieci da un pilota automatico; una compagnia nemica prende un castello da sola
+
+### 7. La reliquia rubata si posa solo accanto alla propria (impatto 2, costo 1)
+
+- **Per chi gioca**: prima si riprende ciò che è nostro, poi si ruba
+- **File**: `js/bilancio.js`, `js/siege.js`, `js/war.js`, `js/panels.js`, `js/data.js`
+
+### 8. Scontri più lunghi e leggibili (impatto 4, costo 2)
+
+- **Per chi gioca**: più tempo per capire chi sta cadendo e perché. Un sonno andato a segno conta di più
+- **File**: `js/bilancio.js` (`SCONTRO`, `BOT`), `js/sim.js`, `js/ai.js`, `js/game.js`
+- **Verifica**: i traguardi mancati dei primi cinque interventi
+
+Insieme sono stati corretti i momenti deboli dei primi minuti (`PRIMI` in `js/bilancio.js`).
+
+Restano fuori i costi crescenti delle abilità di regno: toglierebbero punti già spesi ai personaggi esistenti e rallenterebbero la crescita, che è fra le scelte da non toccare.
 
 ## Dopo gli interventi
 
-Cinque interventi, un commit ciascuno, sul ramo `confronto-rvr`. I valori sono tutti in `js/bilancio.js`; `tools/banco/regole.js` ha una prova per ogni regola.
+Otto interventi, un commit ciascuno: i primi cinque nella 6.5, gli altri nella 6.6. I valori sono tutti in `js/bilancio.js`; `tools/banco/regole.js` ha una prova per ogni regola.
 
 ### Che cosa è cambiato
 
@@ -205,45 +227,50 @@ Cinque interventi, un commit ciascuno, sul ramo `confronto-rvr`. I valori sono t
 | Stile di riserva | Il secondo in coda | Assente | Parte il migliore possibile; si può spegnere | fedele |
 | Ordini del gruppo | Attesa, urto, incalzo, ritirata insieme | Assenti | Quattro, scelti leggendo lo scontro. Il tuo gruppo non si ritira da solo: te lo propone | vicino |
 | Regni | Gittata, guaritori che controllano, velocità e disturbo | Quasi uguali | Wealdmere: sonni a 33-35 m contro 26-28. Skarnheim: Grido del Fiordo. Dúnmorra: Lampo Verde e canti di marcia +30% | vicino |
+| Porte di un castello | Portone, poi porta alla torre del signore | Una | Portone e porta del mastio, con la scorta del signore dietro. L'ariete avanza se lo spingono almeno in due | fedele |
+| Chi accorre a un assedio | I giocatori dei due regni | Solo i difensori, a caso | I difensori dopo 60 secondi; la compagnia amica più vicina raggiunge chi gioca | vicino |
+| Posare una reliquia rubata | Serve la propria dello stesso tipo | Nessuna condizione | Come l'originale, anche per le compagnie | fedele |
+| Danno fra soldati | Primo caduto a 36 s | 78% | 70%, con le cure delle compagnie all'84% (livello 30) e al 74% (livello 48) | vicino |
 
 ### Misure
 
 Otto contro otto fra bot, 120 scontri per colonna, livelli 30 e 50, stesso strumento (`ritmo.js`).
 
-| Misura | Riferimento | Prima | Adesso | Traguardo |
-| --- | --- | --- | --- | --- |
-| Guaritore, controllore o mago cade per primo | la norma | 20% | 68% | nessuno fissato |
-| Sonni tolti da un compagno | 1-93% secondo il regno | 16% | 46% | 25%: raggiunto |
-| Lanci interrotti | non noto | 12% | 19% | 25-40%: **mancato** |
-| Secondi di sonno per scontro | 33-206 | 54 | 60 | 80: **mancato** |
-| Durata effettiva di un sonno | 6 curato, 20-26 no | 3,0 s | 4,0 s | 6: **mancato** |
-| Stordimenti: numero e durata media | non noto | 27 da 1,3 s | 23 da 3,1 s | nessuno fissato |
-| Colpi sul bersaglio chiamato | 45-79% | 57% | 61% | 65%: **mancato di poco** |
-| Fiato medio in lotta | non noto | 78% | 53% | 45-65%: raggiunto |
-| Colpi base fra gli stili dei bot | non noto | 40% | 38% | sotto 30%: **mancato** |
-| Guaritori liberi di curare | 31-75% | 91% | 84% | nessuno fissato |
-| Ritirate insieme, per scontro | non noto | 0 | 2,5; nel 17% dei casi chi si ritira poi vince | misurate |
-| Durata dello scontro | 110-144 s | 99 s | 109 s | |
-| Primo caduto | 36 s | 21 s | 20 s | |
-| Scontri senza esito in 4 minuti | | 4 su 120 | 5 su 120 | sotto 5%: raggiunto |
+| Misura | Riferimento | 6.4.1 | 6.5 | 6.6 | Traguardo |
+| --- | --- | --- | --- | --- | --- |
+| Guaritore, controllore o mago cade per primo | la norma | 20% | 68% | 65% | nessuno fissato |
+| Sonni tolti da un compagno | 1-93% secondo il regno | 16% | 46% | 47% | 25%: raggiunto |
+| Secondi di sonno per scontro | 33-206 | 54 | 60 | 85 | 80: raggiunto |
+| Durata effettiva di un sonno | 6 curato, 20-26 no | 3,0 s | 4,0 s | 5,2 s | 6: **mancato di poco** |
+| Lanci interrotti | non noto | 12% | 19% | 19% | 25-40%: **mancato** |
+| Colpi sul bersaglio chiamato | 45-79% | 57% | 61% | 60% | 65%: **mancato** |
+| Fiato medio in lotta | non noto | 78% | 53% | 59% | 45-65%: raggiunto |
+| Colpi base fra gli stili dei bot | non noto | 40% | 38% | 32% | sotto 30%: **mancato di poco** |
+| Guaritori liberi di curare | 31-75% | 91% | 84% | 84% | nessuno fissato |
+| Ritirate insieme, per scontro | non noto | 0 | 2,5 | 2,7 | misurate |
+| Durata dello scontro | 110-144 s | 99 s | 109 s | 118 s | |
+| Primo caduto | 36 s | 21 s | 20 s | 24 s | |
+| Scontri senza esito in 4 minuti | | 4 su 120 | 5 su 120 | 6 su 120 qui, dove nessuno può fuggire; 23 su 936 nelle prove di equilibrio | sotto 5% |
 
-| Altre misure | Prima | Adesso |
-| --- | --- | --- |
-| Equilibrio, vittorie nei propri scontri: Dúnmorra, Wealdmere, Skarnheim | 47, 54, 46% (696) | 52, 49, 49% (468). Peggiore: Wealdmere 44% e Dúnmorra 57% al livello 48 |
-| Vita persa contro un mostro di pari livello, boia e rogo | 16%, 27% | 15%, 26% |
-| Livello raggiunto in dieci minuti da un personaggio nuovo, giocato in automatico | 5-6 | 4-5 |
-| Assedio con ariete, livello 40: portone, castello | 47 s, 88 s | 47 s, 91 s |
-| Calcolo di un passo con circa 90 unità | 2,4-3,2 ms | 2,7-4,2 ms |
-| Partenze e arresti dei bot al minuto | 12,3 | 15,4: **peggiorato** |
+| Altre misure | 6.4.1 | 6.5 | 6.6 |
+| --- | --- | --- | --- |
+| Vittorie nei propri scontri, Dúnmorra, Wealdmere, Skarnheim | 47, 54, 46% | 52, 49, 49% | 50, 50, 49% al livello 30 (360 scontri); 49, 50, 51% al 48 (288) |
+| Assedio con ariete, livelli 20 e 40, pilota automatico | 88 s, mai una perdita (livello 40) | 91 s, mai una perdita (livello 40) | 10 presi su 15, in 2-3 minuti, 3,2 caduti in media. Si perde quasi solo quando accorrono i difensori |
+| Assedio nei campi di battaglia, livelli 6 e 17 | non misurato | non misurato | 6 presi su 6, in 3-4 minuti |
+| Cadute nei primi cinque minuti, sei personaggi nuovi | non misurate | 29 in tutto | 14 in tutto |
+| Primo incarico concluso, media | non misurata | circa 4 minuti; uno su sei non lo finiva | circa 3 minuti, tutti e sei |
+| Calcolo di un passo con circa 90 unità | 2,4-3,2 ms | 2,7-4,2 ms | 2,9 ms |
+| Partenze e arresti dei bot al minuto | 12,3 | 15,4 | 15,5: **non migliorato** |
 
-Il peggioramento dell'ultima riga è il prezzo dell'assist: gli assaltatori ora attraversano la mischia per arrivare ai maghi, e i maghi scappano. Spegnendo quella regola (`treno: 0`) si torna a circa 12, ma a cadere per primi sono di nuovo soprattutto i soldati in prima fila.
+Le partenze e gli arresti sono il prezzo dell'assist: gli assaltatori attraversano la mischia per arrivare ai maghi. Con `treno: 0` si scende a circa 13,5, ma a cadere per primi tornano a essere i soldati in prima fila. Pause più lunghe fra un giro e l'altro, soglie più larghe e meno fughe dei maghi, provate una alla volta, non spostano la misura.
+
+I lanci interrotti non salgono perché tre su quattro avvenivano senza che nessuno fosse in condizione di disturbarli: le retrovie stanno lontane e chi tira è poco. Ora chi tira da lontano tiene d'occhio due maghi e serba le istantanee per quel momento. I lanci scoperti scendono a uno su due, ma quelli spezzati restano gli stessi.
 
 ### Che cosa resta lontano dall'originale
 
-- **Il sonno pesa meno.** Dura il doppio di prima ma viene tolto presto: ogni bot ha una Purga ogni due minuti e mezzo, nell'originale una ogni trenta. È la leva da toccare se lo si vuole più decisivo
 - **I maghi lanciano ancora molto.** Molte magie sono istantanee, e le istantanee non si interrompono. Nell'originale erano l'eccezione
-- **Il primo caduto arriva presto**: 20 secondi contro 36. Meno tempo per leggere l'apertura
-- **Gli assedi sono facili**: un gruppo prende un castello in un minuto e mezzo senza perdite. Manca la porta interna della 1.65
+- **Il primo caduto arriva ancora presto**: 24 secondi contro 36. Abbassare di più il danno porta a 38 secondi, ma uno scontro su sei non finisce
+- **Il sonno viene tolto presto**: ogni bot ha una Purga ogni due minuti e mezzo, nell'originale una ogni trenta. Ora la spende solo per i sonni lunghi
 - **I gradi di regno** salgono molto più in fretta, per scelta
 - **Il colpo automatico** resta separato dagli stili; nell'originale lo stile era il colpo stesso. Cambiarlo rifarebbe tutto il combattimento
 
@@ -257,7 +284,10 @@ Il peggioramento dell'ultima riga è il prezzo dell'assist: gli assaltatori ora 
 
 ### Difetti e momenti deboli trovati giocando
 
-Presenti già nella 6.4.1 e non toccati:
+Corretti con la 6.6:
 
-- Il primo incarico manda un personaggio di livello 1 fra lupi di livello 2-3, spesso in coppia: il pilota automatico, che non usa pozioni, cade da 1 a 14 volte in dieci minuti
-- Al primo ingresso la finestra dei comandi copre quasi tutto lo schermo: 25 voci prima di aver mosso un passo
+- Il primo incarico mandava un personaggio di livello 1 fra lupi di livello 2-3, spesso in coppia. Fino al livello 3 i mostri comuni restano vicini al livello di chi gioca, lo notano da più vicino e non chiamano compagni
+- Al primo ingresso la finestra dei comandi copriva quasi tutto lo schermo. Ora sono sette righe, con un pulsante per l'elenco completo
+- Tornando in vita mentre si cambiava mappa poteva comparire un errore nascosto
+
+Resta: i guaritori al livello 1 sono lenti: circa 20 secondi per un lupo, e fra un terzo e metà della vita (`tools/banco/inizio.js`)

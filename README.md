@@ -20,7 +20,7 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Combattimento.** I mostri annunciano una mossa pesante con un cerchio rosso: si esce, si interrompe, si para all’ultimo istante o si regge con lo scudo. Stili con posizione, catene e risposte a parata, blocco e schivata; tipi di danno contro sei tipi di armatura; armi a una mano, a due mani, in asta, doppie e da tiro, da cambiare in combattimento; interruzioni, resistenze e immunità ai controlli; fiato per scatto e stili; guardia, famigli, nuoto e scalata delle mura.
 
-**Guerra.** Portoni, ariete, balista e catapulta, olio bollente, arcieri sulle mura, signori dei castelli, sei reliquie da rubare e difendere, castelli da rivendicare e potenziare con la gilda.
+**Guerra.** Castelli a due porte, con l'ariete da spingere fino al mastio, balista e catapulta, olio bollente, arcieri sulle mura, signori dei castelli, sei reliquie da rubare e difendere, castelli da rivendicare e potenziare con la gilda.
 
 **Regole di guerra.** Fra soldati un sonno dura a lungo ma il primo danno sveglia, e poi si resta immuni per 45 secondi. Un colpo spezza l’incantesimo finché la sua barra non passa la tacca. In lotta il fiato torna piano: colpi di fianco, catene e risposte costano meno del colpo base. Le compagnie, tue e nemiche, scelgono un bersaglio comune, si svegliano a vicenda e indietreggiano insieme. Ogni regno ha la sua arte: Wealdmere addormenta da più lontano, Skarnheim lo fa all’istante con i guaritori, Dúnmorra stordisce con gli incantatori e marcia più veloce. I valori stanno in `js/bilancio.js`, il confronto con il RvR classico in `docs/CONFRONTO.md`.
 

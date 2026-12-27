@@ -27,10 +27,11 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `scontri.js`, `dps.js` | 8 contro 8 fra i regni: `./e.sh eval "SC={liv:[30,48],giri:16}"`, poi `./e.sh evalf scontri.js`, da ripetere: gli esiti si sommano in `ESITI`. Uno scontro costa circa un secondo; sotto i 300 scontri per regno il margine supera i 5 punti. `dps.js`: danno e cure al minuto per ruolo |
 | `signore.js` | un gruppo da 8 contro quattro signori dei sotterranei: esito, durata, caduti. Va provato quando si tocca `js/ai.js` |
 | `veste.js` | quanta gamba buca la stoffa delle vesti lunghe, in sette andature: fotografa la stessa posa con e senza gambe, dall'alto. Deve restare vicino a zero. Una classe per volta, `window.VESTI=[['vate','gaelt',0]]`: sono 420 immagini |
-| `regole.js` | una prova per ogni regola di guerra (controllo, interruzioni, fiato, gruppo, regni) |
+| `regole.js` | una prova per ogni regola di guerra (controllo, interruzioni, fiato, gruppo, regni, assedi, reliquie) |
 | `ritmo.js` | 8 contro 8 fra bot con i numeri usati nel confronto di `docs/CONFRONTO.md`: primo caduto, sonni, lanci interrotti, fuoco comune, fiato. `window.RI = { liv: [30, 50], giri: 10 }` |
 | `novizio.js` | i primi minuti di un personaggio nuovo, giocati da solo: `window.DUR = 600`, dopo `T.nuovo(..., 1, false)`. Livello raggiunto, cadute, tempo in lotta e in cammino. Non usa pozioni: muore più di una persona |
-| `assedio.js` | un gruppo da 8 con ariete contro il castello nemico più vicino, fino alla conquista |
+| `assedio.js` | un gruppo da 8 con ariete contro il castello nemico più vicino: portone, porta del mastio, signore, mentre il resto della guerra va avanti. `window.AS = { lv: 20, zona: 'gola' }` cambia livello e mappa. Va ripetuto: l'esito dipende da chi accorre |
+| `inizio.js` | la prima lotta di ogni classe, contro uno e due lupi: vita persa e secondi |
 | `correzioni.js` | una prova per ogni difetto corretto con la 6.4: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti. Va aggiunta una riga a ogni difetto nuovo |
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
 | `comandi.mjs` | prova con tastiera, clic e file veri: tasti riassegnati, copia e ripresa dei personaggi, misura dei fotogrammi. Si lancia da solo: `node comandi.mjs ../.. 8500 [cartella delle immagini]` |
