@@ -28,7 +28,7 @@ export function integro(S, G) {
   if (!has(ZONES, S.zone)) { S.zone = S.realm; S.pos = null; } if (!Array.isArray(S.pos) || S.pos.length < 2 || !S.pos.every(v => num(v, -5000, 5000))) S.pos = null; if (!num(S.ts, 1, 1e14)) S.ts = Date.now();
   try { G.fix(structuredClone(S)); } catch { return null; } return S;
 }
-const NUMOPT = { bots: [16, 72], vol: [0, 1], mus: [0, 1], amb: [0, 1], sens: [.3, 2], ui: [.8, 1.3], diff: [0, 2], names: [0, 1], flo: [0, 1], ora: [0, 3], meteo: [0, 1], asp: [0, 1], elmo: [0, 1], mbt: [0, 1] };
+const NUMOPT = { bots: [16, 72], vol: [0, 1], mus: [0, 1], amb: [0, 1], sens: [.3, 2], ui: [.8, 1.3], diff: [0, 2], names: [0, 1], flo: [0, 1], ora: [0, 3], meteo: [0, 1], asp: [0, 1], elmo: [0, 1], mbt: [0, 1], riserva: [0, 2] };
 // opzioni e tasti; la qualità grafica resta quella di questo computer
 export function opzioni(o) {
   if (!obj(o)) return null; const r = {}; for (const k in NUMOPT) if (num(o[k], ...NUMOPT[k])) r[k] = o[k];

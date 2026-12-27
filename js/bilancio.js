@@ -41,10 +41,24 @@ export const INTERRUZIONI = {
   mostri: { arma: .4, lontano: .15, attesa: .5 },
 };
 
+// ---------- fiato e stili ----------
+export const FIATO = {
+  // costo degli stili di chi combatte con il vigore (su 100). Il colpo che riesce sempre è il più caro, la risposta a una parata la più economica: nel modello è lo stesso ordine
+  costi: { base: 17, posizione: 11, catena: 10, risposta: 5 },
+  // le armi lente costano di più: nel modello il costo cresce con la lentezza dell'arma
+  presa: { two: 1.15, dual: .95 },
+  // recupero al secondo: in lotta (al livello 5 e al 20: chi comincia ha un solo colpo e non può scegliere), fuori dalla lotta, durante lo scatto. Prima era 10,5 anche in lotta e il fiato non finiva mai
+  recupero: { lotta: [10.5, 7.8], livelli: [5, 20], riposo: 10.5, scatto: 2 },
+  // sotto questa quota la barra avvisa
+  basso: .18,
+};
+
 // ---------- come ragionano i bot ----------
 export const BOT = {
   // quando un soldato spende la Purga: sonno ancora lungo almeno così (i guaritori e i controllori subito, gli altri solo se nessuno può svegliarli), stordimento lungo almeno così con due nemici addosso e meno di questa salute
   purga: { sonno: 5, stord: 1.6, salute: .65 },
+  // sotto questa quota di fiato si risparmia per catene, risposte e colpo finale (bersaglio sotto la seconda quota di salute)
+  fiato: { risparmia: .4, finisci: .3 },
   // chi disturba i maghi nemici: quante volte su dieci fa in tempo, ogni quanto si riassegnano i compiti
   disturbo: { prontezza: .75, ogni: 2.5 },
   // secondi fra una fuga e l'altra per chi lancia e ha un nemico addosso: di norma, e se gli hanno appena spezzato un incantesimo
