@@ -1,4 +1,5 @@
 // Il tempo: ore del giorno, stagioni di luce, meteo. Ogni terra ha i suoi cieli; qui si mescolano.
+import { Tx } from './lingua.js';
 import { THREE } from './gfx.js';
 import { clamp, lerp, sstep } from './util.js';
 
@@ -17,7 +18,7 @@ const PH = {
 };
 // il meteo di ogni terra: [tipo, peso]
 const WX = { dun: [['sereno', 4], ['velato', 3], ['pioggia', 3], ['temporale', 1], ['nebbia', 2]], wea: [['sereno', 5], ['velato', 3], ['pioggia', 2], ['temporale', 1.4], ['nebbia', 1]], ska: [['sereno', 4], ['neve', 4], ['bufera', 1.6], ['velato', 2]], gola: [['sereno', 3], ['velato', 3], ['pioggia', 2], ['temporale', 2], ['nebbia', 1.5]], livide: [['velato', 4], ['temporale', 2.4], ['pioggia', 2], ['nebbia', 2], ['sereno', 2]] };
-export const WXN = { sereno: 'cielo sereno', velato: 'cielo coperto', pioggia: 'pioggia', temporale: 'temporale', nebbia: 'nebbia', neve: 'neve', bufera: 'bufera' };
+export const WXN = { sereno: Tx('cielo sereno'), velato: Tx('cielo coperto'), pioggia: Tx('pioggia'), temporale: Tx('temporale'), nebbia: Tx('nebbia'), neve: Tx('neve'), bufera: Tx('bufera') };
 // cov: nuvole in più, sun: luce diretta, fog: nebbia, wet: bagnato, rain/snow: fiocchi e gocce, wind: vento, dk: cielo scuro
 const WP = { sereno: { cov: -.08, sun: 1.08, fog: .62, sh: .5 }, velato: { cov: .2, sun: .62, fog: 1.15, dk: .12, sh: .25 }, pioggia: { cov: .34, sun: .3, fog: 1.7, wet: 1, rain: .62, wind: .4, dk: .3, sh: .1 }, temporale: { cov: .42, sun: .16, fog: 1.9, wet: 1, rain: 1, wind: 1, dk: .46, storm: 1, sh: 0 }, nebbia: { cov: .14, sun: .5, fog: 2.6, wet: .35, dk: .06, sh: .1 }, neve: { cov: .22, sun: .6, fog: 1.7, snow: .55, wind: .2, dk: .08, sh: .15 }, bufera: { cov: .4, sun: .3, fog: 3.4, snow: 1, wind: 1.3, dk: .2, sh: 0 } };
 const W0 = { cov: 0, sun: 1, fog: 1, wet: 0, rain: 0, snow: 0, wind: 0, dk: 0, storm: 0, sh: .4 };
@@ -34,7 +35,7 @@ export class Day {
   // pesi delle quattro luci
   mix() { const h = this.hour(), a = this.id === 'ska' || this.id === 'livide', n = clamp(1 - sstep(4.6, 6, h) + sstep(19.2, 20.6, h)), g = sstep(7, a ? 9 : 9.4, h) * (1 - sstep(14.5, 17.4, h)), al = a ? 0 : sstep(4.6, 6, h) * (1 - sstep(7, 9.4, h)); return { notte: n, giorno: g * (1 - n), alba: al * (1 - n), sera: Math.max(0, 1 - n - g - al) }; }
   wxn() { return WXN[this.wx]; }
-  name() { const h = this.hour(); return h < 4.8 || h >= 21 ? 'Notte' : h < 7 ? 'Alba' : h < 11.5 ? 'Mattina' : h < 13.5 ? 'Mezzogiorno' : h < 17 ? 'Pomeriggio' : h < 19.6 ? 'Sera' : 'Crepuscolo'; }
+  name() { const h = this.hour(); return h < 4.8 || h >= 21 ? Tx('Notte') : h < 7 ? Tx('Alba') : h < 11.5 ? Tx('Mattina') : h < 13.5 ? Tx('Mezzogiorno') : h < 17 ? Tx('Pomeriggio') : h < 19.6 ? Tx('Sera') : Tx('Crepuscolo'); }
   // direzione della luce e quanto è alta sull'orizzonte
   body(o) { const B = this.S.sun, el0 = B[1] / Math.hypot(...B), az0 = Math.atan2(B[0], B[2]), h = this.hour(); if (!this.on || this.id === 'livide') { o.set(...B).normalize(); return 1; } let el, az, k; if (this.id === 'ska') { const p = h / 24; az = az0 + Math.sin(p * 6.283) * .9; el = .42 + .16 * Math.cos(p * 6.283); k = 1; } else if (h > 5.2 && h < 20) { const p = (h - 5.2) / 14.8; el = Math.max(.02, Math.sin(p * Math.PI) * .86); const p1 = (17.6 - 5.2) / 14.8, e1 = Math.sin(p1 * Math.PI) * .86; el = lerp(el, el * el0 / e1, sstep(.62, .84, p)); az = az0 + (p1 - p) * 2.5; k = sstep(5.3, 6.4, h) * (1 - sstep(18.9, 19.9, h)); } else { const p = ((h - 20 + 24) % 24) / 9.2; el = .3 + .34 * Math.sin(p * Math.PI); az = az0 + 1.2 - p * 1.9; k = sstep(0, .09, p) * (1 - sstep(.91, 1, p)); } const c = Math.sqrt(1 - el * el); o.set(Math.sin(az) * c, el, Math.cos(az) * c); return k; }
   pick(r = Math.random()) { const L = WX[this.id], s = L.reduce((a, q) => a + q[1], 0); r *= s; for (const q of L) if ((r -= q[1]) <= 0) return q[0]; return 'sereno'; }

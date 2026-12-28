@@ -2,7 +2,11 @@
 
 Gioco di ruolo 3D dark fantasy regno contro regno (RvR), per un solo giocatore, nel browser. Tre regni, una frontiera, castelli da assediare con un gruppo di bot contro gruppi di bot.
 
-**Gioca:** https://dantelerario.github.io/brumaferro/
+**Gioca:** https://dantelerario.github.io/brumaferro/ · **Play in English:** https://dantelerario.github.io/brumaferro/?lang=en
+
+In italiano e in inglese: si sceglie dalla schermata iniziale o dalle opzioni, alla voce Interfaccia. Un personaggio passa da una lingua all'altra senza cambiare.
+
+*A single-player 3D dark fantasy realm-versus-realm RPG for the browser: three realms, one frontier, and castles to besiege with a group of bots against groups of bots. Pick the language on the title screen.*
 
 Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un aggiornamento ricarica con Ctrl+F5.
 
@@ -56,7 +60,7 @@ Questi sono i tasti di partenza: si cambiano nelle opzioni, alla voce Tasti. Ogn
 | Z, X | Cavallo, siediti |
 | V, B, N, J, T | Gruppo: attaccate, seguitemi, fermi, ripiegate; assisti |
 | I, O, K, L, M, G | Borsa, personaggio, abilità, missioni, mappa, gruppo |
-| Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti, `/guida` riapre la guida |
+| Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti, `/guida` riapre la guida. Valgono sempre anche i nomi inglesi (`/help`, `/time`, `/follow`…) |
 | H, Esc | Tutti i comandi e la guida, opzioni |
 
 ## Avvio in locale
@@ -86,9 +90,11 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/game.js`, `js/feats.js`, `js/classic.js`, `js/raid.js`, `js/cronaca.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`, `js/panels2.js`: interfaccia
 - `js/tasti.js`: azioni, tasti di partenza e riassegnati, loro nomi. `js/custodia.js`: copia e ripresa dei personaggi da un file. `js/misura.js`: fotogrammi al secondo
 - `js/guida.js`: la guida ai primi passi (schede, segnale, pulsanti illuminati) e l'elenco «Che cosa puoi fare». I livelli a cui si apre ogni cosa stanno in `SOGLIE`, in `js/bilancio.js`
+- `js/lingua.js`: italiano e inglese. I testi restano in italiano nel codice, dentro `Tx`, e `js/en.js` li traduce; i salvataggi restano sempre in italiano, così valgono in tutte e due le lingue
 - `js/fx.js`: urti, proiettili, scie e cerchi magici
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
+- `tools/lingua.mjs`: verifica che ogni testo abbia la sua traduzione e che nessuna sia di troppo
 - `tools/`: script Python che generano le texture in `tex/`
 - `tools/banco/`: banco di prova. Apre il gioco senza scheda grafica, lo fotografa e lo misura; si parte da `LEGGIMI.md`
 - `tools/movimenti/`: dai file BVH ai cicli di marcia di `js/marcia.js`

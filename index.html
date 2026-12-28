@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Brumaferro</title>
-<meta name="claude:search" content="Brumaferro: gioco di ruolo 3D dark fantasy per un solo giocatore, in stile MMORPG regno contro regno (RvR). Scegli fra tre regni ispirati a celti, anglosassoni e vichinghi, quindici razze e quaranta classi, sali di livello con missioni e mostri, recluta compagni bot e assedia castelli contro gruppi di bot nemici.">
+<meta name="claude:search" content="Brumaferro: gioco di ruolo 3D dark fantasy per un solo giocatore, in stile MMORPG regno contro regno (RvR). Scegli fra tre regni ispirati a celti, anglosassoni e vichinghi, quindici razze e quaranta classi, sali di livello con missioni e mostri, recluta compagni bot e assedia castelli contro gruppi di bot nemici. In italiano e in inglese (playable in English).">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@400;600;700&display=swap">
 <script>
+// lingua: quella chiesta con ?lang=, quella già scelta, l'italiano per chi ha già dei personaggi, altrimenti quella del browser
+{ const K = 'brumaferro:lingua', va = l => l === 'it' || l === 'en', q = new URLSearchParams(location.search).get('lang'); let l = q; try { if (!va(l)) l = localStorage.getItem(K) || (/"chars":\{"/.test(localStorage.getItem('brumaferro:v1') || '') ? 'it' : ''); } catch { }
+  window.LINGUA = va(l) ? l : /^it\b/i.test(navigator.language || '') ? 'it' : 'en'; document.documentElement.lang = LINGUA; try { localStorage.setItem(K, LINGUA); if (q) history.replaceState(null, '', location.pathname + location.hash); } catch { } }
 // versione dei file: cambiarla a ogni pubblicazione evita che il browser mescoli moduli vecchi e nuovi
-window.V = '6.7';
-{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai algebra arms arsenale audio beast bestie bestie2 bilancio build capelli char classi classi3 classic corpi cronaca custodia data day drago dungeon env feats flora forme fx game gesti gfx guida home icons incarichi life luce main mano marcia merci missioni misura models mondi mostri nav panels panels2 places raid rig rules sdf siege signori sim siti2 storie tasti terrain testa terre ui util via voices volto war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
+window.V = '6.8';
+{ const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai algebra arms arsenale audio beast bestie bestie2 bilancio build capelli char classi classi3 classic corpi cronaca custodia data day drago dungeon en env feats flora forme fx game gesti gfx guida home icons incarichi life lingua luce main mano marcia merci missioni misura models mondi mostri nav panels panels2 places raid rig rules sdf siege signori sim siti2 storie tasti terrain testa terre ui util via voices volto war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
 </script></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="fade"></div>
 <div id="load"><h1>Brumaferro</h1><p id="ltx">Si affilano le lame</p><div class="lbar"><i id="lb"></i></div><p id="ltip"></p></div>
+<script>if (LINGUA === 'en') document.getElementById('ltx').textContent = 'Sharpening the blades';</script>
 <div id="screen"></div>
 <div id="hud" hidden>
   <div id="plates"></div><div id="segno" hidden><i></i><span></span></div><div id="floats"></div>

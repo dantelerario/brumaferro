@@ -1,4 +1,5 @@
 // Sotterranei: stanze e corridoi su griglia, con muri, volte, luci e popolazione.
+import { Tx } from './lingua.js';
 import { V, clamp, rng, hex, TAU } from './util.js';
 import * as BB from './build.js';
 import { layBassi } from './terre.js';
@@ -61,7 +62,7 @@ export function buildDungeon(W, id) { const P = W.plan = new Plan(id), L = P.L, 
     if (i === L.r.length - 1 && id !== 'nero' || id === 'nero' && i === 9) { const z = R.z - R.hz + 3; for (let s = 0; s < 3; s++) { g.box(R.x, .16 + s * .32, z - s * .5 + .4, 4.4 - s * .9, .17, 2.6 - s * .6, 'stoneD', { b: .04 }); } g.cbox(R.x, z, 4.4, 2.6, 0, .34); g.box(R.x, 1.9, z - .9, 1, .9, .7, dk); g.box(R.x, 3.6, z - 1.5, 1.2, 2.6, .25, dk, { tp: .3 }); for (const s of [1, -1]) { g.box(R.x + s * 1.1, 2.6, z - .8, .2, .5, .7, dk); BB.brazier(g, R.x + s * 5.6, 0, z, 1.4, th.glow); } g.banner(R.x, R.h - .8, z - 2.2, 0, 2.2, 4.4, 'x'); step(9); } });
   flush();
   // ingressi
-  L.in.forEach((i, k) => { const R = P.room(i), no = id === 'nero' && i === 6, s = no ? -1 : 1, x = R.x, z = R.z + s * (R.hz - 1.4), ry = no ? 0 : Math.PI; th.kind === 'casa' ? BB.door(g, x, 0, z + 1.05, 1.5, 2.6, ry) : BB.arch(g, x, z, ry, .8, 'stoneD', th.glow); W.objs.push({ kind: 'exit', x, z, r: 3, n: 'Uscita' }); W.entries ||= []; W.entries.push([x, z - s * 4.5, 1, ry]); if (id === 'nero') W.npcSpots.push({ role: 'sigilli', x: x + 5, z: z - s * 2.2, ry: ry - s * .5, realm: ['dun', 'wea', 'ska'][k], place: 'Nerofondo' }); }); flush();
+  L.in.forEach((i, k) => { const R = P.room(i), no = id === 'nero' && i === 6, s = no ? -1 : 1, x = R.x, z = R.z + s * (R.hz - 1.4), ry = no ? 0 : Math.PI; th.kind === 'casa' ? BB.door(g, x, 0, z + 1.05, 1.5, 2.6, ry) : BB.arch(g, x, z, ry, .8, 'stoneD', th.glow); W.objs.push({ kind: 'exit', x, z, r: 3, n: Tx('Uscita') }); W.entries ||= []; W.entries.push([x, z - s * 4.5, 1, ry]); if (id === 'nero') W.npcSpots.push({ role: 'sigilli', x: x + 5, z: z - s * 2.2, ry: ry - s * .5, realm: ['dun', 'wea', 'ska'][k], place: Tx('Nerofondo') }); }); flush();
   // popolazione
   W.camps = L.c.map(([m, a, b, rm, c]) => { const R = P.room(rm); return [m, a, b, R.x, R.z - (m.includes('_b') ? R.hz * .45 : 0), Math.min(R.hx, R.hz) * .72, c]; });
 }

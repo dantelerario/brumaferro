@@ -1,3 +1,4 @@
+window.Tx = (await import('./js/lingua.js')).Tx; // per confrontare i testi in tutte e due le lingue
 window.T = Object.assign(window.T || {}, {
   // avanza il gioco senza disegnare: simulazione, effetti, luce e interfaccia allo stesso passo del gioco vero
   run(sec, dt = 1 / 60) { const n = Math.round(sec / dt); for (let i = 0; i < n; i++) { G.sim(dt); G.fx.update(dt, G.cam); G.env.update(dt, G.cam, G.me.pos); G.world.tick(dt); G.ui.update(dt); } },
