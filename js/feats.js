@@ -5,6 +5,7 @@ import { ZONES, REALMS, PLACES, RK } from './zones.js';
 import { Engine, RELICS } from './siege.js';
 import { makeBot, lookOf, COMP } from './war.js';
 import { hostile } from './sim.js';
+import { SOGLIE } from './bilancio.js';
 import { clamp, hyp, damp, angDiff, TAU } from './util.js';
 const SAL = ['Salute a te.', 'Che il ferro ti sia leggero.', 'Di nuovo in piedi, vedo.'], RES = ['Va bene.', 'Se lo dici tu.', 'Ti seguo.', 'Meno parole, più acciaio.', 'Capito.', 'Parli troppo per uno che deve morire.', 'Eh.'];
 export const Feats = {
@@ -30,7 +31,7 @@ export const Feats = {
   // ---------- usura, morte, legame ----------
   wear(n) { if (!n || Math.random() > .035) return; const g = Object.values(this.sv.gear).filter(Boolean); if (!g.length) return; const i = g[Math.floor(Math.random() * g.length)]; i.co = Math.max(10, (i.co ?? 100) - 1); if (i.co === 69) { this.ui.toast(`${i.n} si sta rovinando: falla riparare`); this.me.stats(); } else if (i.co < 69 && i.co % 5 === 0) this.me.stats(); },
   bindHere(o) { const y = this.world.h(o.x, o.z), f = this.free(o.x + 2.4, o.z + 2); this.sv.bind = { z: this.world.id, p: [f[0], f[1], y + 1.5, Math.PI], n: o.place }; this.ui.toast(`Ti sei legato a ${o.place}`); this.fx.ring(this.me.pos, 2.2, REALMS[this.sv.realm].col, 1, { rune: 1 }); this.snd.play('quest'); this.save(); },
-  fallen(by) { const S = this.sv, me = this.me; this.deathBy = by; if (!by || by.realm !== 'mob' || S.lv < 6) return; const lost = Math.min(S.xp, Math.round(D.xpNeed(S.lv) * .03)); S.xp -= lost; S.pen = Math.min(3, (S.pen || 0) + 1); if (lost > 0) S.grave = { z: this.world.id, x: me.pos.x, zz: me.pos.z, y: me.pos.y, xp: Math.round(lost * .7) }; this.ui.log(`Perdi ${lost} esperienza. Prega sulla tua lapide per riaverne una parte`, 'in'); this.putGrave(); },
+  fallen(by) { const S = this.sv, me = this.me; this.deathBy = by; if (!by || by.realm !== 'mob' || S.lv < SOGLIE.lapide) return; const lost = Math.min(S.xp, Math.round(D.xpNeed(S.lv) * .03)); S.xp -= lost; S.pen = Math.min(3, (S.pen || 0) + 1); if (lost > 0) S.grave = { z: this.world.id, x: me.pos.x, zz: me.pos.z, y: me.pos.y, xp: Math.round(lost * .7) }; this.ui.log(`Perdi ${lost} esperienza. Prega sulla tua lapide per riaverne una parte`, 'in'); this.putGrave(); },
   putGrave() { const g = this.sv.grave; if (this.graveM) { this.graveM.removeFromParent(); this.graveM = null; } if (!g || g.z !== this.world.id) return; const m = this.graveM = new THREE.Group(), s = new THREE.Mesh(new THREE.BoxGeometry(.75, 1.25, .2), new THREE.MeshStandardMaterial({ color: 0x77757c, roughness: .9 })); s.position.y = .6; s.rotation.set(-.06, .1, .04); s.castShadow = true; const c = new THREE.Mesh(new THREE.BoxGeometry(.08, .5, .03), new THREE.MeshBasicMaterial({ color: 0x9fd0ff })); c.position.set(.02, .78, .11); m.add(s, c); m.position.set(g.x, this.world.ground(g.x, g.zz, g.y + 1) - .05, g.zz); this.scene.add(m); },
   pray() { const g = this.sv.grave; this.job('Preghi sulla lapide', 3, 'chant', () => { this.xp(g.xp); this.sv.grave = null; this.putGrave(); this.fx.rise(this.me.pos, 0x9fd0ff, 26, .7, { h: 2.4 }); this.snd.play('heal'); this.save(); }); },
   // azione con barra che si interrompe muovendosi o combattendo

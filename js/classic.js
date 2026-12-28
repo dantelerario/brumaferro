@@ -5,6 +5,7 @@ import { ZONES, REALMS, RK } from './zones.js';
 import { hostile } from './sim.js';
 import { clamp, hyp, rng } from './util.js';
 import { POIS, FRE, PROC } from './merci.js';
+import { SOGLIE } from './bilancio.js';
 
 export const Classico = {
   // ---------- famigli ----------
@@ -16,7 +17,7 @@ export const Classico = {
   // ---------- vie di base: la classe si sceglie a livello 5 ----------
   pathOf(S = this.sv) { return D.CK.filter(k => D.CLASS[k].r === S.realm && D.baseOf(D.CLASS[k]) === S.base && D.CLASS[k].races.includes(S.race)); },
   className(S = this.sv) { return S.base ? D.BASI[S.base].n : D.CLASS[S.cls].n; },
-  choose(cls) { const S = this.sv; if (!S.base || S.lv < 5 || !this.pathOf().includes(cls)) return; const from = S.cls; delete S.base; S.cls = cls; S.bar = null; S.off = null; S.auto = 1; S.spec = null; if (from !== cls) { const sp = Object.entries(S.at0), old = D.CAT[from], nu = D.CAT[cls], o = {}; for (const [k, v] of sp) { const i = old.indexOf(k); o[i >= 0 ? nu[i] : k] = (o[i >= 0 ? nu[i] : k] || 0) + v; } if (sp.every(([k]) => old.includes(k))) S.at0 = o; } this.ui.closeAll(); this.save(); this.enter(S.zone, S.pos || undefined).then(() => { this.ui.banner(D.CLASS[cls].n, 'La tua via è scelta'); this.snd.play('win'); this.fx.rise(this.me.pos, REALMS[S.realm].col, 50, .9, { h: 3 }); }); },
+  choose(cls) { const S = this.sv; if (!S.base || S.lv < SOGLIE.classe || !this.pathOf().includes(cls)) return; const from = S.cls; delete S.base; S.cls = cls; S.bar = null; S.off = null; S.auto = 1; S.spec = null; if (from !== cls) { const sp = Object.entries(S.at0), old = D.CAT[from], nu = D.CAT[cls], o = {}; for (const [k, v] of sp) { const i = old.indexOf(k); o[i >= 0 ? nu[i] : k] = (o[i >= 0 ? nu[i] : k] || 0) + v; } if (sp.every(([k]) => old.includes(k))) S.at0 = o; } this.ui.closeAll(); this.save(); this.enter(S.zone, S.pos || undefined).then(() => { this.ui.banner(D.CLASS[cls].n, 'La tua via è scelta'); this.snd.play('win'); this.fx.rise(this.me.pos, REALMS[S.realm].col, 50, .9, { h: 3 }); }); },
 
   // ---------- veleni ----------
   venom(u, t) { const P = u.pois, v = POIS[P.k]; if (!v || t.kind === 'door' || t.look?.st === 'none' || Math.random() > .3) return; this.poisT = 0; u.poT = this.time + 2.5; for (const f of v.fx) this.cb.eff(u, { n: v.n, ic: 'poison', fx: v.fx }, t, f, .9 + .1 * (P.q || 1)); if (u === this.me) { if (--P.c <= 0) { this.ui.toast(`La lama è asciutta: ${v.n} finito`, 1); u.pois = this.sv.pois = null; } this.ui.dirty = true; } },

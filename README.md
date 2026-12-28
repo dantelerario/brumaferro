@@ -12,6 +12,8 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Un mondo che si muove.** Giorno e notte in 48 minuti, con pioggia, temporali, nebbia, neve e bufere diverse per terra. 74 luoghi da scoprire, ognuno con la sua storia. Greggi, cervi, lepri, volpi, cani, corvi, gabbiani, lucciole. Gli abitanti lavorano, si ritrovano al fuoco la sera e la notte vanno a dormire; raccontano, danno notizie della guerra vera, chiedono favori.
 
+**Primi passi.** Al primo ingresso si sceglie se farsi accompagnare. La guida mostra una scheda piccola per volta e passa da sola alla successiva: muoversi, prima missione, mappa, mercanti, prima lotta, borsa, viaggio, poi le cinque persone e cose utili della capitale. Un segnale verde acqua indica dove andare, nel mondo e sulle mappe; i pulsanti che servono si illuminano. Si può saltare un passo, chiuderla e riprenderla con `/guida` o dai comandi, dove resta anche l'elenco «Che cosa puoi fare», con il livello a cui si apre ogni cosa.
+
 **Personaggio.** 15 razze, 40 classi (difensori, assaltatori, ibridi, guaritori, incantatori, evocatori, controllori, arcieri, assassini), 14 abilità per classe, livello massimo 50. Si sceglie la classe subito, oppure si parte da una via di base e si sceglie al livello 5. Ogni classe ha una Via in cinque prove, con armatura e arma proprie. Diciassette posti per l'equipaggiamento, dodici corredi con bonus a tre, cinque e sette pezzi. L'equipaggiamento indossato si vede addosso e la stoffa si può tingere. Otto attributi con punti da distribuire, tre rami di specializzazione per classe, gradi e abilità di regno pagate con la gloria.
 
 **Creature.** Duecento, dai lupi ai troll: goblin, giganti, scheletri, uomini albero, golem, elementali, arpie, serpenti, ragni, scorpioni, vespe, funghi, spettri e draghi.
@@ -54,8 +56,8 @@ Questi sono i tasti di partenza: si cambiano nelle opzioni, alla voce Tasti. Ogn
 | Z, X | Cavallo, siediti |
 | V, B, N, J, T | Gruppo: attaccate, seguitemi, fermi, ripiegate; assisti |
 | I, O, K, L, M, G | Borsa, personaggio, abilità, missioni, mappa, gruppo |
-| Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti |
-| H, Esc | Tutti i comandi, opzioni |
+| Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti, `/guida` riapre la guida |
+| H, Esc | Tutti i comandi e la guida, opzioni |
 
 ## Avvio in locale
 
@@ -83,6 +85,7 @@ Poi apri http://localhost:8000. Three.js viene caricato da jsDelivr, quindi serv
 - `js/sim.js`: combattimento. `js/ai.js`: bot. `js/war.js`, `js/siege.js`: guerra, macchine, reliquie
 - `js/game.js`, `js/feats.js`, `js/classic.js`, `js/raid.js`, `js/cronaca.js`: partita, salvataggi e sistemi di gioco. `js/ui.js`, `js/panels.js`, `js/panels2.js`: interfaccia
 - `js/tasti.js`: azioni, tasti di partenza e riassegnati, loro nomi. `js/custodia.js`: copia e ripresa dei personaggi da un file. `js/misura.js`: fotogrammi al secondo
+- `js/guida.js`: la guida ai primi passi (schede, segnale, pulsanti illuminati) e l'elenco «Che cosa puoi fare». I livelli a cui si apre ogni cosa stanno in `SOGLIE`, in `js/bilancio.js`
 - `js/fx.js`: urti, proiettili, scie e cerchi magici
 - `js/audio.js`, `audio/`: effetti, ambiente e colonna sonora
 - `tools/controlla.py`: verifica che ogni modulo sia nell'elenco di `index.html` e davvero collegato al gioco. Da lanciare prima di pubblicare
