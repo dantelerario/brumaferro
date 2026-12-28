@@ -8,6 +8,7 @@ export const RK = ['dun', 'wea', 'ska'];
 
 import { terre } from './terre.js';
 import { mondi } from './mondi.js';
+import { SOGLIE } from './bilancio.js';
 export const ZONES = {
   dun: {
     n: 'Dúnmorra', sub: 'Brughiera dei Clan', portals: [[-206, -128, .9, 'd_dun', 'Radici di Arhen']], realm: 'dun', size: 900, water: 0, lv: [1, 25], music: 0, st: 'dun',
@@ -84,5 +85,7 @@ export const PLACES = {
 };
 terre(ZONES, PLACES);
 mondi(ZONES, PLACES);
+// da che livello l'obelisco porta in una terra nuova
+export const apre = z => z.lv[0] - SOGLIE.anticipo;
 // da quale terra si entra in un luogo
 export const parentOf = (id, rk) => Object.keys(ZONES).find(z => z !== id && (ZONES[z].portals || []).some(p => p[3] === id) && (!ZONES[z].realm || ZONES[z].realm === rk || !rk)) || rk;

@@ -76,6 +76,10 @@ export const PRIMI = {
   livello: 3, sopra: [0, 1, 1], vista: .6, soli: 1,
 };
 
+// ---------- da che livello si apre ciò che si apre ----------
+// classe: scelta dal maestro d'armi per chi parte da una via di base; lapide: da qui cadere costa esperienza; anticipo: quanti livelli prima l'obelisco porta in una terra nuova
+export const SOGLIE = { classe: 5, lapide: 6, frontiera: 15, nero: 30, drago: 45, anticipo: 4 };
+
 // ---------- assedi ----------
 export const ASSEDIO = {
   // due porte, come nel modello: vita in volte la potenza di un soldato di quel livello; quanto in più per il castello grande e per ogni livello di rivendicazione
