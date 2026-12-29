@@ -8,7 +8,7 @@
 { const K = 'brumaferro:lingua', va = l => l === 'it' || l === 'en', q = new URLSearchParams(location.search).get('lang'); let l = q; try { if (!va(l)) l = localStorage.getItem(K) || (/"chars":\{"/.test(localStorage.getItem('brumaferro:v1') || '') ? 'it' : ''); } catch { }
   window.LINGUA = va(l) ? l : /^it\b/i.test(navigator.language || '') ? 'it' : 'en'; document.documentElement.lang = LINGUA; try { localStorage.setItem(K, LINGUA); if (q) history.replaceState(null, '', location.pathname + location.hash); } catch { } }
 // versione dei file: cambiarla a ogni pubblicazione evita che il browser mescoli moduli vecchi e nuovi
-window.V = '6.8';
+window.V = '6.8.1';
 { const im = { three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js' }; for (const m of 'ai algebra arms arsenale audio beast bestie bestie2 bilancio build capelli char classi classi3 classic corpi cronaca custodia data day drago dungeon en env feats flora forme fx game gesti gfx guida home icons incarichi life lingua luce main mano marcia merci missioni misura models mondi mostri nav panels panels2 places raid rig rules sdf siege signori sim siti2 storie tasti terrain testa terre ui util via voices volto war world zones'.split(' ')) im['./js/' + m + '.js'] = './js/' + m + '.js?v=' + V; const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: im }); document.head.append(s); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/ui.css?v=' + V; document.head.append(l); }
 </script></head>
 <body>
