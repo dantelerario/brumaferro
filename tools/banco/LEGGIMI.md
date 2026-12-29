@@ -43,6 +43,7 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `effetti.js` | urti, proiettili e mani che lanciano, visti di lato |
 | `sella.js` | chi cavalca, popolo per popolo, da più lati: `./st.sh sella.js sella.jpg`. `window.SELLA = [['vincolo', 'nisse', 1]]`, `window.ANG`, `window.VEL` cambiano personaggi, lati e andatura. La misura è in `correzioni.js`: sedere sul cuoio, gambe fuori dai fianchi |
 | `cavallo.js` | il cavallo da vicino: testa, petto, zampe, sella, dietro. `window.QK = 'mule'` per il mulo, `window.LL` da 0 a 3 per il dettaglio |
+| `muso.js` | solo la testa del cavallo, da sei lati, col dettaglio più fine: è la parte dove si vede subito se le proporzioni non tornano. `window.QK = 'mule'` per il mulo, `window.LL` per il dettaglio |
 | `andature.js` | cavallo fermo, al passo, al trotto e al galoppo, sei fotogrammi ciascuno. Zoccoli a terra e scivolamento si misurano in `correzioni.js` |
 | `cavalli.js` | cavallo, mulo e altre bestie ai diversi livelli di dettaglio |
 | `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |

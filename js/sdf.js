@@ -37,7 +37,7 @@ export class Sculpt {
 }
 
 // distanza da un profilo: il tratto più vicino nel piano di mezzo dà centro, raggi e verso
-function tubo(p, x, y, z) { const L = p.L; let bd = 1e9, bi = 0, bt = 0; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], ey = b[1] - a[1], ez = b[2] - a[2]; let t = ((y - a[1]) * ey + (z - a[2]) * ez) / (ey * ey + ez * ez); t = t < 0 ? 0 : t > 1 ? 1 : t; const u = y - a[1] - ey * t, w = z - a[2] - ez * t, r = (a[4] + a[5] + (b[4] + b[5] - a[4] - a[5]) * t) * .5, q = Math.sqrt(u * u + w * w) - r; if (q < bd) { bd = q; bi = i; bt = t; } }
+function tubo(p, x, y, z) { const L = p.L; let bd = 1e9, bi = 0, bt = 0; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], ey = b[1] - a[1], ez = b[2] - a[2]; let t = ((y - a[1]) * ey + (z - a[2]) * ez) / (ey * ey + ez * ez); t = t < 0 ? 0 : t > 1 ? 1 : t; const u = y - a[1] - ey * t, w = z - a[2] - ez * t, q = u * u + w * w; /* il più vicino e basta: togliendo il raggio, dove il tubo si assottiglia vinceva il tratto accanto e la pelle veniva a scaletta */ if (q < bd) { bd = q; bi = i; bt = t; } }
   const a = L[bi], b = L[bi + 1], g = k => a[k] + (b[k] - a[k]) * bt, ey = b[1] - a[1], ez = b[2] - a[2], l = Math.sqrt(ey * ey + ez * ez), ty = ey / l, tz = ez / l, dy = y - g(1), dz = z - g(2), rx = g(3), dn = dy * tz - dz * ty, dt = dy * ty + dz * tz, rn = dn > 0 ? g(4) : g(5), capo = (bi === 0 && bt === 0) || (bi === L.length - 2 && bt === 1), rt = capo ? Math.min(rx, rn) * (p.punta ?? .8) : rn;
   const X = Math.abs(x - g(0)) / rx, N = Math.abs(dn) / rn, T = Math.abs(dt) / rt, e = p.e, s = X ** e + N ** e + T ** e; if (s < 1e-9) return -Math.min(rx, rn); const k0 = s ** (1 / e), h = Math.sqrt((X ** (e - 1) / rx) ** 2 + (N ** (e - 1) / rn) ** 2 + (T ** (e - 1) / rt) ** 2) / k0 ** (e - 1); return (k0 - 1) / h; }
 let CELL = .015; // passo della griglia in lavorazione: le stoffe non scendono mai sotto
@@ -148,12 +148,12 @@ function buildPart(part, S, out, rigW, lod) {
   // attributi per vertice
   const B = 0.12, bins = new Map(), key = (a, b, c) => (a + 50) * 1e6 + (b + 50) * 1e3 + c + 50;
   prims.forEach((p, i) => { if (p.op === 1) return; for (let a = Math.floor((p.lo[0] - .03) / B); a <= Math.floor((p.hi[0] + .03) / B); a++) for (let b = Math.floor((p.lo[1] - .03) / B); b <= Math.floor((p.hi[1] + .03) / B); b++) for (let c = Math.floor((p.lo[2] - .03) / B); c <= Math.floor((p.hi[2] + .03) / B); c++) { const K = key(a, b, c); (bins.get(K) || bins.set(K, []).get(K)).push(p); } });
-  const h = cell * .8, ds = [], W = new Float32Array(64);
+  const h = cell * (part.piano || .8), ds = [], W = new Float32Array(64);
   for (let i = 0; i < vs.length; i += 3) {
     const x = vs[i], y = vs[i + 1], z = vs[i + 2];
     let gx = smp(x + h, y, z) - smp(x - h, y, z), gy = smp(x, y + h, z) - smp(x, y - h, z), gz = smp(x, y, z + h) - smp(x, y, z - h); const gl = Math.hypot(gx, gy, gz) || 1; gx /= gl; gy /= gl; gz /= gl;
     let ao = 0; for (let s = 1; s <= 4; s++) { const e = .012 + .024 * s * (s * .5 + .5); ao += clamp(smp(x + gx * e, y + gy * e, z + gz * e) / e, 0, 1) * (s < 3 ? .28 : .22); }
-    const e2 = Math.max(cell * 1.6, .014), lap = (smp(x + e2, y, z) + smp(x - e2, y, z) + smp(x, y + e2, z) + smp(x, y - e2, z) + smp(x, y, z + e2) + smp(x, y, z - e2)) / e2; // convessità
+    const e2 = part.piano ? cell * 2 : Math.max(cell * 1.6, .014), lap = (smp(x + e2, y, z) + smp(x - e2, y, z) + smp(x, y + e2, z) + smp(x, y - e2, z) + smp(x, y, z + e2) + smp(x, y, z - e2)) / e2; // convessità
     const L = bins.get(key(Math.floor(x / B), Math.floor(y / B), Math.floor(z / B))) || prims; ds.length = 0; let mn = 9, top = null, paint = null;
     for (const p of L) { if (p.op === 1) continue; const d = ev(p, x, y, z); if (p.op === 2) { if (d < .003) paint = p; continue; } ds.push(d, p); if (d < mn) { mn = d; top = p; } }
     // materiali: il più vicino vince, con una fusione stretta

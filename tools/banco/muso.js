@@ -1,0 +1,3 @@
+// solo la testa: di lato, tre quarti, davanti, dal basso
+const a = await T.actor({ quad: window.QK || 'horse', tint: 0x2a4a7a }, 0), s = T.sheet(6, 960, 800, 3); T.studio(true); await a.m.need(3, 0); for (let i = 0; i < 40; i++) a.update(1/60, 0, 0, 3); a.mesh.geometry = a.m.geo[window.LL ?? 3];
+const p = a.g.position; for (const [ang, d, su, f, l] of [[1.57, 3, 0, 20, 'lato'], [.8, 3, .1, 20, 'tre quarti'], [0, 3, -.1, 20, 'davanti'], [.45, 3, .9, 20, 'dall alto'], [1.2, 3, -.5, 20, 'dal basso'], [2.2, 3.2, .5, 22, 'come si gioca']]) { const t = [0, 1.86, 1.12]; T.shot(p.x + Math.sin(ang) * d, p.y + t[1] + su, p.z + t[2] + Math.cos(ang) * d, p.x, p.y + t[1], p.z + t[2], f); s.add(l); } a.dispose(); T.studio(false); return s.url();
