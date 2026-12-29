@@ -3,6 +3,7 @@ import { Sculpt, Hard, mat } from './sdf.js';
 import { V, rng, lerp } from './util.js';
 import { sculptChar, RACES, LOOK, joints, B } from './char.js';
 import { BEASTS, sculptQuad, sculptSpider } from './beast.js';
+import { sculptCavallo } from './cavallo.js';
 import { sculptCorpo } from './corpi.js';
 import { weaponMesh } from './arms.js';
 const { sin, cos, PI, abs } = Math, both = f => { f(1); f(-1); }, X = (p, s) => [p[0] * s, p[1], p[2]], bn = (n, s) => B[n + (s > 0 ? 'L' : 'R')];
@@ -46,4 +47,4 @@ function golem(d) { const J = joints(d.race, 0), c = d.col ?? 0x6a665e, M = { a:
   const g = new Hard(M); both(s => g.ball([.045 * s, 1.69, .118], .0165, 'g', 8, [1.5, .7, 1])); for (const [a, b] of [[[-.06, 1.44, .15], [.0, 1.34, .162]], [[0, 1.34, .162], [.07, 1.4, .155]], [[0, 1.34, .162], [-.02, 1.22, .15]]]) g.rod(a, b, .009, .007, 'g', 5); S.mesh(g, B.chest); if (d.wp) mano(S, J, { ...M, met: mat(0x5c5850, 4, .5, .8), met2: mat(0x3e3c38, 4, .6, .75), trim: mat(0x7a6438, 4, .45, .75), cl: M.m, cl2: M.b, glow: M.g, bone: M.a, white: M.a, feather: M.b, leaf: M.m, fur: M.m, dark: M.b, ice: M.g }, d, d.wp.split(',')); void lerp; return { S, rigW: () => [[0, 1]] }; }
 // lod: finezza della griglia; da qui nasce anche il dettaglio dei solidi (Hard.q)
 export const sculptAny = (d, lod = 1.32) => { Hard.q = lod < 1.2 ? 3 : lod < 1.7 ? 2 : lod < 3 ? 1 : 0; return forma(d); };
-const forma = d => d.quad ? sculptQuad(d.quad, d) : typeof d.spider === 'string' ? sculptCorpo(d) : d.spider ? sculptSpider(d) : d.corpo === 'ossa' ? ossa(d) : d.corpo === 'albero' ? albero(d) : d.corpo === 'golem' ? golem(d) : sculptChar(d, Hard.q);
+const forma = d => d.quad === 'horse' || d.quad === 'mule' ? sculptCavallo(d) : d.quad ? sculptQuad(d.quad, d) : typeof d.spider === 'string' ? sculptCorpo(d) : d.spider ? sculptSpider(d) : d.corpo === 'ossa' ? ossa(d) : d.corpo === 'albero' ? albero(d) : d.corpo === 'golem' ? golem(d) : sculptChar(d, Hard.q);

@@ -121,14 +121,14 @@ const HB = .07, ZB = .105, HH = .08, ZH = .055, pernoY = p => p > 0 ? -HB + HB *
 // quanto del moto catturato passa alle braccia, per impugnatura: destra, sinistra
 const BRACCIA = { free: [1, 1], shield: [.6, .16], dual: [.8, .8], two: [.3, 0], staff: [.34, .95], bow: [.95, .42], spear: [.34, .16] };
 
-class RawSkeleton extends THREE.Skeleton { constructor(n) { super(Array.from({ length: n }, () => new THREE.Bone())); this.computeBoneTexture(); } update() { this.boneTexture.needsUpdate = true; } }
+export class RawSkeleton extends THREE.Skeleton { constructor(n) { super(Array.from({ length: n }, () => new THREE.Bone())); this.computeBoneTexture(); } update() { this.boneTexture.needsUpdate = true; } }
 
 // quanto si chiudono le mani vuote in ogni gesto: 0 distese, .4 ad artiglio, 1 a pugno
 { const DITA = { cura: .12, coro: .08, maledici: .42, evoca: .38, grido: .95, scudo: .03, fuoco: .22, gelo: .2, folgore: .1, ombra: .42, radici: .3, sonno: .15, luce: .05, benedici: .08, svelto: .85, scoppio: .14, risveglia: .08, cast: .16, release: .06, raise: .05, talk: .2, cheer: .95, salute: .06, point: .3, laugh: .45, clap: .1, chant: .1, warm: .08, kick: .9, carry: .35, drink: .7, bash: .9, leap: .8, throwx: .5, work: 1, broom: 1, fish: 1, dodgeL: .7, dodgeR: .7, dodgeB: .7, death: .28, deathB: .28, deathK: .28, knock: .3 }; for (const n in DITA) for (const k of [n, n + '!']) if (CLIPS[k]) CLIPS[k].dita ??= DITA[n]; }
 // in veste lunga il piede che torna avanti non si alza oltre questa misura, altrimenti il polpaccio buca la stoffa
 const BASSO = .15, BORDO = .02;
 // in sella: verso cui sporge il ginocchio (fuori, su, avanti) e quanto si piega ogni tratto del mantello per posarsi sulla groppa
-const GINO = [.55, .3, 1], MANTO = [.26, .6, .24];
+const GINO = [.55, .3, 1], MANTO = [.26, .92, .08];
 export class HumanRig {
   constructor(race, sex, stance = 'free', seed = 0) {
     this.fem = sex ? 1 : 0; this.oz = 3 + (seed * 7.7) % 9; this.bind = bonePositions(race, sex); this.J = joints(race, sex); this.skel = new RawSkeleton(this.bind.length); this.stance = stance; this.p = new Float32Array(N); this.cur = new Float32Array(N); this.snap = new Float32Array(N); this.act = null; this.ph = seed % 1; this.t = seed * 7; this.war = 0; this.sp = 0; this.ck = [0, 0, 0]; this.ckv = [0, 0, 0]; this.crouch = 0; this.ride = 0; this.sella = null; this.hitT = 9; this.air = 0; this.swim = 0; this.climb = 0; this.lkY = 0; this.lkP = 0; this.turn = 0; this.ax = this.az = this.bank = 0; this.spinY = 0; this.fyaw = 0; this.sb = 0; this.hs = 0; this.land = 0; this.vx = this.vz = 0; this.sd = seed * 3.1; this.pd = [15, 18].map(i => ({ on: 0, x: this.bind[i][0], y: 0, z: this.bind[i][2], w: 0, ox: 0, oy: 0, oz: 0, ow: 0, st: 1, d: .2 })); this.gio = 0;
@@ -301,7 +301,7 @@ export class QuadRig {
       if (this.suolo && !de) { const e = this.gz ||= [0, 0, 0, 0]; e[i] = damp(e[i], clamp(this.suolo(H[0], H[2]), -.9, .9), 20, dt); H[1] += e[i]; }
       if (de) H = V.mix(H, V.add(T, mv(R0, [0, -L * .7, (fr ? .25 : -.2) * L])), de); if (de && H[1] < .05) H[1] = .05;
       const l1 = V.len(V.sub(b[o + 1], b[o])), l2 = V.len(V.sub(b[o + 2], b[o + 1])), k = ik2(T, H, l1, l2, mv(RR, fr ? [0, 0, -1] : [0, 0, 1])), dU = V.sub(k.E, T), dF = V.sub(k.H, k.E), b1 = V.sub(b[o + 1], b[o]), b2 = V.sub(b[o + 2], b[o + 1]), X = mv(RR, [1, 0, 0]); put(M, o, mm(basis(dU, X), T3(basis(b1, [1, 0, 0]))), T, b[o]); put(M, o + 1, mm(basis(dF, X), T3(basis(b2, [1, 0, 0]))), k.E, b[o + 1]); put(M, o + 2, mm(eul(q > duty ? .7 * m : 0, 0, 0), de > .3 ? R0 : [1, 0, 0, 0, 1, 0, 0, 0, 1]), k.H, b[o + 2]); }
-    let Rt = R0, pt = V.add(p0, mv(R0, V.sub(b[18], b[0]))); for (let i = 0; i < 3; i++) { Rt = mm(Rt, eul(-(.12 + gal * .25) * m + sin(t * 1.3 - i * .6) * .05 - .1 * war - .15 * st, sin(t * (2 + sp) - i * .8) * (.12 + .1 * m) - this.wy * .06, 0)); if (i) pt = V.add(pt, mv(this._rt, V.sub(b[18 + i], b[17 + i]))); put(M, 18 + i, Rt, pt, b[18 + i]); this._rt = Rt; } if (Q.tack) { M.copyWithin(21 * 16, 16, 32); M.copyWithin(22 * 16, 16, 32); M.copyWithin(23 * 16, 32, 48); }
+    let Rt = R0, pt = V.add(p0, mv(R0, V.sub(b[18], b[0]))); for (let i = 0; i < 3; i++) { Rt = mm(Rt, eul(-(.12 + gal * .25) * m + sin(t * 1.3 - i * .6) * .05 - .1 * war - .15 * st, sin(t * (2 + sp) - i * .8) * (.12 + .1 * m) - this.wy * .06, 0)); if (i) pt = V.add(pt, mv(this._rt, V.sub(b[18 + i], b[17 + i]))); put(M, 18 + i, Rt, pt, b[18 + i]); this._rt = Rt; }
     this.B = { R0, p0, R2, p2, m, de, at: Math.max(st, dopo * .6), wind: wi, ho, ht };
   }
 }

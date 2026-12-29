@@ -2,7 +2,7 @@
 // con pesi per le ossa, colore dipinto, occlusione e luce sui bordi già cotti nei vertici.
 import { V, clamp, lerp, noise3, sstep, hex } from './util.js';
 
-const ELL = 0, CONE = 1, BOX = 2, TOR = 3, SKIRT = 4;
+const ELL = 0, CONE = 1, BOX = 2, TOR = 3, SKIRT = 4, TUBO = 5;
 const rotM = (x = 0, y = 0, z = 0) => { // Euler XYZ -> matrice locale->mondo (righe)
   const a = Math.cos(x), b = Math.sin(x), c = Math.cos(y), d = Math.sin(y), e = Math.cos(z), f = Math.sin(z);
   return [c * e, -c * f, d, a * f + b * d * e, a * e - b * d * f, -b * c, b * f - a * d * e, b * e + a * d * f, a * c];
@@ -25,6 +25,9 @@ export class Sculpt {
   tor(c, rx, rz, w, o = {}) { const m = Math.max(rx, rz) + w; const q = o.rot ? [m, m, m] : [rx + w, w, rz + w]; return this._p(TOR, { c, r: [rx, rz, w], h: o.h || w, ...o }, V.sub(c, [q[0], q[1] + (o.h || 0), q[2]]), V.add(c, [q[0], q[1] + (o.h || 0), q[2]])); }
   // gonna / veste: da y0 (alto) a y1 (basso), raggi ellittici, pieghe
   skirt(c, y0, y1, a, b, o = {}) { const mx = Math.max(a[0], b[0]), mz = Math.max(a[1], b[1]); return this._p(SKIRT, { c, y0, y1, ra: a, rb: b, ...o, disp: o.disp || 0 }, [c[0] - mx - 0.05, y1, c[2] - mz - 0.05 - Math.abs(o.sz || 0)], [c[0] + mx + 0.05, y0, c[2] + mz + 0.05 + Math.abs(o.sz || 0)]); }
+  // profilo: sezione ovale lungo una linea che sta nel piano di mezzo (y, z). Punti [x, y, z, mezza larghezza, raggio sopra o davanti, raggio sotto o dietro], uniti da una curva morbida in m tratti
+  tubo(P, o = {}) { const n = P.length - 1, m = o.m || n * 4, L = []; for (let i = 0; i <= m; i++) { const t = i / m * n, k = Math.min(n - 1, t | 0), f = t - k, a = P[Math.max(0, k - 1)], b = P[k], c = P[k + 1], d = P[Math.min(n, k + 2)]; L.push(b.map((_, q) => .5 * (2 * b[q] + (c[q] - a[q]) * f + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * f * f + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * f * f * f))); }
+    const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const q of L) { const r = Math.max(q[4], q[5]); [q[3], r, r].forEach((e, i) => { lo[i] = Math.min(lo[i], q[i] - e); hi[i] = Math.max(hi[i], q[i] + e); }); } return this._p(TUBO, { c: [0, 0, 0], L, e: 2, ...o }, lo, hi); }
   // aggiunge triangoli rigidi già pronti (armi, scudi, occhi)
   mesh(g, bone, o) { this.extra.push({ g, bone, ...o }); return this; }
   // guscio: superficie campionata a raggi da un centro, con maglie più fitte dove serve (le teste). o: c centro, nu x nv raggi, lat [alto, basso], paint(x,y,z,n,rgb)
@@ -33,9 +36,13 @@ export class Sculpt {
   netto(quali, Q = 2) { const g = new Hard(this.mats); g.bones = []; for (const part of this.parts) { if (part.sh) continue; part.prims = part.prims.filter(p => { if (p.op || p.disp || p.cuts || p.t === SKIRT || !quali(p, part)) return true; const a = g.pos.length / 3; solido(g, p, Q); for (let i = a; i < g.pos.length / 3; i++) g.bones[i] = p.bone; return false; }); } if (g.pos.length) this.mesh(g, 0, { ao: 1 }); return this; }
 }
 
+// distanza da un profilo: il tratto più vicino nel piano di mezzo dà centro, raggi e verso
+function tubo(p, x, y, z) { const L = p.L; let bd = 1e9, bi = 0, bt = 0; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], ey = b[1] - a[1], ez = b[2] - a[2]; let t = ((y - a[1]) * ey + (z - a[2]) * ez) / (ey * ey + ez * ez); t = t < 0 ? 0 : t > 1 ? 1 : t; const u = y - a[1] - ey * t, w = z - a[2] - ez * t, r = (a[4] + a[5] + (b[4] + b[5] - a[4] - a[5]) * t) * .5, q = Math.sqrt(u * u + w * w) - r; if (q < bd) { bd = q; bi = i; bt = t; } }
+  const a = L[bi], b = L[bi + 1], g = k => a[k] + (b[k] - a[k]) * bt, ey = b[1] - a[1], ez = b[2] - a[2], l = Math.sqrt(ey * ey + ez * ez), ty = ey / l, tz = ez / l, dy = y - g(1), dz = z - g(2), rx = g(3), dn = dy * tz - dz * ty, dt = dy * ty + dz * tz, rn = dn > 0 ? g(4) : g(5), capo = (bi === 0 && bt === 0) || (bi === L.length - 2 && bt === 1), rt = capo ? Math.min(rx, rn) * (p.punta ?? .8) : rn;
+  const X = Math.abs(x - g(0)) / rx, N = Math.abs(dn) / rn, T = Math.abs(dt) / rt, e = p.e, s = X ** e + N ** e + T ** e; if (s < 1e-9) return -Math.min(rx, rn); const k0 = s ** (1 / e), h = Math.sqrt((X ** (e - 1) / rx) ** 2 + (N ** (e - 1) / rn) ** 2 + (T ** (e - 1) / rt) ** 2) / k0 ** (e - 1); return (k0 - 1) / h; }
 let CELL = .015; // passo della griglia in lavorazione: le stoffe non scendono mai sotto
 export function ev(p, x, y, z) {
-  let d; const c = p.c;
+  let d; const c = p.c; if (p.t === TUBO) return tubo(p, x, y, z);
   let X = x - c[0], Y = y - c[1], Z = z - c[2];
   if (p.t === CONE) {
     const bx = p.b[0] - c[0], by = p.b[1] - c[1], bz = p.b[2] - c[2], bb = bx * bx + by * by + bz * bz;
@@ -154,6 +161,7 @@ function buildPart(part, S, out, rigW, lod) {
     for (let q = 0; q < ds.length; q += 2) { const e = Math.exp(-(ds[q] - mn) / bw); if (e < .02) continue; const m = S.mats[ds[q + 1].mat].c; r += m[0] * e; g += m[1] * e; b += m[2] * e; w += e; }
     r /= w; g /= w; b /= w; let M = S.mats[(top || prims[0]).mat];
     if (paint) { M = S.mats[paint.mat]; [r, g, b] = M.c; }
+    if (part.pelo) [r, g, b] = part.pelo(x, y, z, [gx, gy, gz], [r, g, b], paint || top); // colore dipinto punto per punto
     const curv = clamp((lap - 1.2) * .22, -1, 1), nn = noise3(x * 9, y * 9, z * 9) * .5 + noise3(x * 23, y * 23, z * 23) * .3;
     let l = lerp(M.soft ? .56 : .36, 1.06, Math.pow(clamp(ao * 1.05), 1.25)) * (1 + nn * (M.nz ?? .13)) * (1 + (curv > 0 ? curv * (M.edge ?? .42) : curv * (M.soft ? .1 : .3))) * (M.flat ? 1 : lerp(.8, 1.08, sstep(0, 1.8, y)) * lerp(.9, 1.06, gy * .5 + .5));
     const sh = clamp(1 - l) * .5; r = r * l * (1 - sh * .12); g = g * l * (1 - sh * .2); b = b * l * (1 + sh * .18);
