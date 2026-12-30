@@ -8,6 +8,7 @@ import { FX } from './fx.js';
 import { Nav } from './nav.js';
 import { Unit, Combat, hostile } from './sim.js';
 import { AI } from './ai.js';
+import { CAVALLI } from './cavallo.js';
 import { War, makeBot, lookOf, gearLook, COMP } from './war.js';
 import { Actor, initPool, preload, getModel, keyOf, sfoltisci, dettaglio, ombreLeggere } from './models.js';
 import { ZONES, REALMS, PLACES, RK, parentOf } from './zones.js';
@@ -27,7 +28,7 @@ import { Tasti } from './tasti.js';
 import { Misura } from './misura.js';
 import { Guida } from './guida.js';
 import { SCONTRO, PRIMI, SOGLIE } from './bilancio.js';
-import { clamp, lerp, damp, hyp, angDiff, rng, TAU } from './util.js';
+import { clamp, lerp, damp, hyp, angDiff, rng, hashStr, TAU } from './util.js';
 const v0 = new THREE.Vector3(), v1 = new THREE.Vector3();
 const STORE = 'brumaferro:v1';
 const MALE = /Donncha|Colm|Fintan|Diarmait|Osgar|Ceolred|Wystan|Beagmund|Hakon|^Ulf|Torsten|Conn|Goban|Ruadh|Weland|Godric|Ketil|Orm|Cyneric|Hallbjorn|Beorn|Eyvind|Tadg|Fionn|Lorcan|Aldred|Eadwine|Leofric|Cuthwin|Bjarni|Leif|Snorri|Aodh|Cormac|Fergal|Ælfgar|Beorhtric|Dunstan|Godwin|Asbjorn|Eirik|Gunnar|Ivar|Murrough|Breccan|Ossian|Cúan|Eadric|Offa|Oswald|Hengist|Bjorn|Sverre|Halvard|Torgrim/;
@@ -72,7 +73,9 @@ export class Game {
   fill() { const S = this.sv, have = [D.CLASS[S.cls].role, ...S.party.map(d => D.CLASS[d.cls].role)], used = new Set(S.party.map(d => d.name)), want = COMP.slice(); for (const h of have) { const i = want.indexOf(h); if (i >= 0) want.splice(i, 1); } while (S.party.length < 7 && want.length) this.hire(makeBot(S.realm, S.lv, want.shift(), used)); }
   order(o) { const B = this.me.band; if (B.units.length < 2) return this.ui.toast(Tx('Non hai compagni')); if (o === 'attack' && !(this.me.target && hostile(this.me, this.me.target))) return this.ui.toast(Tx('Serve un bersaglio nemico')); B.order = o; for (const u of B.units) u.holdP = null; this.ui.toast({ follow: Tx('Gruppo: seguitemi'), attack: Tx('Gruppo: attaccate il mio bersaglio'), hold: Tx('Gruppo: tenete la posizione'), back: Tx('Gruppo: ripiegate') }[o]); this.ui.dirty = true; if (o === 'attack') this.me.combat = Math.max(this.me.combat, 5); this.snd.play('horn'); const L = B.units.filter(u => u !== this.me && !u.dead); if (L.length && Math.random() < .4) this.say(L[Math.floor(Math.random() * L.length)], [Tx('Agli ordini.'), Tx('Arrivo.'), Tx('Capito.'), Tx('Fatto.'), Tx('Come vuoi tu.')]); }
   say(u, L) { this.ui.bubble(u, L[Math.floor(Math.random() * L.length)]); }
-  mount(u, on) { if (on === undefined) on = !u.mounted; if (on && (u.combat > 0 || u.dead)) { if (u === this.me) this.ui.toast(Tx('Non mentre combatti')); return; } if (u.mounted === on) return; if (on && (u.swim || u.relic || u.climbing)) { if (u === this.me) this.ui.toast(u.relic ? Tx('Non con la reliquia') : Tx('Non qui')); return; } if (on && this.world.Z.dng) { if (u === this.me) this.ui.toast(Tx('Non sottoterra')); return; } if (on) this.cb.unstealth(u); u.sprint = false; if (!on) u.route = null; u.mounted = on; u.body.ride(on, REALMS[u.realm]?.col); this.fx.burst(u.pos, 0x8a7a68, 10, 2, .8, .6, { t: 1, flat: 1, g: .3 }); if (u === this.me) { this.snd.play(on ? 'mount' : 'step'); for (const q of [...u.band.units, ...this.allies()]) if (q !== u && !q.dead) this.mount(q, on); } }
+  // il mantello del cavallo: a caso ma sempre lo stesso per la stessa persona; nella stessa compagnia si evitano i doppioni, e chi gioca sceglie per primo
+  mantello(u) { const n = CAVALLI.length, L = u.look || {}, presi = new Set((u.band?.units || []).filter(q => q !== u).map(q => q.manto)); let i = hashStr(u === this.me ? this.sv.name + this.sv.realm : [L.race, L.sex, L.cls, L.seed].join()) % n; if (u !== this.me) for (let k = 0; k < n && presi.has(CAVALLI[i]); k++) i = (i + 3) % n; return CAVALLI[i]; }
+  mount(u, on) { if (on === undefined) on = !u.mounted; if (on && (u.combat > 0 || u.dead)) { if (u === this.me) this.ui.toast(Tx('Non mentre combatti')); return; } if (u.mounted === on) return; if (on && (u.swim || u.relic || u.climbing)) { if (u === this.me) this.ui.toast(u.relic ? Tx('Non con la reliquia') : Tx('Non qui')); return; } if (on && this.world.Z.dng) { if (u === this.me) this.ui.toast(Tx('Non sottoterra')); return; } if (on) this.cb.unstealth(u); u.sprint = false; if (!on) u.route = null; u.mounted = on; if (on) u.manto ||= this.mantello(u); u.body.ride(on, REALMS[u.realm]?.col, u.manto); this.fx.burst(u.pos, 0x8a7a68, 10, 2, .8, .6, { t: 1, flat: 1, g: .3 }); if (u === this.me) { this.snd.play(on ? 'mount' : 'step'); for (const q of [...u.band.units, ...this.allies()]) if (q !== u && !q.dead) this.mount(q, on); } }
   stand(u) { if (u.sit) { u.sit = false; u.body.rig.stop('sit'); } }
 
   // ---------- eventi ----------

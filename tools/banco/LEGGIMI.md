@@ -32,7 +32,7 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `novizio.js` | i primi minuti di un personaggio nuovo, giocati da solo: `window.DUR = 600`, dopo `T.nuovo(..., 1, false)`. Livello raggiunto, cadute, tempo in lotta e in cammino. Non usa pozioni: muore più di una persona |
 | `assedio.js` | un gruppo da 8 con ariete contro il castello nemico più vicino: portone, porta del mastio, signore, mentre il resto della guerra va avanti. `window.AS = { lv: 20, zona: 'gola' }` cambia livello e mappa. Va ripetuto: l'esito dipende da chi accorre |
 | `inizio.js` | la prima lotta di ogni classe, contro uno e due lupi: vita persa e secondi |
-| `correzioni.js` | una prova per ogni difetto corretto dalla 6.4 in poi: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti, posizione in sella. Va aggiunta una riga a ogni difetto nuovo |
+| `correzioni.js` | una prova per ogni difetto corretto dalla 6.4 in poi: vendita, doni, alchimia, Trono Muto, titoli, trofei, comandi, mercato, livello degli oggetti, posizione in sella, mantelli dei cavalli. Va aggiunta una riga a ogni difetto nuovo |
 | `guida.js` | la guida ai primi passi giocata da chi fa solo ciò che la scheda dice, nei tre regni, con una classe da mischia, un incantatore e una via di base; poi i casi difficili: cose fatte prima, uscita e rientro, copia da file, morte, missione abbandonata, borsa piena, niente monete, altre terre, scelta della classe, personaggi vecchi, tasti cambiati. Controlla anche che ogni scheda stia in 25 parole e non copra niente. `window.GUI = { intera: 1 }` gioca tutta la caccia, `{ solo: 'giri' }` o `{ solo: 'casi' }` ne fa una parte |
 | `guida.sh`, `guida_foto.js` | fotografa ogni scheda e ogni finestra della guida: `./guida.sh cartella`. Per l'altra misura si apre un secondo gioco con `MIS=1024x768 ./serv.sh accendi piccolo ../.. 8110` e poi `CTL=8111 ./guida.sh cartella` |
 | `imprese.sh` | gioca da solo le missioni senza uccisioni, dall'offerta alla ricompensa: `./imprese.sh false` da soli, `./imprese.sh true` in gruppo |
@@ -44,6 +44,7 @@ Per i fogli dei personaggi c'è uno studio leggero, senza mondo attorno: `./serv
 | `sella.js` | chi cavalca, popolo per popolo, da più lati: `./st.sh sella.js sella.jpg`. `window.SELLA = [['vincolo', 'nisse', 1]]`, `window.ANG`, `window.VEL` cambiano personaggi, lati e andatura. La misura è in `correzioni.js`: sedere sul cuoio, gambe fuori dai fianchi |
 | `cavallo.js` | il cavallo da vicino: testa, petto, zampe, sella, dietro. `window.QK = 'mule'` per il mulo, `window.LL` da 0 a 3 per il dettaglio |
 | `muso.js` | solo la testa del cavallo, da sei lati, col dettaglio più fine: è la parte dove si vede subito se le proporzioni non tornano. `window.QK = 'mule'` per il mulo, `window.LL` per il dettaglio |
+| `manti.js` | tutti i mantelli del cavallo, di lato, di tre quarti e la testa. `window.SOLO = ['grigio']` per averne alcuni, `window.LL` per il dettaglio |
 | `andature.js` | cavallo fermo, al passo, al trotto e al galoppo, sei fotogrammi ciascuno. Zoccoli a terra e scivolamento si misurano in `correzioni.js` |
 | `cavalli.js` | cavallo, mulo e altre bestie ai diversi livelli di dettaglio |
 | `pubblica.sh` | versione nuova, controllo dei moduli, commit, prova su una copia pulita, push: `./pubblica.sh 6.1 "messaggio"` |
