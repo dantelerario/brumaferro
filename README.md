@@ -34,7 +34,7 @@ Serve un computer con tastiera, mouse e accelerazione grafica attiva. Dopo un ag
 
 **Case e mercato.** Lotti da comprare, tre grandezze di casa, giardino, trofei alle pareti, conto vendita che lavora anche a gioco chiuso, classifiche dei tre regni.
 
-**Il resto.** Artigianato, commesse, pozioni, veleni, frecce, incanti, incisioni, riparazioni, incarichi del banditore, cavalli a noleggio, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
+**Il resto.** Artigianato, commesse, pozioni, veleni, frecce, incanti, incisioni, riparazioni, incarichi del banditore, viaggi a cavallo da un villaggio all'altro, un cavallo proprio da comprare al livello 50 fra otto mantelli, pietre di legame, lapidi, forziere, stemma di gilda, duelli di allenamento.
 
 **Bot.** Fino a sette compagni con formazioni, ruoli e memoria comune del combattimento. Le compagnie nemiche scelgono da sole se razziare, assediare, difendere o rubare una reliquia.
 
@@ -57,7 +57,7 @@ Questi sono i tasti di partenza: si cambiano nelle opzioni, alla voce Tasti. Ogn
 | Maiusc + 1 … 0 | Seconda barra |
 | R, Y, U | Attacco automatico, segui, girati verso il bersaglio |
 | F | Parla, usa, raccogli, fai partire una scorta, prega, sali a una macchina, scala un muro |
-| Z, X | Cavallo, siediti |
+| Z, X | Il tuo cavallo (si compra dagli stallieri, dal livello 50), siediti |
 | V, B, N, J, T | Gruppo: attaccate, seguitemi, fermi, ripiegate; assisti |
 | I, O, K, L, M, G | Borsa, personaggio, abilità, missioni, mappa, gruppo |
 | Invio | Parla; `/aiuto` e `/comandi` elencano i comandi scritti, `/guida` riapre la guida. Valgono sempre anche i nomi inglesi (`/help`, `/time`, `/follow`…) |

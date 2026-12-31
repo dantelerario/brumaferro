@@ -8,7 +8,7 @@ import { via } from './via.js';
 import { CASE } from './home.js';
 import { hostile } from './sim.js';
 import { JOB, esc } from './ui.js';
-import { SOGLIE } from './bilancio.js';
+import { SOGLIE, CAVALLO } from './bilancio.js';
 import { hyp, angDiff } from './util.js';
 const $ = i => document.getElementById(i), COL = '#5fe8cf', obj = v => !!v && typeof v === 'object' && !Array.isArray(v), metri = d => `${Math.round(d)} m`;
 const GIRO = ['vendor', 'smith', 'task', 'healer', 'stable'];
@@ -34,8 +34,8 @@ const PASSI = [
     t: q => !q.presa ? Tx`La missione non è più con te. Riprendila da ${q.nome(q.capo)}.` : q.pronta ? Tx`Missione compiuta. Torna da ${q.nome(q.capo)} e riscuoti.` : Tx`Finisci la missione: ${q.mancano()}. Dopo ogni lotta siediti con {siedi} e recupera.`,
     r: q => !q.presa ? Tx`Riprendi la missione da ${q.nome(q.capo)}` : q.pronta ? Tx`Torna da ${q.nome(q.capo)}: ${metri(q.lontano(q.capo))}` : q.stanco() ? Tx('{siedi}: siediti e recupera') : Tx`Continua: ${q.mancano()}`, fin: (q, id, u) => !q.daCapo(u) ? '' : q.resa ? Tx('Fatto: il premio è nella borsa.') : q.pronta ? Tx('Riscuoti: il premio finisce nella borsa.') : '' },
   { k: 'premio', v: 'v', qui: 1, n: Tx('Il premio'), fatto: q => q.f.borsa && (!q.meglio() || q.f.veste), t: q => q.meglio() ? Tx('Premi {borsa}, poi clicca il pezzo con la freccia verde: lo indossi.') : Tx('Premi {borsa}: qui finisce ciò che trovi. Una freccia verde segna i pezzi migliori.'), r: () => Tx('{borsa}: apri la borsa'), luce: q => q.G.ui.open !== 'bag' ? '#menu [data-m="bag"]' : q.G.ui.sm ? '#panels [data-sm]' : '#panels .cell.up[data-eq]', fin: (q, id) => id !== 'bag' ? '' : q.f.premio || !q.meglio() ? Tx('Fatto. Ciò che non usi si vende, si smonta o si regala ai compagni.') : q.G.ui.sm ? Tx('Spegni «Smonta», altrimenti il pezzo va in briciole.') : Tx('Clicca il pezzo con la freccia verde: lo indossi.') },
-  { k: 'capitale', v: 'v', n: Tx('La capitale'), fatto: q => q.inCap(), meta: q => ({ x: q.cap[1], z: q.cap[2], n: q.cap[0] }), su: q => { const s = q.vicino('stable'); return q.paga() && s && q.lontano(s) < 60 && !q.G.me.mounted ? q.gente(s) : null; }, luce: q => q.G.ui.open === 'talk' ? `#panels [data-ri="${q.cap[0]}"]` : '#menu [data-m="horse"]',
-    t: q => q.paga() ? Tx`${q.cap[0]}: vacci a piedi, monta con {cavallo}, oppure paga lo stalliere e ti ci porta lui.` : Tx`${q.cap[0]}: segui la strada, a piedi o a cavallo con {cavallo}. Per lo stalliere mancano le monete.`, r: q => q.G.me.route ? Tx`In viaggio per ${q.G.me.route.n}` : `${q.cap[0]}: ${metri(q.lontano({ x: q.cap[1], z: q.cap[2] }))}`, fin: (q, id, u) => u?.job === 'stable' && !q.inCap() ? Tx`Scegli ${q.cap[0]}, oppure chiudi e vacci da te.` : '' },
+  { k: 'capitale', v: 'v', n: Tx('La capitale'), fatto: q => q.inCap(), meta: q => ({ x: q.cap[1], z: q.cap[2], n: q.cap[0] }), su: q => { const s = q.vicino('stable'); return q.paga() && s && q.lontano(s) < 60 && !q.G.me.mounted ? q.gente(s) : null; }, luce: q => q.G.ui.open === 'talk' ? `#panels [data-ri="${q.cap[0]}"]` : '',
+    t: q => q.paga() ? Tx`${q.cap[0]}: vacci a piedi, oppure paga lo stalliere e ti ci porta il suo cavallo.` : Tx`${q.cap[0]}: segui la strada a piedi. Per lo stalliere mancano le monete.`, r: q => q.G.me.route ? Tx`In viaggio per ${q.G.me.route.n}` : `${q.cap[0]}: ${metri(q.lontano({ x: q.cap[1], z: q.cap[2] }))}`, fin: (q, id, u) => u?.job === 'stable' && !q.inCap() ? Tx`Scegli ${q.cap[0]}, oppure chiudi e vacci da te.` : '' },
   { k: 'rec', v: 'c', n: Tx('Il gruppo'), fatto: q => q.S.party.length > 0, su: q => q.gente(q.cit('recruit')), t: q => Tx`Parla con ${q.nome(q.cit('recruit'))} e completa il gruppo. Sette compagni, gratis.`, r: q => Tx`${q.nome(q.cit('recruit'))}, reclutatore`, luce: () => '#panels [data-fill]:not(:disabled)', fin: (q, id, u) => u?.job !== 'recruit' ? '' : q.S.party.length ? Tx('Fatto. Il tuo gruppo ti segue e combatte con te.') : Tx('Completa il gruppo: non costa niente.') },
   { k: 'armi', v: 'c', n: Tx('Il maestro d’armi'), fatto: q => q.f.j_trainer, su: q => q.gente(q.cit('trainer')), r: q => Tx`${q.nome(q.cit('trainer'))}, maestro d’armi`,
     t: q => { const n = q.nome(q.cit('trainer')); return !q.S.base ? Tx`Parla con ${n}: specializzazioni, duelli e, dal livello ${q.via1}, la Via della tua classe.` : q.S.lv < SOGLIE.classe ? Tx`Parla con ${n}. Al livello ${SOGLIE.classe} sceglierai qui la tua classe.` : Tx`Parla con ${n}: puoi scegliere la tua classe.`; }, fin: (q, id, u) => u?.job === 'trainer' ? q.S.base ? '' : q.S.auto === 0 ? Tx('I punti dei rami si spendono qui.') : Tx('I rami crescono da soli, finché non scegli di farlo a mano.') : '' },
@@ -183,7 +183,8 @@ export class Guida {
       [this.via1, Tx('Via di classe'), Tx('Cinque prove dal maestro d’armi, con armatura e arma tutte tue.')],
       [D.WARQ.find(q => q.goal.rvr === 'relic').lv, Tx('Reliquie'), Tx('Si rubano ai santuari nemici. Rendono più forte tutto il regno.')],
       [SOGLIE.nero, Z.nero.n, Tx('Sotterraneo conteso: si apre a chi tiene più castelli.')],
-      [SOGLIE.drago, Tx('Il drago'), Tx`${drago} dorme in un angolo di ${REALMS[rk].n}. Porta tre compagnie.`]].filter(Boolean).sort((a, b) => a[0] - b[0]); }
+      [SOGLIE.drago, Tx('Il drago'), Tx`${drago} dorme in un angolo di ${REALMS[rk].n}. Porta tre compagnie.`],
+      [CAVALLO.livello, Tx('Un cavallo tuo'), Tx`Lo vendono gli stallieri, per ${D.coins(CAVALLO.prezzo)}. Il mantello lo scegli tu.`]].filter(Boolean).sort((a, b) => a[0] - b[0]); }
 }
 
 // ---------- finestre ----------

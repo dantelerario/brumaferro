@@ -4,6 +4,7 @@ import * as D from './data.js';
 import { ZONES, REALMS, RK } from './zones.js';
 import { esc } from './ui.js';
 import { CODICE, azione } from './tasti.js';
+import { CAVALLI } from './cavallo.js';
 const FORMATO = 1, ora = ms => ms ? new Date(ms).toLocaleString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : Tx('data sconosciuta'), oggi = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 const chiE = c => Tx`${c.base ? D.BASI[c.base].n : D.CLASS[c.cls].n}, livello ${c.lv}`;
 
@@ -27,6 +28,7 @@ export function integro(S, G) {
   for (const s in S.gear) if (S.gear[s] && (!has(D.SLOTS, s) || !pezzo(S.gear[s]))) delete S.gear[s]; S.bag = S.bag.filter(pezzo).slice(0, D.BAG); S.vault = S.vault.filter(pezzo);
   S.party = S.party.filter(d => obj(d) && typeof d.name === 'string' && has(D.CLASS, d.cls) && has(D.RACE, d.race)).slice(0, 7); for (const d of S.party) if (d.eq) for (const s in d.eq) if (!pezzo(d.eq[s])) delete d.eq[s];
   if (!has(ZONES, S.zone)) { S.zone = S.realm; S.pos = null; } if (!Array.isArray(S.pos) || S.pos.length < 2 || !S.pos.every(v => num(v, -5000, 5000))) S.pos = null; if (!num(S.ts, 1, 1e14)) S.ts = Date.now();
+  if (S.cavalli !== undefined) S.cavalli = Array.isArray(S.cavalli) ? CAVALLI.filter(k => S.cavalli.includes(k)) : []; if (S.manto !== undefined && !S.cavalli?.includes(S.manto)) { if (S.cavalli?.length) S.manto = S.cavalli[0]; else delete S.manto; }
   try { G.fix(structuredClone(S)); } catch { return null; } return S;
 }
 const NUMOPT = { bots: [16, 72], vol: [0, 1], mus: [0, 1], amb: [0, 1], sens: [.3, 2], ui: [.8, 1.3], diff: [0, 2], names: [0, 1], flo: [0, 1], ora: [0, 3], meteo: [0, 1], asp: [0, 1], elmo: [0, 1], mbt: [0, 1], riserva: [0, 2] };

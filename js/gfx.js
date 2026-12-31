@@ -121,6 +121,9 @@ void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec3 hz=fogTint(d); vec3
 
 // ---------- post ----------
 const QV = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
+// dalla luce ai colori dello schermo: la stessa curva per il gioco e per l'anteprima dei cavalli
+export const TONI = `float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
+ vec3 tm(vec3 x){ x*=uExp; mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777); mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=A*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081); return clamp(B*x,0.,1.); }`;
 export class Post {
   constructor(r) { this.r = r; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.s = new THREE.Scene(); this.s.add(this.q);
     const M = (f, u) => new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
@@ -133,8 +136,7 @@ export class Post {
   float R=1.15,sr=clamp(R/(p.y*-c.z)*.5,.0,.16); float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; float o=0.; for(int i=0;i<12;i++){ float k=(float(i)+.5)/12.; float t=a+float(i)*2.39996; vec2 q=v+vec2(cos(t)*p.y/p.x,sin(t))*sr*sqrt(k); vec3 s=P(q)-c; float d2=dot(s,s); float h=max(dot(s,n)-.035-.0022*-c.z,0.)/sqrt(d2+.02); o+=h*smoothstep(R*R*1.6,.1,d2); } o=1.-o/12.*2.1; gl_FragColor=vec4(clamp(o,0.,1.),-c.z/200.,0.,1.); }`, { d: { value: null }, p: { value: new THREE.Vector4() }, px: { value: new THREE.Vector2() } });
     this.ab = M(`varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec2 c=texture2D(t,v).rg; float s=c.r*.2,w=.2; for(int i=1;i<4;i++) for(int j=-1;j<2;j+=2){ vec2 q=texture2D(t,v+px*float(i*j)*1.3).rg; float k=.14*exp(-abs(q.g-c.g)/(c.g*.06+.0006)); s+=q.r*k; w+=k; } gl_FragColor=vec4(s/w,c.g,0.,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.fin = M(`varying vec2 v; uniform sampler2D ao; uniform float uAO; uniform sampler2D t,bl; uniform vec2 px; uniform float uB,uExp,uSat,uT,uHurt,uGrey; uniform vec3 uLift,uGain; uniform vec2 uRay; uniform vec3 uRayC;
- float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
- vec3 tm(vec3 x){ x*=uExp; mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777); mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=A*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081); return clamp(B*x,0.,1.); }
+ ${TONI}
  vec3 S(vec2 p){ vec3 c=texture2D(t,p).rgb; return isnan(c.x+c.y+c.z)?vec3(0.):clamp(c,vec3(0.),vec3(400.)); }
  void main(){ vec3 c=S(v);
   if(uAO>.01){ vec2 q=texture2D(ao,v).rg; float D=q.g*200.; float k=mix(1.,q.r,uAO*smoothstep(70.,18.,D)); c*=mix(k,1.,smoothstep(1.2,3.5,lum(c))); }
