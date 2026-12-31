@@ -80,6 +80,10 @@ export const PRIMI = {
 // classe: scelta dal maestro d'armi per chi parte da una via di base; lapide: da qui cadere costa esperienza; anticipo: quanti livelli prima l'obelisco porta in una terra nuova
 export const SOGLIE = { classe: 5, lapide: 6, frontiera: 15, nero: 30, drago: 45, anticipo: 4 };
 
+// ---------- viaggi a cavallo ----------
+// prezzo in rame: fisso, per metro di strada, per ogni confine passato. Velocità in metri al secondo: in aperta campagna, dentro i borghi; curva: quanto si stringe prima di rallentare; spinta e freno; media: per stimare la durata
+export const VIAGGIO = { fisso: 4, metro: .04, confine: 8, galoppo: 17.5, borgo: 8.5, curva: 8, spinta: 3.2, freno: 4, media: 15 };
+
 // ---------- assedi ----------
 export const ASSEDIO = {
   // due porte, come nel modello: vita in volte la potenza di un soldato di quel livello; quanto in più per il castello grande e per ogni livello di rivendicazione

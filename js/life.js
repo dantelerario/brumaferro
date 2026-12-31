@@ -8,7 +8,8 @@ import { PLACES, REALMS, RK, ZONES } from './zones.js';
 import * as D from './data.js';
 import * as V from './voices.js';
 import { SITES } from './places.js';
-import { rng, clamp, damp, hyp, angDiff, sstep, TAU } from './util.js';
+import { CAVALLI } from './cavallo.js';
+import { rng, hashStr, clamp, damp, hyp, angDiff, sstep, TAU } from './util.js';
 const R = Math.random, pick = L => L[Math.floor(R() * L.length)];
 
 // ---------- fauna ----------
@@ -16,7 +17,7 @@ const R = Math.random, pick = L => L[Math.floor(R() * L.length)];
 const KIND = {
   sheep: { sc: .84, v: .5, run: 3.8, fr: 3.2, n: [4, 6], gr: .7 }, deer: { sc: 1, v: .8, run: 9.8, fr: 18, n: [3, 5], gr: .55, mix: 'doe' }, doe: { sc: 1, v: .8, run: 9.8, fr: 18, gr: .6 },
   hare: { sc: .4, v: .7, run: 9, fr: 9, n: [1, 2], gr: .6 }, hareN: { sc: .4, v: .7, run: 9, fr: 9, n: [1, 2], gr: .6 }, fox: { sc: .56, v: 1.3, run: 8.4, fr: 13, n: [1, 1], gr: .2 }, foxN: { sc: .56, v: 1.3, run: 8.4, fr: 13, n: [1, 1], gr: .2 },
-  rat: { sc: .34, v: .8, run: 5.5, fr: 5, n: [2, 4], gr: .4 }, dog: { sc: .74, v: 1.1, run: 5, fr: 0, gr: .15 }, mule: { sc: .95, v: 1.4, run: 4, fr: 0, gr: .3 },
+  rat: { sc: .34, v: .8, run: 5.5, fr: 5, n: [2, 4], gr: .4 }, dog: { sc: .74, v: 1.1, run: 5, fr: 0, gr: .15 }, mule: { sc: .95, v: 1.4, run: 4, fr: 0, gr: .3 }, horse: { sc: 1, v: 0, run: 0, fr: 0, gr: .3 },
 };
 const FAUNA = { dun: { deer: 5, hare: 9, fox: 4, sheep: 2 }, wea: { deer: 3, hare: 8, fox: 4, sheep: 5 }, ska: { deer: 5, hareN: 7, foxN: 5 }, gola: { hare: 5, fox: 3, deer: 1 }, livide: { fox: 5, hare: 6, deer: 2 } };
 const WORK = { legna: ['hatchet', 'work', 1.5, 'free'], zappa: ['hoe', 'work', 1.9, 'staff'], scopa: ['broom', 'broom', 7, 'staff'], secchio: ['bucket', '', 0, 'free'], cesta: ['basket', '', 0, 'free'], pesca: ['fishrod', 'fish', 9, 'free'], pastore: ['crook', '', 0, 'staff'], liuto: [',harp', 'talk', 3, 'free'], martello: ['hammer', 'work', 1.3, 'free'] };
@@ -36,6 +37,8 @@ export class Life {
     const F = FAUNA[this.id] || FAUNA[this.lk] || {}, m = Z.size > 1000 ? 2.2 : 1; for (const k in F) for (let i = 0; i < F[k] * m; i++) for (let t = 0; t < 40; t++) { const x = r.r(-H, H), z = r.r(-H, H); if (!far(x, z) || !this.ok(x, z) || W.T.slope(x, z) > .5) continue; this.herds.push({ k, x, z, n: r.i(...KIND[k].n) }); break; }
     const ov = W.sites.find(s => s.id === 'ovile'); if (ov) this.herds.push({ k: 'sheep', x: ov.x + 9, z: ov.z + 6, n: 7 });
     for (const T of W.towns) { this.herds.push({ k: 'dog', x: T.fire[0] + 4, z: T.fire[1] + 3, n: 1, T }); if (Z.realm !== 'ska') this.herds.push({ k: 'sheep', ...this.edge(T, 1.16), n: 4 }); }
+    // un cavallo sellato accanto a ogni stalliere, dove c'è posto e fuori dalla strada
+    const St = (Z.roads || []).flatMap(q => W.T.sampleRoad(q)); for (const s of W.npcSpots) if (s.role === 'stable') { let b = null; for (const d of [2.6, 3.1, 3.7]) for (const q of [1.57, -1.57, 1.2, -1.2, 2, -2, 2.6, -2.6, .8, -.8]) { const x = s.x + Math.sin(s.ry + q) * d, z = s.z + Math.cos(s.ry + q) * d, a = s.ry + (q > 0 ? .5 : -.5); if (b || ![-1.2, 0, 1.2].every(k => this.ok(x + Math.sin(a) * k, z + Math.cos(a) * k)) || St.some(p => hyp(p[0], p[1], x, z) < 4)) continue; b = { k: 'horse', x, z, a, n: 1, manto: CAVALLI[hashStr(s.place) % CAVALLI.length] }; } if (b) this.herds.push(b); }
     // galline: due mantelli, un solo modello
     const hen = c => { const g = new Geo(), b = { c, l: 5, r: .9, m: 0, e: 0 }, d = { ...b, c: c.map(v => v * .45) }, K = (r, G2, B) => ({ c: [r, G2, B], l: 0, r: .6, m: 0, e: 0 }); g.push(0, .2, 0); g.T = tilt(g.T, 1.25, 0); g.lathe(0, 0, [[-.17, .0], [-.14, .045], [-.07, .085], [.02, .1], [.09, .082], [.14, .035], [.155, 0]], 10, b, { us: .3 }); g.pop(); g.push(0, .23, .09); g.T = tilt(g.T, .28, 0); g.lathe(0, 0, [[-.05, .065], [.04, .046], [.11, .034], [.15, .037], [.19, .03], [.205, 0]], 8, b, { us: .3 }); g.pop(); for (let k = -2; k < 3; k++) g.box(k * .014, .315, -.175 - Math.abs(k) * .004, .01, .075, .028, d, { r: [-.75 + Math.abs(k) * .1, 0, k * .16], b: .008 }); for (const q of [1, -1]) { g.push(q * .078, .21, -.01); g.T = tilt(g.T, 1.35, 0); g.lathe(0, 0, [[-.12, .004], [-.05, .035], [.04, .046], [.09, .0]], 7, d, { us: .3 }); g.pop(); g.beam([q * .035, .12, 0], [q * .04, 0, .01], .006, K(.7, .48, .16)); g.box(q * .04, .006, .03, .018, .005, .034, K(.7, .48, .16), { b: .002 }); } g.box(0, .4, .178, .011, .01, .026, K(.8, .5, .12), { b: .004 }); g.box(0, .445, .135, .007, .024, .034, K(.6, .05, .04), { b: .006 }); g.box(0, .368, .165, .006, .018, .01, K(.6, .05, .04), { b: .004 }); return toGeo(g.bake()); };
     const N = W.towns.length * 7; if (N) { this.hens = []; this.hm = [[.34, .17, .07], [.6, .55, .46]].map(c => { const m = new THREE.InstancedMesh(hen(c), W.mats().u, N); m.count = 0; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.G.scene.add(m); return m; }); for (const T of W.towns) for (let i = 0; i < 7; i++) { const h = r.pick(T.houses) || [T.x, T.z, 0]; for (let t = 0; t < 12; t++) { const a = r() * TAU, d = r.r(4.5, 9), x = h[0] + Math.cos(a) * d, z = h[1] + Math.sin(a) * d; if (this.ok(x, z)) { this.hens.push({ x, z, hx: x, hz: z, a: r() * 6, v: 0, t: r() * 3, pk: 0, c: i % 3 ? 0 : 1, s: r.r(.85, 1.1) }); break; } } } }
@@ -43,7 +46,7 @@ export class Life {
   // un punto libero appena fuori dal borgo
   edge(T, k, near) { const r = this.r; for (let i = 0; i < 60; i++) { const a = near != null ? near + i * .11 * (i % 2 ? 1 : -1) : r() * TAU, d = T.R * (k + i * .006), x = T.x + Math.sin(a) * d, z = T.z + Math.cos(a) * d; if (this.ok(x, z) && this.W.T.slope(x, z) < .4 && this.W.T.splat(x, z, 0) < .3) return { x, z }; } return { x: T.x, z: T.z + T.R * .5 }; }
   born(h) { const K = KIND[h.k]; h.on = 1; for (let i = 0; i < h.n; i++) { const k = K.mix && i ? K.mix : h.k, a = R() * TAU, d = i ? 1.5 + R() * (h.n > 3 ? 7 : 3) : 0; let x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; if (!this.dng && !this.ok(x, z)) { x = h.x; z = h.z; } this.add(k, x, z, h, .92 + R() * .16); } }
-  add(k, x, z, h, s = 1) { const K = KIND[k], b = new Actor({ quad: k, sc: K.sc }, { seed: R() * 9 }); b.g.scale.setScalar(s); b.g.rotation.order = 'YXZ'; const c = { k, K, b, x, z, y: this.W.h(x, z), a: R() * TAU, ya: R() * TAU, v: 0, gz: 0, st: 'pasce', t: R() * 5, h, hx: x, hz: z }; b.g.position.set(x, c.y, z); this.G.scene.add(b.g); this.act.push(c); return c; }
+  add(k, x, z, h, s = 1) { const K = KIND[k], b = new Actor(k === 'horse' ? { quad: k, tint: REALMS[this.S.realm].col, manto: h.manto } : { quad: k, sc: K.sc }, { seed: R() * 9 }); if (k === 'horse') s = 1; b.g.scale.setScalar(s); b.g.rotation.order = 'YXZ'; const c = { k, K, b, x, z, y: this.W.h(x, z), a: R() * TAU, ya: R() * TAU, v: 0, gz: 0, st: 'pasce', t: R() * 5, h, hx: x, hz: z }; b.g.position.set(x, c.y, z); this.G.scene.add(b.g); this.act.push(c); return c; }
   gone(c) { c.b.dispose(); this.act.splice(this.act.indexOf(c), 1); }
 
   fauna(dt, slow) {
@@ -52,7 +55,7 @@ export class Life {
     const spook = me.stealth ? .4 : me.mounted || me.sprint ? 1.4 : Math.hypot(me.vx, me.vz) < 2 ? .7 : 1;
     for (const c of this.act) {
       const K = c.K, dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz); c.t -= dt; let tv = 0, gz = 0;
-      if (c.lead) { // il mulo segue il padrone
+      if (c.k === 'horse') { c.a = c.ya = c.h.a; if (c.t <= 0) { c.eat = R() < .4 ? 1 : 0; c.t = 5 + R() * 9; } } else if (c.lead) { // il mulo segue il padrone
         const u = c.lead; if (u.gone) { this.gone(c); continue; } const X = u.pos.x - Math.sin(u.yaw) * 2.3 + Math.cos(u.yaw) * .5, Zz = u.pos.z - Math.cos(u.yaw) * 2.3 - Math.sin(u.yaw) * .5, q = hyp(X, Zz, c.x, c.z); if (q > 25) { c.x = X; c.z = Zz; } if (q > .7) { c.a = Math.atan2(X - c.x, Zz - c.z); tv = Math.min(4, .6 + q); } else gz = Math.hypot(u.vx, u.vz) < .1 ? .55 : 0;
       } else if (c.k === 'dog') {
         const ph = c.st; if (ph === 'segue') { if (d > 3) { c.a = Math.atan2(-dx, -dz); tv = d > 7 ? 5 : 2.6; } if (c.t <= 0 || d > 26) { c.st = 'torna'; c.t = 14; } } else if (ph === 'torna') { const q = hyp(c.x, c.z, c.hx, c.hz); c.a = Math.atan2(c.hx - c.x, c.hz - c.z); tv = q > 2 ? 2.2 : 0; if (q < 2 || c.t <= 0) { c.st = 'pasce'; c.t = 5; c.no = this.t + 60; } } else { if (d < 10 && !(c.no > this.t) && me.combat <= 0 && !me.stealth) { c.st = 'segue'; c.t = 9 + R() * 14; G.snd.at('dog', c); } else tv = this.graze(c, K); }
